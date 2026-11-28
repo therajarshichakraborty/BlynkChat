@@ -54,7 +54,7 @@ export function Composer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-md transition-[border-color,box-shadow] duration-200 ease-smooth focus-within:border-accent-line focus-within:shadow-lg focus-within:ring-4 focus-within:ring-ring/60"
+      className="mx-auto flex w-full max-w-4xl flex-col rounded-2xl border border-line bg-card shadow-md transition-[border-color,box-shadow] duration-200 ease-smooth focus-within:border-accent-line focus-within:shadow-lg focus-within:ring-4 focus-within:ring-ring/60"
     >
       {banner}
       <div className="flex items-end gap-1 p-1.5 md:gap-1.5 md:p-2">
