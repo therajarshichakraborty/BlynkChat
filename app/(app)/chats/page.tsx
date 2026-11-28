@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/server/session";
 
 export const metadata: Metadata = {
   title: "Chats",
-  description: "Your conversations, groups and rooms.",
+  description: "Your conversations and groups.",
 };
 
 type ChatsPageProps = {
@@ -34,7 +34,7 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
         <EmptyState
           icon={<MessageCircleIcon size={24} />}
           title="Pick a conversation"
-          description="Choose a chat from the list or start a new one. Messages are end-to-end encrypted."
+          description="Choose a chat from the list, or search for someone to start a new one."
         />
       </main>
     </SplitView>

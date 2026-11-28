@@ -5,14 +5,14 @@ import { SignupForm } from "@/components/auth/signup-form";
 
 export const metadata: Metadata = {
   title: "Create your account",
-  description: "Create a free Relay account for chats, groups and communities.",
+  description: "Create a free blynkchat account for chats and groups.",
 };
 
 export default function SignupPage() {
   return (
     <AuthCard
       title="Create your account"
-      description="Free forever for chats, groups and communities."
+      description="Free forever for chats and groups."
       footer={
         <>
           Already have an account?{" "}

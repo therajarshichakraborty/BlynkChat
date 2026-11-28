@@ -5,7 +5,7 @@ import { Hero } from "@/components/landing/hero";
 import { siteDescription } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Relay · Conversations at the speed of thought" },
+  title: { absolute: "blynkchat · Conversations at the speed of thought" },
   description: siteDescription,
 };
 

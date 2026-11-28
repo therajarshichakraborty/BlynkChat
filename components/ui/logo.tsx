@@ -30,11 +30,11 @@ export function Logo({ className }: LogoProps) {
   return (
     <Link
       href="/"
-      aria-label="Relay home"
+      aria-label="blynkchat home"
       className={cn("inline-flex items-center gap-2.5 rounded-md", className)}
     >
       <LogoMark size="sm" />
-      <span className="text-xl font-semibold tracking-tight">Relay</span>
+      <span className="text-xl font-semibold tracking-tight">blynkchat</span>
     </Link>
   );
 }

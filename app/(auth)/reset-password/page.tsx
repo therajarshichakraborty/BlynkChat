@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 
 export const metadata: Metadata = {
   title: "Reset password",
-  description: "Choose a new password for your Relay account.",
+  description: "Choose a new password for your blynkchat account.",
 };
 
 type ResetPasswordPageProps = {

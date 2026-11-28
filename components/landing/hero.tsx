@@ -2,14 +2,12 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
 import { ChevronRightIcon } from "@/components/icons/chevron-right-icon";
 import { DevicesIcon } from "@/components/icons/devices-icon";
-import { LockIcon } from "@/components/icons/lock-icon";
 import { PlayIcon } from "@/components/icons/play-icon";
 import { ZapIcon } from "@/components/icons/zap-icon";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Tag } from "@/components/ui/tag";
 
 const trust = [
-  { icon: LockIcon, label: "E2E encrypted" },
   { icon: ZapIcon, label: "Sub-100ms delivery" },
   { icon: DevicesIcon, label: "Mobile, iPad & desktop" },
 ];
@@ -28,7 +26,7 @@ export function Hero() {
           New
         </Tag>
         <span className="text-fg">
-          Video calls are coming<span className="max-sm:hidden"> to Relay</span>. Join the waitlist
+          Video calls are coming<span className="max-sm:hidden"> to blynkchat</span>. Join the waitlist
         </span>
         <ChevronRightIcon size={16} className="text-muted" />
       </Link>
@@ -46,9 +44,8 @@ export function Hero() {
         </span>
       </h1>
       <p className="mt-6 max-w-2xl text-md text-muted md:text-lg">
-        Real-time chats, group rooms and communities in one beautifully fast app.
-        <br className="max-md:hidden" /> End-to-end encrypted, synced across mobile, iPad and
-        desktop.
+        Real-time direct messages and group chats in one fast app.
+        <br className="max-md:hidden" /> Synced across mobile, iPad and desktop.
       </p>
       <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
         <ButtonLink href="/signup" size="lg" className="px-7">

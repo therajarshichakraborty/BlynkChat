@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
           speed of thought
         </div>
         <div style={{ marginTop: 32, fontSize: 28, color: "#9e9e9e" }}>
-          Real-time chats, groups and communities. End-to-end encrypted.
+          Real-time direct messages and group chats.
         </div>
       </div>
     ),

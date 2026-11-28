@@ -42,7 +42,7 @@ export function FeaturesSection() {
           </span>
         </h2>
         <p className="mt-5 max-w-xl text-md text-muted md:text-lg">
-          From quick DMs to 100k member communities. Relay keeps it all fast, private and
+          From quick DMs to 100k member communities. blynkchat keeps it all fast, private and
           beautifully organized.
         </p>
       </div>

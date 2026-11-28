@@ -24,13 +24,13 @@ export function AboutSection() {
     >
       <div className="grid gap-10 rounded-xl border border-line bg-card p-6 shadow-sm md:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div className="flex flex-col items-start">
-          <SectionEyebrow icon={<HeartIcon size={14} />}>About Relay</SectionEyebrow>
+          <SectionEyebrow icon={<HeartIcon size={14} />}>About blynkchat</SectionEyebrow>
           <h2 id="about-title" className="mt-5 text-3xl font-semibold md:text-4xl">
             Built for people who
             <br className="max-sm:hidden" /> talk, build and ship together.
           </h2>
           <p className="mt-5 max-w-xl text-md text-muted">
-            Relay started as a weekend project between friends tired of juggling five chat apps.
+            blynkchat started as a weekend project between friends tired of juggling five chat apps.
             Today it is one calm, fast place for DMs, groups and communities, designed with the
             same care as the tools you love.
           </p>

@@ -6,7 +6,7 @@ import { safeRedirect } from "@/lib/utils/safe-redirect";
 
 export const metadata: Metadata = {
   title: "Log in",
-  description: "Log in to Relay to pick up your conversations where you left off.",
+  description: "Log in to blynkchat to pick up your conversations where you left off.",
 };
 
 type LoginPageProps = {
@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       description="Log in to pick up your conversations."
       footer={
         <>
-          New to Relay?{" "}
+          New to blynkchat?{" "}
           <Link href="/signup" className="font-medium text-accent-text hover:underline">
             Create an account
           </Link>
