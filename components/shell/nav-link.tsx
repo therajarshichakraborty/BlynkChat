@@ -30,14 +30,19 @@ export function NavLink({ href, match, label, children, variant, badge: staticBa
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 text-2xs font-medium transition-colors duration-150",
-          active ? "text-accent-text" : "text-muted hover:text-fg",
+          "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-2xs font-medium transition-colors duration-200",
+          active ? "text-fg" : "text-muted hover:text-fg",
         )}
       >
-        <span className="relative">
+        <span
+          className={cn(
+            "relative inline-grid h-8 w-14 place-items-center rounded-full transition-[background-color,scale] duration-300 ease-spring",
+            active ? "bg-accent-soft text-accent-text" : "scale-95",
+          )}
+        >
           {children}
           {badge ? (
-            <span className="absolute -top-1.5 -right-2.5 inline-grid h-4 min-w-4 place-items-center rounded-full bg-accent-solid px-1 text-[10px] font-semibold text-on-accent">
+            <span className="absolute -top-1 right-1 inline-grid h-4 min-w-4 animate-pop place-items-center rounded-full bg-accent-solid px-1 text-[10px] font-semibold text-on-accent ring-2 ring-bg">
               {badge}
             </span>
           ) : null}
@@ -54,15 +59,15 @@ export function NavLink({ href, match, label, children, variant, badge: staticBa
       title={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative inline-grid size-11 place-items-center rounded-lg transition-colors duration-150",
+        "relative inline-grid size-11 place-items-center rounded-xl transition-[background-color,color,box-shadow,scale] duration-200 ease-smooth active:scale-95 before:absolute before:top-1/2 before:-left-3.5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent before:transition-[height] before:duration-300 before:ease-spring",
         active
-          ? "border border-line bg-card text-fg shadow-sm before:absolute before:top-1/2 before:-left-3.5 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-accent"
-          : "text-muted hover:bg-raised hover:text-fg",
+          ? "bg-card text-fg shadow-sm before:h-5"
+          : "text-muted before:h-0 hover:bg-raised hover:text-fg hover:before:h-2",
       )}
     >
       {children}
       {badge ? (
-        <span className="absolute top-2 right-2 size-2 rounded-full bg-accent ring-2 ring-surface">
+        <span className="absolute top-2 right-2 size-2 animate-pop rounded-full bg-accent ring-2 ring-surface">
           <span className="sr-only">{badge} unread</span>
         </span>
       ) : null}
