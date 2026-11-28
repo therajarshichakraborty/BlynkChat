@@ -58,7 +58,7 @@ export async function GET(request: Request) {
         userId: user.id,
         send: (event) => {
           write(serialize(event));
-          if (event.type === "message.created" && event.data.senderId !== user.id && !event.data.threadRootId) {
+          if (event.type === "message.created" && event.data.senderId !== user.id) {
             noteDelivered(user.id, event.data.conversationId);
           }
         },

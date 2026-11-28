@@ -75,7 +75,6 @@ export function ChatList({ chats: initialChats, filter, query: initialQuery, unr
       (event.type === "receipt.updated" && event.data.userId === meId) ||
       (event.type === "message.updated" && chats.some((chat) => chat.id === event.data.conversationId));
     if (!relevant) return;
-    if (event.type === "message.created" && event.data.threadRootId) return;
     clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(() => {
       startTransition(async () => {

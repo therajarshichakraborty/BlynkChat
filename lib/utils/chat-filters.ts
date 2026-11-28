@@ -5,7 +5,6 @@ export const chatFilters: { value: ChatFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "unread", label: "Unread" },
   { value: "groups", label: "Groups" },
-  { value: "rooms", label: "Rooms" },
   { value: "archived", label: "Archived" },
 ];
 

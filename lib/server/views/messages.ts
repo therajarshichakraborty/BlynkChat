@@ -1,8 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/prisma/generated/client";
-import { initialsFor } from "@/lib/utils/initials";
 import type { AttachmentView, MessageView, PollView, ReactionView } from "@/types/message";
-import { personSelect, toSender, toTone } from "./people";
+import { personSelect, toSender } from "./people";
 
 export function messageInclude(viewerId: string) {
   return {
@@ -19,13 +18,6 @@ export function messageInclude(viewerId: string) {
         options: { orderBy: { position: "asc" }, include: { votes: { select: { userId: true } } } },
       },
     },
-    threadReplies: {
-      where: { deletedAt: null },
-      orderBy: { createdAt: "desc" },
-      take: 3,
-      select: { createdAt: true, sender: { select: { name: true, tone: true } } },
-    },
-    _count: { select: { threadReplies: { where: { deletedAt: null } } } },
   } satisfies Prisma.MessageInclude;
 }
 
@@ -88,7 +80,6 @@ function replyText(reply: NonNullable<MessageRow["replyTo"]>) {
 
 export function toMessageView(row: MessageRow, viewerId: string): MessageView {
   const deleted = row.deletedAt !== null;
-  const lastReply = row.threadReplies[0];
   return {
     id: row.id,
     conversationId: row.conversationId,
@@ -108,17 +99,5 @@ export function toMessageView(row: MessageRow, viewerId: string): MessageView {
     attachments: deleted ? [] : row.attachments.map(toAttachment),
     reactions: deleted ? [] : groupReactions(row.reactions, viewerId),
     poll: !deleted && row.poll ? toPoll(row.poll, viewerId) : null,
-    threadRootId: row.threadRootId,
-    thread:
-      row._count.threadReplies > 0 && lastReply
-        ? {
-            count: row._count.threadReplies,
-            lastReplyAt: lastReply.createdAt.toISOString(),
-            participants: row.threadReplies.map((reply) => ({
-              initials: initialsFor(reply.sender?.name ?? "?"),
-              tone: reply.sender ? toTone(reply.sender.tone) : "slate",
-            })),
-          }
-        : null,
   };
 }

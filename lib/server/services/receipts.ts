@@ -40,7 +40,7 @@ export async function markRead(userId: string, conversationId: string, messageId
     lastDeliveredAt: lastDeliveredAt.toISOString(),
   };
   await publish("receipt.updated", data, toUsers([userId]));
-  if (member.conversation.type !== "ROOM" && (await readReceiptsOn(userId))) {
+  if (await readReceiptsOn(userId)) {
     await publish("receipt.updated", data, toConversation(conversationId, [userId]));
   }
   return { changed: true };

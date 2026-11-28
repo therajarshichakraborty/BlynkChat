@@ -18,7 +18,6 @@ export type SendMessageInput = {
   clientId: string;
   body: string;
   replyToId?: string;
-  threadRootId?: string;
   attachmentIds?: string[];
   forwarded?: boolean;
 };
@@ -56,19 +55,6 @@ export async function listMessages(
     messages: page.reverse().map((row) => toMessageView(row, userId)),
     nextCursor: hasMore ? (page[0]?.id ?? null) : null,
   };
-}
-
-export async function listThreadReplies(userId: string, rootId: string): Promise<MessageView[]> {
-  const root = await db.message.findUnique({ where: { id: rootId }, select: { conversationId: true } });
-  if (!root) throw notFound("That thread could not be found.");
-  await requireMembership(userId, root.conversationId);
-  const rows = await db.message.findMany({
-    where: { threadRootId: rootId, hiddenFor: { none: { userId } } },
-    include: messageInclude(userId),
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    take: 200,
-  });
-  return rows.map((row) => toMessageView(row, userId));
 }
 
 export async function getMessageView(userId: string, messageId: string): Promise<MessageView> {
@@ -121,15 +107,6 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
     const reply = await db.message.findUnique({ where: { id: input.replyToId }, select: { conversationId: true } });
     if (!reply || reply.conversationId !== input.conversationId) throw invalid("You can only reply to messages in this chat.");
   }
-  if (input.threadRootId) {
-    const root = await db.message.findUnique({
-      where: { id: input.threadRootId },
-      select: { conversationId: true, threadRootId: true },
-    });
-    if (!root || root.conversationId !== input.conversationId || root.threadRootId) {
-      throw invalid("That thread could not be found.");
-    }
-  }
 
   const attachments = input.attachmentIds?.length
     ? await db.attachment.findMany({
@@ -153,7 +130,6 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
         kind: kindFor(attachments.map((attachment) => attachment.kind)),
         body: input.body.trim(),
         replyToId: input.replyToId,
-        threadRootId: input.threadRootId,
         forwarded: input.forwarded ?? false,
         expiresAt: seconds ? new Date(now.getTime() + seconds * 1000) : null,
         createdAt: now,
@@ -166,9 +142,7 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
         data: { messageId: message.id },
       });
     }
-    if (!input.threadRootId) {
-      await tx.conversation.update({ where: { id: input.conversationId }, data: { lastMessageAt: now } });
-    }
+    await tx.conversation.update({ where: { id: input.conversationId }, data: { lastMessageAt: now } });
     await tx.conversationMember.update({
       where: { id: member.id },
       data: { lastReadMessageId: message.id, lastReadAt: now, archivedAt: null },
@@ -186,17 +160,9 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
       conversationId: input.conversationId,
       messageId: created.id,
       senderId: userId,
-      threadRootId: created.threadRootId,
     },
     toConversation(input.conversationId),
   );
-  if (created.threadRootId) {
-    await publish(
-      "message.updated",
-      { conversationId: input.conversationId, messageId: created.threadRootId },
-      toConversation(input.conversationId),
-    );
-  }
   return { message: toMessageView(created, userId), recipients };
 }
 
@@ -327,7 +293,7 @@ export async function forwardMessage(userId: string, messageId: string, conversa
     count += 1;
     await publish(
       "message.created",
-      { conversationId, messageId: created.id, senderId: userId, threadRootId: null },
+      { conversationId, messageId: created.id, senderId: userId },
       toConversation(conversationId),
     );
   }

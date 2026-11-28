@@ -1,9 +1,9 @@
 import type { AttachmentView, ReceiptView } from "./message";
 import type { Tone } from "./tone";
 
-export type ChatKind = "direct" | "group" | "room";
+export type ChatKind = "direct" | "group";
 
-export type ChatFilter = "all" | "unread" | "groups" | "rooms" | "archived";
+export type ChatFilter = "all" | "unread" | "groups" | "archived";
 
 export type MemberRoleView = "owner" | "admin" | "member";
 
@@ -74,7 +74,6 @@ export type ConversationView = {
   receiptsEnabled: boolean;
   receipts: ReceiptView[];
   lastReadAt: string | null;
-  community: { slug: string; name: string } | null;
 };
 
 export type GroupLink = {

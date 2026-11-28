@@ -55,12 +55,6 @@ export type PollView = {
   options: PollOptionView[];
 };
 
-export type ThreadSummaryView = {
-  count: number;
-  lastReplyAt: string;
-  participants: { initials: string; tone: Tone }[];
-};
-
 export type MessageView = {
   id: string;
   conversationId: string;
@@ -78,8 +72,6 @@ export type MessageView = {
   attachments: AttachmentView[];
   reactions: ReactionView[];
   poll: PollView | null;
-  threadRootId: string | null;
-  thread: ThreadSummaryView | null;
 };
 
 export type MessagePage = {

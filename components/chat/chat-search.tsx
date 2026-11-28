@@ -27,7 +27,7 @@ export function ChatSearch({ value, onChange }: ChatSearchProps) {
       ref={inputRef}
       label="Search chats"
       shortcut="⌘K"
-      placeholder="Search chats, people, rooms"
+      placeholder="Search chats and people"
       value={value}
       onChange={(event) => onChange(event.target.value)}
     />

@@ -6,7 +6,6 @@ import { TimeZoneProvider } from "@/components/shell/time-zone";
 import { UnreadProvider } from "@/components/shell/unread-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { getUnreadTotal } from "@/lib/data/chats";
-import { getRoomsHref } from "@/lib/data/communities";
 import { getProfile } from "@/lib/data/users";
 import { requireUser } from "@/lib/server/session";
 import { getTimeZone } from "@/lib/server/time-zone";
@@ -18,19 +17,14 @@ type AppLayoutProps = {
 
 export default async function AppLayout({ children, modal }: AppLayoutProps) {
   const user = await requireUser();
-  const [me, unread, timeZone, roomsHref] = await Promise.all([
-    getProfile(user.id),
-    getUnreadTotal(user.id),
-    getTimeZone(),
-    getRoomsHref(user.id),
-  ]);
+  const [me, unread, timeZone] = await Promise.all([getProfile(user.id), getUnreadTotal(user.id), getTimeZone()]);
 
   return (
     <TimeZoneProvider timeZone={timeZone}>
       <ToastProvider>
         <UnreadProvider initial={unread} meId={me.id}>
           <div className="flex h-dvh overflow-hidden bg-bg">
-            <Rail me={me} roomsHref={roomsHref} />
+            <Rail me={me} />
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex min-h-0 flex-1">{children}</div>
               <TabBar />

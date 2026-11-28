@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { CopyIcon } from "@/components/icons/copy-icon";
 import { ForwardIcon } from "@/components/icons/forward-icon";
 import { SmilePlusIcon } from "@/components/icons/smile-plus-icon";
@@ -24,16 +23,13 @@ const deleteWindowMs = 60 * 60 * 1000;
 type MessageActionsProps = {
   message: ThreadMessage;
   outgoing: boolean;
-  extraItems?: MenuItem[];
-  leading?: ReactNode;
-  className?: string;
 };
 
 function within(createdAt: string, windowMs: number) {
   return Date.now() - Date.parse(createdAt) < windowMs;
 }
 
-export function MessageActions({ message, outgoing, extraItems = [], leading, className }: MessageActionsProps) {
+export function MessageActions({ message, outgoing }: MessageActionsProps) {
   const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, react, star, setForwarding, pin, canPin } =
     useConversation();
   const admin = conversation.myRole !== "member" && conversation.kind !== "direct";
@@ -84,10 +80,9 @@ export function MessageActions({ message, outgoing, extraItems = [], leading, cl
     if (message.kind !== "poll") {
       items.push({ label: "Forward", icon: <ForwardIcon size={16} />, onSelect: () => setForwarding(message) });
     }
-    if (canPin && message.kind !== "system" && !message.threadRootId) {
+    if (canPin && message.kind !== "system") {
       items.push({ label: message.pinned ? "Unpin" : "Pin", icon: <PinIcon size={16} />, onSelect: () => pin(message) });
     }
-    items.push(...extraItems);
     if (outgoing && message.body && message.kind === "text" && within(message.createdAt, editWindowMs)) {
       items.push({ label: "Edit", icon: <PencilIcon size={16} />, onSelect: () => setEditing(message) });
     }
@@ -107,10 +102,8 @@ export function MessageActions({ message, outgoing, extraItems = [], leading, cl
       className={cn(
         "flex shrink-0 items-center gap-0.5 self-center opacity-0 transition-opacity duration-150 group-hover/message:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100",
         outgoing && "flex-row-reverse",
-        className,
       )}
     >
-      {leading}
       {!message.deleted && conversation.blocked === "none" && message.kind !== "system" ? (
         <EmojiPicker
           label="React"

@@ -102,11 +102,7 @@ export function ConversationComposer() {
   ];
 
   const placeholder =
-    conversation.kind === "direct"
-      ? `Message ${firstName(conversation.title)}…`
-      : conversation.kind === "room"
-        ? `Message #${conversation.title}`
-        : `Message ${conversation.title}…`;
+    conversation.kind === "direct" ? `Message ${firstName(conversation.title)}…` : `Message ${conversation.title}…`;
 
   const banner = editing ? (
     <ComposerBanner

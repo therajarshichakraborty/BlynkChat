@@ -5,7 +5,6 @@ export type RealtimeEventMap = {
     conversationId: string;
     messageId: string;
     senderId: string | null;
-    threadRootId: string | null;
   };
   "message.updated": { conversationId: string; messageId: string };
   "message.deleted": { conversationId: string; messageId: string };

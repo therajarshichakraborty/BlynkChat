@@ -22,7 +22,7 @@ export function isAdminRole(role: MemberRole) {
 }
 
 export function toKind(type: "DIRECT" | "GROUP" | "ROOM"): ChatKind {
-  return type.toLowerCase() as ChatKind;
+  return type === "DIRECT" ? "direct" : "group";
 }
 
 export function toRoleView(role: MemberRole): MemberRoleView {
@@ -31,7 +31,6 @@ export function toRoleView(role: MemberRole): MemberRoleView {
 
 export function visibleMessagesWhere(userId: string, now = new Date()): Prisma.MessageWhereInput {
   return {
-    threadRootId: null,
     hiddenFor: { none: { userId } },
     OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
   };
@@ -90,7 +89,6 @@ async function unreadCounts(userId: string) {
       and msg."senderId" is distinct from ${userId}
       and msg."kind" <> 'SYSTEM'
       and msg."deletedAt" is null
-      and msg."threadRootId" is null
       and (msg."expiresAt" is null or msg."expiresAt" > now())
       and not exists (select 1 from message_hidden h where h."messageId" = msg.id and h."userId" = ${userId})
     group by m."conversationId"`;
@@ -120,7 +118,7 @@ export async function listConversations(userId: string, options: ListOptions): P
   const { filter, query } = options;
   const needle = query.trim();
   const now = new Date();
-  const typeFilter = filter === "groups" ? "GROUP" : filter === "rooms" ? "ROOM" : undefined;
+  const typeFilter = filter === "groups" ? ("GROUP" as const) : { in: ["DIRECT" as const, "GROUP" as const] };
 
   const memberships = await db.conversationMember.findMany({
     where: {
@@ -155,7 +153,6 @@ export async function listConversations(userId: string, options: ListOptions): P
     include: {
       conversation: {
         include: {
-          community: { select: { slug: true } },
           members: {
             where: { leftAt: null, userId: { not: userId } },
             take: 1,
@@ -182,10 +179,6 @@ export async function listConversations(userId: string, options: ListOptions): P
     const peer = kind === "direct" ? conversation.members[0]?.user : undefined;
     const title = peer?.name ?? conversation.title ?? "Untitled";
     const last = conversation.messages[0];
-    const href =
-      kind === "room" && conversation.community && conversation.slug
-        ? `/communities/${conversation.community.slug}/${conversation.slug}`
-        : `/chats/${conversation.id}`;
     return {
       id: conversation.id,
       kind,
@@ -193,7 +186,7 @@ export async function listConversations(userId: string, options: ListOptions): P
       initials: initialsFor(title),
       tone: toTone(peer?.tone ?? conversation.tone),
       image: peer?.image ?? conversation.image,
-      href,
+      href: `/chats/${conversation.id}`,
       peerId: peer?.id ?? null,
       memberCount: conversation._count.members,
       pinned: membership.pinnedAt !== null,
@@ -214,10 +207,9 @@ export async function getConversationView(userId: string, conversationId: string
   const conversation = await db.conversation.findUniqueOrThrow({
     where: { id: conversationId },
     include: {
-      community: { select: { slug: true, name: true } },
       _count: { select: { members: { where: { leftAt: null } } } },
       members: {
-        where: membership.conversation.type === "ROOM" ? { leftAt: null, userId } : { leftAt: null },
+        where: { leftAt: null },
         select: {
           userId: true,
           lastReadAt: true,
@@ -281,7 +273,6 @@ export async function getConversationView(userId: string, conversationId: string
         }))
       : [],
     lastReadAt: membership.lastReadAt?.toISOString() ?? null,
-    community: conversation.community,
   };
 }
 

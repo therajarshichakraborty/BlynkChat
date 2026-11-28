@@ -58,7 +58,7 @@ export async function createPoll(userId: string, input: CreatePollInput): Promis
 
   await publish(
     "message.created",
-    { conversationId: input.conversationId, messageId: message.id, senderId: userId, threadRootId: null },
+    { conversationId: input.conversationId, messageId: message.id, senderId: userId },
     toConversation(input.conversationId),
   );
   return toMessageView(message, userId);

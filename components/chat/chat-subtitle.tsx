@@ -34,8 +34,6 @@ export function ChatSubtitle() {
     else if (presence?.online) text = "online";
     else if (presence?.lastSeenAt) text = lastSeenLabel(presence.lastSeenAt, timeZone);
     else text = conversation.peer?.title || (conversation.peer ? `@${conversation.peer.username}` : "");
-  } else if (conversation.kind === "room" && conversation.community) {
-    text = `${conversation.community.name} · ${memberLabel(conversation.memberCount)}`;
   } else text = memberLabel(conversation.memberCount);
 
   return (

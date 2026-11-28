@@ -32,7 +32,6 @@ import { threadReducer, type ThreadAction, type ThreadMessage, type ThreadState 
 
 export type SendOptions = {
   attachments?: AttachmentView[];
-  threadRootId?: string;
 };
 
 type ConversationContextValue = {
@@ -123,7 +122,7 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       const result = await fetchMessage({ messageId });
       startTransition(() => {
         if (result.ok) {
-          if (!result.data.threadRootId) dispatch({ type: "upsert", message: result.data });
+          dispatch({ type: "upsert", message: result.data });
         } else if (result.error.code === "NOT_FOUND") dispatch({ type: "hide", messageId });
       });
     });
@@ -166,7 +165,7 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         break;
       case "message.created":
         if (event.data.senderId) removeTypist(event.data.senderId);
-        if (!event.data.threadRootId) refreshMessage(event.data.messageId);
+        refreshMessage(event.data.messageId);
         break;
       case "message.updated":
       case "message.deleted":
@@ -185,7 +184,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         clientId: draft.clientId ?? newClientId(),
         body: draft.body,
         replyToId,
-        threadRootId: options.threadRootId,
         attachmentIds: options.attachments?.map((attachment) => attachment.id),
       });
       startTransition(() => {
@@ -228,8 +226,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       attachments,
       reactions: [],
       poll: null,
-      threadRootId: options.threadRootId ?? null,
-      thread: null,
       pending: "sending",
     };
     setReplyingTo(null);
@@ -241,7 +237,7 @@ export function ConversationProvider({ conversation, me, initialPage, children }
     deliver(
       { ...message, pending: "sending", createdAt: new Date().toISOString() },
       message.replyTo?.id,
-      { attachments: message.attachments, threadRootId: message.threadRootId ?? undefined },
+      { attachments: message.attachments },
     );
   }
 

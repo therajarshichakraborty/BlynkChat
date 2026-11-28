@@ -64,7 +64,7 @@ export async function addSystemMessage(tx: Tx, conversationId: string, actorId: 
 
 export async function announce(conversationId: string, messageIds: string[], extraUsers: string[] = []) {
   for (const messageId of messageIds) {
-    await publish("message.created", { conversationId, messageId, senderId: null, threadRootId: null }, toConversation(conversationId));
+    await publish("message.created", { conversationId, messageId, senderId: null }, toConversation(conversationId));
   }
   await publish("member.changed", { conversationId, userId: "" }, toConversation(conversationId));
   if (extraUsers.length > 0) await publish("member.changed", { conversationId, userId: "" }, toUsers(extraUsers));

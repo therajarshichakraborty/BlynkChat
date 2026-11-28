@@ -1,9 +1,5 @@
-import type { Route } from "next";
 import Link from "next/link";
-import { GlobeIcon } from "@/components/icons/globe-icon";
-import { HashIcon } from "@/components/icons/hash-icon";
 import { MessageCircleIcon } from "@/components/icons/message-circle-icon";
-import { PhoneIcon } from "@/components/icons/phone-icon";
 import { SettingsIcon } from "@/components/icons/settings-icon";
 import { StarIcon } from "@/components/icons/star-icon";
 import { UsersIcon } from "@/components/icons/users-icon";
@@ -15,44 +11,23 @@ import { NavLink } from "./nav-link";
 
 type RailProps = {
   me: PersonView;
-  roomsHref: string;
 };
 
-export function Rail({ me: user, roomsHref }: RailProps) {
-
+export function Rail({ me: user }: RailProps) {
   return (
     <nav
       aria-label="App"
       className="flex w-18 shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-4 max-md:hidden"
     >
-      <Link href="/" aria-label="Relay home" className="mb-4 rounded-lg">
+      <Link href="/" aria-label="blynkchat home" className="mb-4 rounded-lg">
         <LogoMark />
       </Link>
       <NavLink href="/chats" match="/chats" label="Chats" variant="rail" liveUnread>
         <MessageCircleIcon size={22} />
       </NavLink>
-      <NavLink
-        href={roomsHref as Route}
-        match={roomsHref.split("/").slice(0, 3).join("/")}
-        label="Rooms"
-        variant="rail"
-      >
-        <HashIcon size={22} />
-      </NavLink>
       <NavLink href="/groups/new" match="/groups" label="New group" variant="rail">
         <UsersIcon size={22} />
       </NavLink>
-      <NavLink href="/communities" match="/communities" label="Communities" variant="rail" exact>
-        <GlobeIcon size={22} />
-      </NavLink>
-      <span
-        role="img"
-        aria-label="Calls, coming soon"
-        title="Calls coming soon"
-        className="inline-grid size-11 place-items-center rounded-lg text-muted"
-      >
-        <PhoneIcon size={22} />
-      </span>
       <NavLink href="/starred" match="/starred" label="Starred" variant="rail">
         <StarIcon size={22} />
       </NavLink>
