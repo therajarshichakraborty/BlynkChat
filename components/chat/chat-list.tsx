@@ -12,14 +12,16 @@ import { useRealtime } from "@/lib/realtime-client";
 import { typingLabel } from "@/lib/utils/typing";
 import { chatListQuery } from "@/lib/utils/chat-filters";
 import { cn } from "@/lib/utils/cn";
-import type { ChatFilter, ChatSummary } from "@/types/conversation";
+import type { ChatFilter, ChatSummary, PersonView } from "@/types/conversation";
 import { ChatFilters } from "./chat-filters";
 import { ChatListHeader } from "./chat-list-header";
 import { ChatListItem } from "./chat-list-item";
 import { ChatSearch } from "./chat-search";
+import { PeopleResults } from "./people-results";
 
 type ChatListProps = {
   chats: ChatSummary[];
+  people: PersonView[];
   filter: ChatFilter;
   query: string;
   unreadCount: number;
@@ -29,7 +31,7 @@ type ChatListProps = {
 
 const refreshEvents = new Set(["message.created", "message.deleted", "conversation.updated", "member.changed"]);
 
-export function ChatList({ chats: initialChats, filter, query: initialQuery, unreadCount: initialUnread, activeId, meId }: ChatListProps) {
+export function ChatList({ chats: initialChats, people, filter, query: initialQuery, unreadCount: initialUnread, activeId, meId }: ChatListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState(initialQuery);
@@ -115,7 +117,7 @@ export function ChatList({ chats: initialChats, filter, query: initialQuery, unr
         className={cn("min-h-0 flex-1 overflow-y-auto px-2 pb-4 transition-opacity duration-150", searching && "opacity-60")}
         aria-busy={searching}
       >
-        {chats.length === 0 ? (
+        {chats.length === 0 && people.length === 0 ? (
           <EmptyState
             icon={<SearchIcon size={22} />}
             title={initialQuery ? "No chats found" : filter === "archived" ? "Nothing archived" : "No chats yet"}
@@ -123,12 +125,13 @@ export function ChatList({ chats: initialChats, filter, query: initialQuery, unr
               initialQuery
                 ? `Nothing matches “${initialQuery}”.`
                 : filter === "all"
-                  ? "Start a conversation from the new chat button."
+                  ? "Search for a name or username to start a chat."
                   : "No chats in this view yet."
             }
             className="py-12"
           />
-        ) : (
+        ) : null}
+        {chats.length > 0 ? (
           <>
             {pinned.length > 0 ? (
               <section aria-labelledby="pinned-heading">
@@ -176,7 +179,8 @@ export function ChatList({ chats: initialChats, filter, query: initialQuery, unr
               </ul>
             </section>
           </>
-        )}
+        ) : null}
+        {people.length > 0 ? <PeopleResults people={people} /> : null}
       </div>
     </div>
   );
