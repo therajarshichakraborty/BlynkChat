@@ -17,7 +17,7 @@ export function ChatListHeader({ filter, pathname, query }: ChatListHeaderProps)
 
   return (
     <div className="flex items-center gap-1">
-      <h1 className="text-3xl font-semibold md:text-2xl">Chats</h1>
+      <h1 className="text-3xl font-semibold tracking-tight md:text-2xl">Chats</h1>
       <IconLink
         href={`${pathname}${chatListQuery(unreadOnly ? "all" : "unread", query)}` as Route}
         label={unreadOnly ? "Show all chats" : "Show unread only"}

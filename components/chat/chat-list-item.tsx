@@ -27,14 +27,14 @@ export function ChatListItem({ chat, active, search, typingLabel }: ChatListItem
         href={withSearch(chat.href, search)}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors duration-150",
-          active ? "border-line bg-card shadow-sm" : "border-transparent hover:bg-raised/70",
+          "group/chat flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-[background-color,border-color,box-shadow] duration-200 ease-smooth active:bg-raised",
+          active ? "border-line bg-card shadow-sm" : "border-transparent hover:bg-card/70 hover:shadow-xs",
         )}
       >
         <Avatar initials={chat.initials} tone={chat.tone} image={chat.image} size="lg" online={chat.online} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <span className="truncate text-md font-medium">{chat.title}</span>
+            <span className={cn("truncate text-md", unread ? "font-semibold" : "font-medium")}>{chat.title}</span>
             <time
               dateTime={chat.lastActivityAt}
               className={cn(
