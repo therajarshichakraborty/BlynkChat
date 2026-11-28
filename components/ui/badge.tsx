@@ -11,7 +11,7 @@ export function Badge({ count, tone = "accent", label, className }: BadgeProps) 
   return (
     <span
       className={cn(
-        "inline-grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-2xs font-semibold tabular-nums",
+        "inline-grid h-5 min-w-5 animate-pop place-items-center rounded-full px-1.5 text-2xs font-semibold tabular-nums",
         tone === "accent" ? "bg-accent-solid text-on-accent" : "bg-raised text-muted",
         className,
       )}
