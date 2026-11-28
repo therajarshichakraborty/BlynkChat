@@ -18,13 +18,13 @@ import { GroupDetailsStep } from "./group-details-step";
 import { GroupMembersStep } from "./group-members-step";
 
 type CreateGroupWizardProps = {
-  contacts: PersonView[];
+  people: PersonView[];
   mode: "modal" | "page";
 };
 
 const steps = ["Details", "Members"];
 
-export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
+export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
@@ -119,7 +119,7 @@ export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
           {step === 1 ? (
             <div className="px-5 py-6 md:px-8">
               <GroupMembersStep
-                contacts={contacts}
+                people={people}
                 selected={selected}
                 error={errors.members}
                 onToggle={toggleMember}

@@ -7,19 +7,19 @@ import type { PersonView } from "@/types/conversation";
 import { MemberChip } from "./member-chip";
 
 type GroupMembersStepProps = {
-  contacts: PersonView[];
+  people: PersonView[];
   selected: string[];
   error?: string;
   onToggle: (id: string) => void;
 };
 
-export function GroupMembersStep({ contacts, selected, error, onToggle }: GroupMembersStepProps) {
+export function GroupMembersStep({ people, selected, error, onToggle }: GroupMembersStepProps) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
-  const visible = contacts.filter(
+  const visible = people.filter(
     (user) => !needle || user.name.toLowerCase().includes(needle) || user.username.includes(needle),
   );
-  const chosen = contacts.filter((user) => selected.includes(user.id));
+  const chosen = people.filter((user) => selected.includes(user.id));
 
   return (
     <div className="flex flex-col gap-4">
@@ -35,8 +35,8 @@ export function GroupMembersStep({ contacts, selected, error, onToggle }: GroupM
         </ul>
       ) : null}
       <SearchInput
-        label="Search contacts"
-        placeholder="Search contacts"
+        label="Search people"
+        placeholder="Search people"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
@@ -45,7 +45,7 @@ export function GroupMembersStep({ contacts, selected, error, onToggle }: GroupM
           {error}
         </p>
       ) : null}
-      <ul aria-label="Contacts" className="-mx-2 flex max-h-80 flex-col overflow-y-auto">
+      <ul aria-label="People" className="-mx-2 flex max-h-80 flex-col overflow-y-auto">
         {visible.map((user) => (
           <li key={user.id}>
             <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface">
@@ -60,7 +60,7 @@ export function GroupMembersStep({ contacts, selected, error, onToggle }: GroupM
         ))}
         {visible.length === 0 ? (
           <li className="px-2 py-6 text-center text-sm text-muted">
-            {contacts.length === 0 ? "Start a chat with someone first to add them to a group." : `No contacts match “${query}”.`}
+            {people.length === 0 ? "No other accounts exist yet." : `No people match “${query}”.`}
           </li>
         ) : null}
       </ul>

@@ -11,21 +11,10 @@ export async function getMe(userId: string): Promise<PersonView> {
   return toPerson(user);
 }
 
-export async function listContacts(userId: string): Promise<PersonView[]> {
+export async function listAccounts(userId: string): Promise<PersonView[]> {
   const blocked = await blockedUserIds(userId);
   const users = await db.user.findMany({
-    where: {
-      id: { not: userId, notIn: [...blocked] },
-      memberships: {
-        some: {
-          leftAt: null,
-          conversation: {
-            type: { in: ["DIRECT", "GROUP"] },
-            members: { some: { userId, leftAt: null } },
-          },
-        },
-      },
-    },
+    where: { id: { not: userId, notIn: [...blocked] } },
     select: personDetailSelect,
     orderBy: { name: "asc" },
   });
@@ -51,15 +40,3 @@ export async function searchPeople(userId: string, query: string, take = 20): Pr
   return users.map(toPerson);
 }
 
-export async function sharesConversation(userId: string, otherId: string) {
-  const shared = await db.conversation.count({
-    where: {
-      type: { in: ["DIRECT", "GROUP"] },
-      AND: [
-        { members: { some: { userId, leftAt: null } } },
-        { members: { some: { userId: otherId, leftAt: null } } },
-      ],
-    },
-  });
-  return shared > 0;
-}

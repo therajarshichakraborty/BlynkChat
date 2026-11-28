@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Spinner } from "@/components/ui/spinner";
-import { loadContacts } from "@/lib/actions/chats";
+import { loadAccounts } from "@/lib/actions/chats";
 import { addMembers } from "@/lib/actions/groups";
 import type { PersonView } from "@/types/conversation";
 
@@ -22,7 +22,7 @@ type AddMembersDialogProps = {
 
 export function AddMembersDialog({ conversationId, existingIds, onClose, onDone }: AddMembersDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [contacts, setContacts] = useState<PersonView[] | null>(null);
+  const [people, setPeople] = useState<PersonView[] | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -30,14 +30,14 @@ export function AddMembersDialog({ conversationId, existingIds, onClose, onDone 
 
   useEffect(() => {
     dialogRef.current?.showModal();
-    void loadContacts().then((result) => {
-      if (result.ok) setContacts(result.data);
+    void loadAccounts().then((result) => {
+      if (result.ok) setPeople(result.data);
       else setError(result.error.message);
     });
   }, []);
 
   const needle = query.trim().toLowerCase();
-  const visible = (contacts ?? []).filter(
+  const visible = (people ?? []).filter(
     (person) =>
       !existingIds.includes(person.id) &&
       (!needle || person.name.toLowerCase().includes(needle) || person.username.includes(needle)),
@@ -82,14 +82,14 @@ export function AddMembersDialog({ conversationId, existingIds, onClose, onDone 
         </header>
         <div className="px-5 pt-4">
           <SearchInput
-            label="Search contacts"
-            placeholder="Search contacts"
+            label="Search people"
+            placeholder="Search people"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        <ul aria-label="Contacts" className="mt-2 min-h-40 flex-1 overflow-y-auto px-3 pb-2">
-          {contacts === null ? (
+        <ul aria-label="People" className="mt-2 min-h-40 flex-1 overflow-y-auto px-3 pb-2">
+          {people === null ? (
             <li className="flex justify-center py-8 text-muted">
               <Spinner />
             </li>

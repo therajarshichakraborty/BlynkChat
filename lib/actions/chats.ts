@@ -2,7 +2,7 @@
 
 import { runAction } from "@/lib/server/action";
 import { getOrCreateDirect, listConversations, totalUnread } from "@/lib/server/services/conversations";
-import { listContacts } from "@/lib/server/services/users";
+import { listAccounts } from "@/lib/server/services/users";
 import { z } from "zod";
 import { idSchema } from "@/lib/validation/common";
 import { chatListSchema } from "@/lib/validation/chats";
@@ -18,8 +18,8 @@ export async function loadChatList(input: { filter: ChatFilter; query: string })
   });
 }
 
-export async function loadContacts() {
-  return runAction(z.object({}), {}, (userId) => listContacts(userId));
+export async function loadAccounts() {
+  return runAction(z.object({}), {}, (userId) => listAccounts(userId));
 }
 
 export async function startDirectChat(input: { userId: string }) {
