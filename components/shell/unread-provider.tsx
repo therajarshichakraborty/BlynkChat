@@ -28,7 +28,6 @@ export function UnreadProvider({ initial, meId, children }: UnreadProviderProps)
       (event.type === "message.created" && event.data.senderId !== meId) ||
       (event.type === "receipt.updated" && event.data.userId === meId) ||
       event.type === "message.deleted" ||
-      event.type === "conversation.updated" ||
       event.type === "member.changed";
     if (!relevant) return;
     clearTimeout(timer.current);

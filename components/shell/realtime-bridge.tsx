@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useRealtime } from "@/lib/realtime-client";
 
-const listEvents = new Set(["conversation.updated", "member.changed", "resync"]);
+const listEvents = new Set(["member.changed", "resync"]);
 
 export function RealtimeBridge() {
   const router = useRouter();

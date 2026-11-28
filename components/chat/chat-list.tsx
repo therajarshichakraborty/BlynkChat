@@ -28,7 +28,7 @@ type ChatListProps = {
   meId: string;
 };
 
-const refreshEvents = new Set(["message.created", "message.deleted", "conversation.updated", "member.changed"]);
+const refreshEvents = new Set(["message.created", "message.deleted", "member.changed"]);
 
 export function ChatList({ chats: initialChats, people, filter, query: initialQuery, unreadCount: initialUnread, activeId, meId }: ChatListProps) {
   const router = useRouter();
