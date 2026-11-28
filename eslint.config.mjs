@@ -12,7 +12,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": "error",
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "prisma/generated/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "prisma/generated/**", "unused/**"]),
 ]);
 
 export default eslintConfig;
