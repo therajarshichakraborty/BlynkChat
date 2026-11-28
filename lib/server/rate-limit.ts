@@ -37,6 +37,11 @@ export const limits = {
     message: "You are sending messages too quickly. Wait a few seconds.",
   },
   typing: { limit: 1, windowMs: 3_000, message: "" },
+  upload: {
+    limit: 10,
+    windowMs: 60_000,
+    message: "Too many uploads. Wait a minute and try again.",
+  },
   action: {
     limit: 60,
     windowMs: 60_000,
