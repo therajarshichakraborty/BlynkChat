@@ -27,7 +27,7 @@ export function ProfilePanel({
 
   return (
     <div className="flex flex-col">
-      <section className="flex flex-col items-center px-6 pt-8 pb-6 text-center">
+      <section className="flex flex-col items-center bg-linear-to-b from-surface to-transparent px-6 pt-10 pb-6 text-center">
         <Avatar
           initials={conversation.initials}
           tone={conversation.tone}
@@ -56,7 +56,7 @@ export function ProfilePanel({
               <li key={group.id}>
                 <Link
                   href={group.href as Route}
-                  className="-mx-2 flex items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface"
+                  className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-200 hover:bg-raised/60"
                 >
                   <Avatar
                     initials={group.initials}
