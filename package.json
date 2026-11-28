@@ -1,15 +1,15 @@
 {
-  "name": "relay",
+  "name": "blynkchat",
   "version": "0.1.0",
   "private": true,
-  "description": "Relay is a real-time chat app for 1:1 chats, groups, rooms and communities on mobile, tablet and desktop.",
+  "description": "blynkchat is a real-time chat app for direct messages and groups on mobile, tablet and desktop.",
   "scripts": {
     "dev": "next dev -p 4040",
     "build": "prisma generate && next build",
     "start": "next start -p 4040",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
-    "check": "bun run typecheck && bun run lint && bun run build",
+    "check": "pnpm typecheck && pnpm lint && pnpm build",
     "db:up": "docker compose up -d",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
