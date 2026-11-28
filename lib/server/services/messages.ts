@@ -178,7 +178,7 @@ export async function editMessage(userId: string, messageId: string, body: strin
   const { message } = await ownMessage(userId, messageId);
   if (message.senderId !== userId) throw forbidden("You can only edit your own messages.");
   if (message.deletedAt) throw invalid("Deleted messages cannot be edited.");
-  if (message.kind === "SYSTEM" || message.kind === "POLL") throw invalid("This message cannot be edited.");
+  if (message.kind === "SYSTEM") throw invalid("This message cannot be edited.");
   if (Date.now() - message.createdAt.getTime() > editWindowMs) {
     throw forbidden("Messages can only be edited within 15 minutes.");
   }
@@ -206,7 +206,6 @@ export async function deleteMessageForEveryone(userId: string, messageId: string
     throw forbidden("Messages can only be deleted for everyone within 1 hour.");
   }
   const updated = await db.$transaction(async (tx) => {
-    await tx.pinnedMessage.deleteMany({ where: { messageId } });
     return tx.message.update({
       where: { id: messageId },
       data: { deletedAt: new Date(), body: "" },

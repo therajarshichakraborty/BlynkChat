@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Poll } from "@/components/community/poll";
 import { markRead } from "@/lib/actions/receipts";
 import { useTimeZone } from "@/components/shell/time-zone";
 import { Spinner } from "@/components/ui/spinner";
@@ -32,7 +31,6 @@ export function Conversation() {
     loadOlder,
     loadingOlder,
     typists,
-    vote,
   } = useConversation();
   const timeZone = useTimeZone();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -124,17 +122,6 @@ export function Conversation() {
     setHighlighted(messageId);
   }
 
-  function pollFor(message: ThreadMessage) {
-    if (!message.poll || message.deleted) return null;
-    return (
-      <Poll
-        poll={message.poll}
-        onVote={message.pending ? undefined : (optionId) => vote(message, optionId)}
-        disabled={Boolean(message.pending)}
-      />
-    );
-  }
-
   function renderMessage(message: ThreadMessage) {
     if (message.kind === "system") return <SystemMessage key={message.id} text={message.body} />;
     const outgoing = message.sender?.id === me.id;
@@ -147,7 +134,6 @@ export function Conversation() {
         highlighted={highlighted === message.id}
         status={outgoing ? (message.pending ?? deliveryStatus(message, state.receipts)) : undefined}
         onReplyClick={jumpTo}
-        footer={pollFor(message)}
         actions={<MessageActions message={message} outgoing={outgoing} />}
       />
     );

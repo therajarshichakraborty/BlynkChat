@@ -1,5 +1,4 @@
 import { CameraIcon } from "@/components/icons/camera-icon";
-import { ChartColumnIcon } from "@/components/icons/chart-column-icon";
 import { FileTextIcon } from "@/components/icons/file-text-icon";
 import { MicIcon } from "@/components/icons/mic-icon";
 import { cn } from "@/lib/utils/cn";
@@ -14,7 +13,6 @@ const kindIcons = {
   image: CameraIcon,
   file: FileTextIcon,
   voice: MicIcon,
-  poll: ChartColumnIcon,
 } as const;
 
 export function ChatPreviewLine({ chat, typingLabel }: ChatPreviewLineProps) {

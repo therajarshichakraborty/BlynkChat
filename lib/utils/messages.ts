@@ -16,7 +16,6 @@ export function deliveryStatus(message: MessageView, receipts: ReceiptView[]): D
 export function attachmentLabel(message: Pick<MessageView, "kind" | "attachments">) {
   if (message.kind === "voice") return "Voice message";
   if (message.kind === "image") return "Photo";
-  if (message.kind === "poll") return "Poll";
   return message.attachments[0]?.name ?? "Attachment";
 }
 

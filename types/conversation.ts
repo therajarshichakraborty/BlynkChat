@@ -8,7 +8,7 @@ export type ChatFilter = "all" | "unread" | "groups" | "archived";
 export type MemberRoleView = "owner" | "admin" | "member";
 
 export type ChatPreview = {
-  kind: "text" | "image" | "file" | "voice" | "poll" | "system" | "deleted";
+  kind: "text" | "image" | "file" | "voice" | "system" | "deleted";
   text: string;
   author: string | null;
   fromMe: boolean;

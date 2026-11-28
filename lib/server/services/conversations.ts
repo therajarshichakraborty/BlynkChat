@@ -73,7 +73,7 @@ function toPreview(row: PreviewRow, userId: string, kind: ChatKind): ChatPreview
   const fromMe = row.senderId === userId;
   const author = kind === "direct" || row.kind === "SYSTEM" ? null : fromMe ? "You" : (row.sender?.name.split(" ")[0] ?? null);
   if (row.deletedAt) return { kind: "deleted", text: "This message was deleted", author: null, fromMe };
-  const labels: Record<string, string> = { IMAGE: "Photo", FILE: "File", VOICE: "Voice message", POLL: "Poll" };
+  const labels: Record<string, string> = { IMAGE: "Photo", FILE: "File", VOICE: "Voice message" };
   const previewKind = row.kind.toLowerCase() as ChatPreview["kind"];
   return { kind: previewKind, text: row.body || labels[row.kind] || "", author, fromMe };
 }

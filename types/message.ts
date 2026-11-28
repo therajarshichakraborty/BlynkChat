@@ -1,6 +1,6 @@
 import type { Tone } from "./tone";
 
-export type MessageKindView = "text" | "image" | "file" | "voice" | "poll" | "system";
+export type MessageKindView = "text" | "image" | "file" | "voice" | "system";
 
 export type DeliveryStatus = "sending" | "sent" | "delivered" | "read" | "failed";
 
@@ -32,23 +32,6 @@ export type ReplyView = {
   text: string;
 };
 
-export type PollOptionView = {
-  id: string;
-  label: string;
-  votes: number;
-  percent: number;
-  voted: boolean;
-};
-
-export type PollView = {
-  id: string;
-  question: string;
-  multipleChoice: boolean;
-  totalVotes: number;
-  closed: boolean;
-  options: PollOptionView[];
-};
-
 export type MessageView = {
   id: string;
   conversationId: string;
@@ -59,10 +42,8 @@ export type MessageView = {
   createdAt: string;
   editedAt: string | null;
   deleted: boolean;
-  pinned: boolean;
   replyTo: ReplyView | null;
   attachments: AttachmentView[];
-  poll: PollView | null;
 };
 
 export type MessagePage = {

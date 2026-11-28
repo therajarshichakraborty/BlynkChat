@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/prisma/generated/client";
-import type { AttachmentView, MessageView, PollView } from "@/types/message";
+import type { AttachmentView, MessageView } from "@/types/message";
 import { personSelect, toSender } from "./people";
 
 export const messageInclude = {
@@ -9,12 +9,6 @@ export const messageInclude = {
     select: { id: true, body: true, kind: true, deletedAt: true, sender: { select: { name: true } } },
   },
   attachments: { orderBy: { createdAt: "asc" } },
-  pinnedMessages: { select: { id: true } },
-  poll: {
-    include: {
-      options: { orderBy: { position: "asc" }, include: { votes: { select: { userId: true } } } },
-    },
-  },
 } satisfies Prisma.MessageInclude;
 
 export type MessageRow = Prisma.MessageGetPayload<{ include: typeof messageInclude }>;
@@ -38,25 +32,6 @@ export function toAttachment(row: AttachmentRow): AttachmentView {
   };
 }
 
-function toPoll(row: NonNullable<MessageRow["poll"]>, viewerId: string): PollView {
-  const voters = new Set(row.options.flatMap((option) => option.votes.map((vote) => vote.userId)));
-  const totalVotes = row.options.reduce((sum, option) => sum + option.votes.length, 0);
-  return {
-    id: row.id,
-    question: row.question,
-    multipleChoice: row.multipleChoice,
-    totalVotes: voters.size,
-    closed: row.closedAt !== null,
-    options: row.options.map((option) => ({
-      id: option.id,
-      label: option.label,
-      votes: option.votes.length,
-      percent: totalVotes ? Math.round((option.votes.length / totalVotes) * 100) : 0,
-      voted: option.votes.some((vote) => vote.userId === viewerId),
-    })),
-  };
-}
-
 function replyText(reply: NonNullable<MessageRow["replyTo"]>) {
   if (reply.deletedAt) return "This message was deleted";
   if (reply.body) return reply.body;
@@ -75,11 +50,9 @@ export function toMessageView(row: MessageRow, viewerId: string): MessageView {
     createdAt: row.createdAt.toISOString(),
     editedAt: row.editedAt?.toISOString() ?? null,
     deleted,
-    pinned: row.pinnedMessages.length > 0,
     replyTo: row.replyTo
       ? { id: row.replyTo.id, author: row.replyTo.sender?.name ?? "Deleted account", text: replyText(row.replyTo) }
       : null,
     attachments: deleted ? [] : row.attachments.map(toAttachment),
-    poll: !deleted && row.poll ? toPoll(row.poll, viewerId) : null,
   };
 }

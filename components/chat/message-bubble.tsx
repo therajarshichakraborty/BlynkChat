@@ -19,7 +19,6 @@ type MessageBubbleProps = {
   timeZone: string;
   highlighted?: boolean;
   actions?: ReactNode;
-  footer?: ReactNode;
   onReplyClick?: (messageId: string) => void;
 };
 
@@ -31,7 +30,6 @@ export function MessageBubble({
   timeZone,
   highlighted = false,
   actions,
-  footer,
   onReplyClick,
 }: MessageBubbleProps) {
   const author = message.sender;
@@ -100,7 +98,7 @@ export function MessageBubble({
             <VoiceNote voice={voice} outgoing={outgoing} />
             <span className="self-end">{meta}</span>
           </>
-        ) : message.body && message.kind !== "poll" ? (
+        ) : message.body ? (
           <p className={cn("break-words whitespace-pre-wrap", hasMedia && "px-2")}>
             {message.body}
             <span className="float-right mt-1.5 ml-3 translate-y-1">{meta}</span>
@@ -108,7 +106,6 @@ export function MessageBubble({
         ) : (
           <span className="self-end px-1">{meta}</span>
         )}
-        {footer}
       </div>
       {outgoing ? null : actions}
     </li>

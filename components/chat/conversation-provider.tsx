@@ -21,7 +21,6 @@ import {
   loadOlderMessages,
   sendMessage,
 } from "@/lib/actions/messages";
-import { togglePin, vote as voteAction } from "@/lib/actions/polls";
 import { useTypists } from "@/lib/hooks/use-typists";
 import { useRealtime } from "@/lib/realtime-client";
 import { sendTypingSignal, typingLabel as labelFor, typingThrottleMs, type Typist } from "@/lib/utils/typing";
@@ -55,9 +54,6 @@ type ConversationContextValue = {
   retry: (message: ThreadMessage) => void;
   saveEdit: (messageId: string, body: string) => void;
   remove: (messageId: string, scope: "me" | "everyone") => void;
-  vote: (message: MessageView, optionId: string) => void;
-  pin: (message: MessageView) => void;
-  canPin: boolean;
 };
 
 const ConversationContext = createContext<ConversationContextValue | null>(null);
@@ -163,7 +159,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         break;
       case "message.updated":
       case "message.deleted":
-      case "poll.updated":
         refreshMessage(event.data.messageId);
         break;
     }
@@ -210,12 +205,10 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       createdAt: new Date().toISOString(),
       editedAt: null,
       deleted: false,
-      pinned: false,
       replyTo: reply
         ? { id: reply.id, author: reply.sender?.id === me.id ? "You" : (reply.sender?.name ?? ""), text: reply.body }
         : null,
       attachments,
-      poll: null,
       pending: "sending",
     };
     setReplyingTo(null);
@@ -249,32 +242,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
     });
   }
 
-  function vote(message: MessageView, optionId: string) {
-    if (!message.poll) return;
-    const pollId = message.poll.id;
-    startTransition(async () => {
-      const result = await voteAction({ pollId, optionId });
-      startTransition(() => {
-        if (result.ok) dispatch({ type: "upsert", message: result.data });
-        else show(result.error.message);
-      });
-    });
-  }
-
-  function pin(message: MessageView) {
-    startTransition(async () => {
-      const result = await togglePin({ messageId: message.id });
-      startTransition(() => {
-        if (result.ok) {
-          dispatch({ type: "upsert", message: { ...message, pinned: result.data.pinned } });
-          show(result.data.pinned ? "Message pinned" : "Message unpinned", "success");
-        } else show(result.error.message);
-      });
-    });
-  }
-
-  const canPin = conversation.kind === "direct" ? conversation.blocked === "none" : conversation.myRole !== "member";
-
   return (
     <ConversationContext
       value={{
@@ -299,9 +266,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         retry,
         saveEdit,
         remove,
-        vote,
-        pin,
-        canPin,
       }}
     >
       {children}

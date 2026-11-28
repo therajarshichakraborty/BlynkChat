@@ -2,7 +2,6 @@
 
 import { CopyIcon } from "@/components/icons/copy-icon";
 import { MoreHorizontalIcon } from "@/components/icons/more-horizontal-icon";
-import { PinIcon } from "@/components/icons/pin-icon";
 import { PencilIcon } from "@/components/icons/pencil-icon";
 import { RefreshIcon } from "@/components/icons/refresh-icon";
 import { ReplyIcon } from "@/components/icons/reply-icon";
@@ -25,7 +24,7 @@ function within(createdAt: string, windowMs: number) {
 }
 
 export function MessageActions({ message, outgoing }: MessageActionsProps) {
-  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, pin, canPin } =
+  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify } =
     useConversation();
   const admin = conversation.myRole !== "member" && conversation.kind !== "direct";
 
@@ -66,9 +65,6 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
           );
         },
       });
-    }
-    if (canPin && message.kind !== "system") {
-      items.push({ label: message.pinned ? "Unpin" : "Pin", icon: <PinIcon size={16} />, onSelect: () => pin(message) });
     }
     if (outgoing && message.body && message.kind === "text" && within(message.createdAt, editWindowMs)) {
       items.push({ label: "Edit", icon: <PencilIcon size={16} />, onSelect: () => setEditing(message) });

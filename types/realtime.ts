@@ -18,7 +18,6 @@ export type RealtimeEventMap = {
   presence: { userId: string; online: boolean; lastSeenAt: string | null };
   "conversation.updated": { conversationId: string };
   "member.changed": { conversationId: string; userId: string };
-  "poll.updated": { conversationId: string; messageId: string };
   "story.created": { storyId: string; authorId: string };
   resync: { reason: string };
 };
