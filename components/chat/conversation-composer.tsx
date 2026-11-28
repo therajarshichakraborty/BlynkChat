@@ -22,10 +22,9 @@ import { useConversation } from "./conversation-provider";
 import { PendingUploads } from "./pending-uploads";
 import { RecordingBar } from "./recording-bar";
 
-function lockedReason(blocked: "none" | "by-me" | "by-them", onlyAdmins: boolean) {
+function lockedReason(blocked: "none" | "by-me" | "by-them") {
   if (blocked === "by-me") return "You blocked this contact. Unblock them to send a message.";
   if (blocked === "by-them") return "You can no longer send messages to this contact.";
-  if (onlyAdmins) return "Only admins can send messages here.";
   return "You can't send messages here.";
 }
 
@@ -39,7 +38,7 @@ export function ConversationComposer() {
   const [sendingVoice, setSendingVoice] = useState(false);
 
   if (!conversation.canPost) {
-    return <ComposerNotice text={lockedReason(conversation.blocked, conversation.onlyAdminsCanPost)} />;
+    return <ComposerNotice text={lockedReason(conversation.blocked)} />;
   }
 
   async function startRecording() {

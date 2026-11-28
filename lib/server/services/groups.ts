@@ -16,20 +16,12 @@ export type CreateGroupInput = {
   name: string;
   description: string;
   memberIds: string[];
-  requireApproval: boolean;
-  onlyAdminsCanPost: boolean;
-  disappearingSeconds: number | null;
-  image: string | null;
 };
 
 function toneFor(seed: string) {
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return tones[hash % tones.length] ?? "BLUE";
-}
-
-function newInviteCode() {
-  return randomBytes(12).toString("base64url");
 }
 
 async function names(tx: Tx, userIds: string[]) {
@@ -43,7 +35,7 @@ function joinNames(list: string[]) {
   return `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
 }
 
-export async function addSystemMessage(tx: Tx, conversationId: string, actorId: string | null, body: string, data: Prisma.InputJsonValue) {
+async function addSystemMessage(tx: Tx, conversationId: string, actorId: string | null, body: string, data: Prisma.InputJsonValue) {
   const now = new Date();
   const message = await tx.message.create({
     data: {
@@ -61,7 +53,7 @@ export async function addSystemMessage(tx: Tx, conversationId: string, actorId: 
   return message.id;
 }
 
-export async function announce(conversationId: string, messageIds: string[], extraUsers: string[] = []) {
+async function announce(conversationId: string, messageIds: string[], extraUsers: string[] = []) {
   for (const messageId of messageIds) {
     await publish("message.created", { conversationId, messageId, senderId: null }, toConversation(conversationId));
   }
@@ -99,12 +91,7 @@ export async function createGroup(userId: string, input: CreateGroupInput) {
         type: "GROUP",
         title: input.name,
         description: input.description,
-        image: input.image,
         tone: toneFor(input.name),
-        requireApproval: input.requireApproval,
-        onlyAdminsCanPost: input.onlyAdminsCanPost,
-        disappearingSeconds: input.disappearingSeconds,
-        inviteCode: newInviteCode(),
         createdById: userId,
         lastMessageAt: now,
         members: {

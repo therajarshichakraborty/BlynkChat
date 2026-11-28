@@ -29,11 +29,8 @@ export function toRoleView(role: MemberRole): MemberRoleView {
   return role.toLowerCase() as MemberRoleView;
 }
 
-export function visibleMessagesWhere(userId: string, now = new Date()): Prisma.MessageWhereInput {
-  return {
-    hiddenFor: { none: { userId } },
-    OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-  };
+export function visibleMessagesWhere(userId: string): Prisma.MessageWhereInput {
+  return { hiddenFor: { none: { userId } } };
 }
 
 export async function requireMembership(userId: string, conversationId: string) {
@@ -89,7 +86,6 @@ async function unreadCounts(userId: string) {
       and msg."senderId" is distinct from ${userId}
       and msg."kind" <> 'SYSTEM'
       and msg."deletedAt" is null
-      and (msg."expiresAt" is null or msg."expiresAt" > now())
       and not exists (select 1 from message_hidden h where h."messageId" = msg.id and h."userId" = ${userId})
     group by m."conversationId"`;
   return new Map(rows.map((row) => [row.conversationId, row.unread]));
@@ -160,7 +156,7 @@ export async function listConversations(userId: string, options: ListOptions): P
           },
           _count: { select: { members: { where: { leftAt: null } } } },
           messages: {
-            where: visibleMessagesWhere(userId, now),
+            where: visibleMessagesWhere(userId),
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             take: 1,
             select: { kind: true, body: true, deletedAt: true, senderId: true, sender: { select: { name: true } } },
@@ -231,7 +227,6 @@ export async function getConversationView(userId: string, conversationId: string
   const peerMember = kind === "direct" ? others[0] : undefined;
   const blocked = peerMember ? await blockStatus(userId, peerMember.userId) : "none";
   const receiptsEnabled = (me?.readReceipts ?? true) && blocked === "none";
-  const admin = isAdminRole(membership.role);
   const title = peerMember?.user.name ?? conversation.title ?? "Untitled";
   const lastSeenHidden = peerMember?.user.settings?.lastSeenVisibility === "NOBODY" || blocked !== "none";
 
@@ -252,14 +247,11 @@ export async function getConversationView(userId: string, conversationId: string
       : null,
     memberCount: conversation._count.members,
     myRole: toRoleView(membership.role),
-    canPost: blocked === "none" && (!conversation.onlyAdminsCanPost || admin),
+    canPost: blocked === "none",
     blocked,
     muted: membership.mutedUntil !== null && membership.mutedUntil > new Date(),
     pinned: membership.pinnedAt !== null,
     archived: membership.archivedAt !== null,
-    onlyAdminsCanPost: conversation.onlyAdminsCanPost,
-    requireApproval: conversation.requireApproval,
-    disappearingSeconds: conversation.disappearingSeconds,
     receiptsEnabled,
     receipts: blocked === "none"
       ? others.map((member) => ({

@@ -2,10 +2,9 @@
 
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { FormAlert } from "@/components/auth/form-alert";
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
-import { LockIcon } from "@/components/icons/lock-icon";
 import { UsersIcon } from "@/components/icons/users-icon";
 import { XIcon } from "@/components/icons/x-icon";
 import { Button } from "@/components/ui/button";
@@ -13,36 +12,24 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Spinner } from "@/components/ui/spinner";
 import { Stepper } from "@/components/ui/stepper";
 import { createGroup } from "@/lib/actions/groups";
-import { imageSize, uploadFile } from "@/lib/uploads-client";
 import { cn } from "@/lib/utils/cn";
-import { imageAccept } from "@/lib/validation/uploads";
 import type { PersonView } from "@/types/conversation";
-import { GroupDetailsStep, type GroupSettings } from "./group-details-step";
+import { GroupDetailsStep } from "./group-details-step";
 import { GroupMembersStep } from "./group-members-step";
-import { GroupPrivacyStep, type GroupVisibility } from "./group-privacy-step";
 
 type CreateGroupWizardProps = {
   contacts: PersonView[];
   mode: "modal" | "page";
 };
 
-const steps = ["Details", "Members", "Privacy"];
+const steps = ["Details", "Members"];
 
 export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
   const router = useRouter();
-  const imageInput = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [settings, setSettings] = useState<GroupSettings>({
-    approval: true,
-    disappearing: false,
-    adminsOnly: false,
-  });
   const [selected, setSelected] = useState<string[]>([]);
-  const [visibility, setVisibility] = useState<GroupVisibility>("private");
-  const [image, setImage] = useState<string | null>(null);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; members?: string; form?: string }>({});
   const [pending, startTransition] = useTransition();
 
@@ -56,14 +43,6 @@ export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
     setSelected((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
-  }
-
-  async function pickImage(file: File) {
-    setUploadingImage(true);
-    const result = await uploadFile(file, "image", await imageSize(file));
-    setUploadingImage(false);
-    if (result.ok) setImage(result.data.url);
-    else setErrors((current) => ({ ...current, form: result.error.message }));
   }
 
   function next() {
@@ -85,9 +64,6 @@ export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
         name: name.trim(),
         description: description.trim(),
         memberIds: selected,
-        visibility,
-        image,
-        ...settings,
       });
       if (!result.ok) {
         const fields = result.error.fields ?? {};
@@ -104,17 +80,6 @@ export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
 
   return (
     <div className="flex max-h-[calc(100dvh-32px)] flex-col">
-      <input
-        ref={imageInput}
-        type="file"
-        accept={imageAccept}
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) void pickImage(file);
-          event.target.value = "";
-        }}
-      />
       <header className="flex items-start gap-4 border-b border-line px-5 py-5 md:px-8 md:py-6">
         <span className="inline-grid size-12 shrink-0 place-items-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
           <UsersIcon size={22} />
@@ -123,7 +88,7 @@ export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
           <h2 id="create-group-title" className="text-xl font-semibold tracking-tight">
             Create a new group
           </h2>
-          <p className="text-sm text-muted">Up to 1,024 members. Upgrade to a community anytime.</p>
+          <p className="text-sm text-muted">Pick a name, then add people from your accounts list.</p>
         </div>
         <IconButton label="Close" onClick={close}>
           <XIcon size={20} />
@@ -138,51 +103,33 @@ export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
             <FormAlert message={errors.form} />
           </div>
         ) : null}
-        {step === 2 ? (
-          <div className="px-5 py-6 md:px-8">
-            <GroupPrivacyStep
-              visibility={visibility}
-              onChange={setVisibility}
-              summary={`${name.trim() || "Your group"} will start with you and ${selected.length} ${selected.length === 1 ? "member" : "members"}.`}
+        <div className={cn("grid", step === 1 && "md:grid-cols-2")}>
+          <div className={cn("px-5 py-6 md:px-8", step === 1 && "border-line max-md:hidden md:border-r")}>
+            <GroupDetailsStep
+              name={name}
+              description={description}
+              nameError={errors.name}
+              onName={(value) => {
+                setName(value);
+                setErrors((current) => ({ ...current, name: undefined }));
+              }}
+              onDescription={setDescription}
             />
           </div>
-        ) : (
-          <div className={cn("grid", step === 1 && "md:grid-cols-2")}>
-            <div className={cn("px-5 py-6 md:px-8", step === 1 && "border-line max-md:hidden md:border-r")}>
-              <GroupDetailsStep
-                name={name}
-                description={description}
-                settings={settings}
-                nameError={errors.name}
-                image={image}
-                uploadingImage={uploadingImage}
-                onPickImage={() => imageInput.current?.click()}
-                onName={(value) => {
-                  setName(value);
-                  setErrors((current) => ({ ...current, name: undefined }));
-                }}
-                onDescription={setDescription}
-                onSetting={(key, value) => setSettings((current) => ({ ...current, [key]: value }))}
+          {step === 1 ? (
+            <div className="px-5 py-6 md:px-8">
+              <GroupMembersStep
+                contacts={contacts}
+                selected={selected}
+                error={errors.members}
+                onToggle={toggleMember}
               />
             </div>
-            {step === 1 ? (
-              <div className="px-5 py-6 md:px-8">
-                <GroupMembersStep
-                  contacts={contacts}
-                  selected={selected}
-                  error={errors.members}
-                  onToggle={toggleMember}
-                />
-              </div>
-            ) : null}
-          </div>
-        )}
+          ) : null}
+        </div>
       </div>
       <footer className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4 md:px-8">
-        <p className="mr-auto flex items-center gap-2 text-sm text-muted max-sm:hidden">
-          <LockIcon size={16} />
-          Messages in this group are end-to-end encrypted
-        </p>
+        <span className="mr-auto max-sm:hidden" />
         <Button
           variant="outline"
           shape="rounded"
@@ -195,7 +142,7 @@ export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
         <Button
           shape="rounded"
           onClick={next}
-          disabled={pending || uploadingImage}
+          disabled={pending}
           aria-busy={pending}
           className="max-sm:flex-1"
         >

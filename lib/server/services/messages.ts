@@ -66,13 +66,9 @@ export async function getMessageView(userId: string, messageId: string): Promise
   return toMessageView(row, userId);
 }
 
-export async function assertCanPost(userId: string, conversationId: string, options: { reacting?: boolean } = {}) {
+export async function assertCanPost(userId: string, conversationId: string) {
   const member = await requireMembership(userId, conversationId);
-  const { conversation } = member;
-  if (!options.reacting && conversation.onlyAdminsCanPost && !isAdminRole(member.role)) {
-    throw forbidden("Only admins can send messages here.");
-  }
-  if (conversation.type === "DIRECT") {
+  if (member.conversation.type === "DIRECT") {
     const peer = await db.conversationMember.findFirst({
       where: { conversationId, userId: { not: userId } },
       select: { userId: true },
@@ -119,7 +115,6 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
   if (!input.body.trim() && attachments.length === 0) throw invalid("Write a message first.");
 
   const now = new Date();
-  const seconds = member.conversation.disappearingSeconds;
   const created = await db.$transaction(async (tx) => {
     const message = await tx.message.create({
       data: {
@@ -129,7 +124,6 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
         kind: kindFor(attachments.map((attachment) => attachment.kind)),
         body: input.body.trim(),
         replyToId: input.replyToId,
-        expiresAt: seconds ? new Date(now.getTime() + seconds * 1000) : null,
         createdAt: now,
       },
       select: { id: true },

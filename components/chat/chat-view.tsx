@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { GroupManage } from "@/components/group/group-manage";
-import { GroupSettingsPanel } from "@/components/group/group-settings-panel";
 import { SidePanel, SidePanelProvider, SidePanelToggle } from "@/components/shell/side-panel";
 import { getConversation, getConversationInfo, getMessagePage } from "@/lib/data/chats";
 import { getProfile } from "@/lib/data/users";
@@ -42,24 +41,13 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
               details={details}
               footer={
                 group ? (
-                  <>
-                    <GroupSettingsPanel
-                      conversationId={conversation.id}
-                      admin={conversation.myRole !== "member"}
-                      title={conversation.title}
-                      description={conversation.description}
-                      onlyAdminsCanPost={conversation.onlyAdminsCanPost}
-                      requireApproval={conversation.requireApproval}
-                      disappearingSeconds={conversation.disappearingSeconds}
-                    />
-                    <GroupManage
-                      conversationId={conversation.id}
-                      meId={me.id}
-                      myRole={conversation.myRole}
-                      members={details.members}
-                      memberCount={conversation.memberCount}
-                    />
-                  </>
+                  <GroupManage
+                    conversationId={conversation.id}
+                    meId={me.id}
+                    myRole={conversation.myRole}
+                    members={details.members}
+                    memberCount={conversation.memberCount}
+                  />
                 ) : null
               }
             />

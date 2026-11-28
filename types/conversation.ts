@@ -67,9 +67,6 @@ export type ConversationView = {
   muted: boolean;
   pinned: boolean;
   archived: boolean;
-  onlyAdminsCanPost: boolean;
-  requireApproval: boolean;
-  disappearingSeconds: number | null;
   receiptsEnabled: boolean;
   receipts: ReceiptView[];
   lastReadAt: string | null;

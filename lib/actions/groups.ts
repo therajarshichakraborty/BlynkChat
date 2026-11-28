@@ -11,11 +11,8 @@ import {
   setMemberRole,
   transferOwnership as transferOwnershipService,
 } from "@/lib/server/services/groups";
-import { updateGroupSettings } from "@/lib/server/services/group-settings";
 import {
   createGroupSchema,
-  groupSettingsSchema,
-  type GroupSettingsValues,
   memberSchema,
   membersSchema,
   roleSchema,
@@ -32,10 +29,6 @@ export async function createGroup(input: CreateGroupValues) {
       name: data.name,
       description: data.description,
       memberIds: data.memberIds,
-      requireApproval: data.approval || data.visibility === "public",
-      onlyAdminsCanPost: data.adminsOnly,
-      disappearingSeconds: data.disappearing ? 24 * 60 * 60 : null,
-      image: data.image,
     });
     refreshChats();
     return group;
@@ -79,17 +72,5 @@ export async function leaveGroup(input: { conversationId: string }) {
     await leaveGroupService(userId, data.conversationId);
     refreshChats();
     return null;
-  });
-}
-
-export async function saveGroupSettings(input: GroupSettingsValues) {
-  return runAction(groupSettingsSchema, input, async (userId, data) => {
-    const { conversationId, disappearingSeconds, ...rest } = data;
-    const result = await updateGroupSettings(userId, conversationId, {
-      ...rest,
-      ...(disappearingSeconds === undefined ? {} : { disappearingSeconds: disappearingSeconds || null }),
-    });
-    refreshChats();
-    return result;
   });
 }
