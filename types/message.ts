@@ -65,7 +65,6 @@ export type MessageView = {
   createdAt: string;
   editedAt: string | null;
   deleted: boolean;
-  forwarded: boolean;
   pinned: boolean;
   replyTo: ReplyView | null;
   attachments: AttachmentView[];

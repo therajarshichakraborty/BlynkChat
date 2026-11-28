@@ -57,8 +57,6 @@ type ConversationContextValue = {
   saveEdit: (messageId: string, body: string) => void;
   remove: (messageId: string, scope: "me" | "everyone") => void;
   react: (message: MessageView, emoji: string) => void;
-  forwarding: MessageView | null;
-  setForwarding: (message: MessageView | null) => void;
   vote: (message: MessageView, optionId: string) => void;
   pin: (message: MessageView) => void;
   canPin: boolean;
@@ -94,7 +92,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
   const [presence, setPresence] = useState(conversation.presence);
   const [replyingTo, setReplyingTo] = useState<MessageView | null>(null);
   const [editing, setEditing] = useState<MessageView | null>(null);
-  const [forwarding, setForwarding] = useState<MessageView | null>(null);
   const { typists, add: addTypist, remove: removeTypist } = useTypists();
   const typingLabel = labelFor(typists, conversation.kind === "direct");
   const lastTypingSignal = useRef(0);
@@ -216,7 +213,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       createdAt: new Date().toISOString(),
       editedAt: null,
       deleted: false,
-      forwarded: false,
       pinned: false,
       replyTo: reply
         ? { id: reply.id, author: reply.sender?.id === me.id ? "You" : (reply.sender?.name ?? ""), text: reply.body }
@@ -332,8 +328,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         saveEdit,
         remove,
         react,
-        forwarding,
-        setForwarding,
         vote,
         pin,
         canPin,

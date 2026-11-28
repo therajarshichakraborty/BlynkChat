@@ -7,7 +7,6 @@ import { useTimeZone } from "@/components/shell/time-zone";
 import { Spinner } from "@/components/ui/spinner";
 import { deliveryStatus } from "@/lib/utils/messages";
 import { ConversationComposer } from "./conversation-composer";
-import { ForwardDialog } from "./forward-dialog";
 import { useConversation } from "./conversation-provider";
 import { MessageActions } from "./message-actions";
 import { MessageBubble } from "./message-bubble";
@@ -35,9 +34,6 @@ export function Conversation() {
     typists,
     react,
     vote,
-    forwarding,
-    setForwarding,
-    notify,
   } = useConversation();
   const timeZone = useTimeZone();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -191,9 +187,6 @@ export function Conversation() {
       <div className="px-3 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] md:px-6 md:pb-5">
         <ConversationComposer />
       </div>
-      {forwarding ? (
-        <ForwardDialog messageId={forwarding.id} onClose={() => setForwarding(null)} onDone={notify} />
-      ) : null}
     </>
   );
 }

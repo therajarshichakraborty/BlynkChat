@@ -87,7 +87,6 @@ export function toMessageView(row: MessageRow, viewerId: string): MessageView {
     createdAt: row.createdAt.toISOString(),
     editedAt: row.editedAt?.toISOString() ?? null,
     deleted,
-    forwarded: row.forwarded,
     pinned: row.pinnedMessages.length > 0,
     replyTo: row.replyTo
       ? { id: row.replyTo.id, author: row.replyTo.sender?.name ?? "Deleted account", text: replyText(row.replyTo) }

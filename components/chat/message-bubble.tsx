@@ -82,11 +82,6 @@ export function MessageBubble({
             {firstName(author.name)}
           </span>
         ) : null}
-        {message.forwarded && !message.deleted ? (
-          <span className={cn("text-xs italic", outgoing ? "text-on-accent/80" : "text-muted", hasMedia && "px-2")}>
-            Forwarded
-          </span>
-        ) : null}
         {message.replyTo && !message.deleted ? (
           <ReplyQuote
             reply={message.replyTo}

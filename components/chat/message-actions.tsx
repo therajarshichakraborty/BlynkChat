@@ -1,7 +1,6 @@
 "use client";
 
 import { CopyIcon } from "@/components/icons/copy-icon";
-import { ForwardIcon } from "@/components/icons/forward-icon";
 import { SmilePlusIcon } from "@/components/icons/smile-plus-icon";
 import { MoreHorizontalIcon } from "@/components/icons/more-horizontal-icon";
 import { PinIcon } from "@/components/icons/pin-icon";
@@ -29,7 +28,7 @@ function within(createdAt: string, windowMs: number) {
 }
 
 export function MessageActions({ message, outgoing }: MessageActionsProps) {
-  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, react, setForwarding, pin, canPin } =
+  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, react, pin, canPin } =
     useConversation();
   const admin = conversation.myRole !== "member" && conversation.kind !== "direct";
 
@@ -70,9 +69,6 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
           );
         },
       });
-    }
-    if (message.kind !== "poll") {
-      items.push({ label: "Forward", icon: <ForwardIcon size={16} />, onSelect: () => setForwarding(message) });
     }
     if (canPin && message.kind !== "system") {
       items.push({ label: message.pinned ? "Unpin" : "Pin", icon: <PinIcon size={16} />, onSelect: () => pin(message) });
