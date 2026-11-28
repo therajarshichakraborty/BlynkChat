@@ -67,7 +67,7 @@ export function EmojiPicker({
           role="dialog"
           aria-label={label}
           className={cn(
-            "absolute z-30 grid w-max grid-cols-8 gap-0.5 rounded-lg border border-line bg-card p-1.5 shadow-lg",
+            "absolute z-30 grid w-max animate-pop grid-cols-8 gap-0.5 rounded-xl border border-line bg-card/95 p-1.5 shadow-lg backdrop-blur-xl",
             placement === "top" ? "bottom-full mb-1" : "top-full mt-1",
             align === "start" ? "left-0" : "right-0",
           )}
@@ -81,7 +81,7 @@ export function EmojiPicker({
                 setOpen(false);
                 onPick(emoji);
               }}
-              className="inline-grid size-9 place-items-center rounded-md text-xl transition-transform duration-150 hover:scale-110 hover:bg-surface"
+              className="inline-grid size-9 place-items-center rounded-md text-xl transition-transform duration-150 hover:scale-115 hover:bg-raised/70 active:scale-95"
             >
               {emoji}
             </button>

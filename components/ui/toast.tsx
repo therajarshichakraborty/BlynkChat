@@ -32,7 +32,7 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) =
     <li
       role={item.tone === "error" ? "alert" : "status"}
       className={cn(
-        "pointer-events-auto flex items-center gap-2.5 rounded-lg border bg-card py-2.5 pr-2 pl-3.5 text-sm shadow-lg",
+        "pointer-events-auto flex animate-sheet items-center gap-2.5 rounded-xl border bg-card/95 py-2.5 pr-2 pl-3.5 text-sm shadow-lg backdrop-blur-xl",
         item.tone === "error" ? "border-danger/30 text-danger-text" : "border-line text-success-text",
       )}
     >

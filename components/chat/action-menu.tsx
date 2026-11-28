@@ -71,7 +71,7 @@ export function ActionMenu({
           id={menuId}
           role="menu"
           className={cn(
-            "absolute z-30 min-w-48 rounded-lg border border-line bg-card p-1 shadow-lg",
+            "absolute z-30 min-w-48 animate-pop rounded-xl border border-line bg-card/95 p-1 shadow-lg backdrop-blur-xl",
             placement === "bottom" ? "top-full mt-1" : "bottom-full mb-1",
             align === "end" ? "right-0" : "left-0",
           )}
@@ -86,7 +86,7 @@ export function ActionMenu({
                   item.onSelect();
                 }}
                 className={cn(
-                  "flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-base transition-colors duration-150 hover:bg-surface",
+                  "flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-base transition-colors duration-150 hover:bg-raised/70 focus-visible:bg-raised/70",
                   item.danger ? "text-danger-text" : "text-fg",
                 )}
               >
