@@ -1,4 +1,4 @@
-import type { AttachmentView, ReceiptView } from "./message";
+import type { ReceiptView } from "./message";
 import type { Tone } from "./tone";
 
 export type ChatKind = "direct" | "group";
@@ -8,7 +8,7 @@ export type ChatFilter = "all" | "unread" | "groups" | "archived";
 export type MemberRoleView = "owner" | "admin" | "member";
 
 export type ChatPreview = {
-  kind: "text" | "image" | "file" | "voice" | "system" | "deleted";
+  kind: "text" | "system" | "deleted";
   text: string;
   author: string | null;
   fromMe: boolean;
@@ -88,9 +88,6 @@ export type MemberView = {
 };
 
 export type ConversationDetails = {
-  media: AttachmentView[];
-  mediaCount: number;
-  files: AttachmentView[];
   commonGroups: GroupLink[];
   members: MemberView[];
 };

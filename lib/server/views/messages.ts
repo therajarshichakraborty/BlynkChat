@@ -1,42 +1,16 @@
 import "server-only";
 import type { Prisma } from "@/prisma/generated/client";
-import type { AttachmentView, MessageView } from "@/types/message";
+import type { MessageView } from "@/types/message";
 import { personSelect, toSender } from "./people";
 
 export const messageInclude = {
   sender: { select: personSelect },
   replyTo: {
-    select: { id: true, body: true, kind: true, deletedAt: true, sender: { select: { name: true } } },
+    select: { id: true, body: true, deletedAt: true, sender: { select: { name: true } } },
   },
-  attachments: { orderBy: { createdAt: "asc" } },
 } satisfies Prisma.MessageInclude;
 
 export type MessageRow = Prisma.MessageGetPayload<{ include: typeof messageInclude }>;
-
-type AttachmentRow = MessageRow["attachments"][number];
-
-export function toAttachment(row: AttachmentRow): AttachmentView {
-  return {
-    id: row.id,
-    kind: row.kind.toLowerCase() as AttachmentView["kind"],
-    name: row.name,
-    mime: row.mime,
-    size: row.size,
-    url: `/api/files/${row.id}`,
-    width: row.width,
-    height: row.height,
-    durationMs: row.durationMs,
-    waveform: Array.isArray(row.waveform)
-      ? row.waveform.filter((value): value is number => typeof value === "number")
-      : [],
-  };
-}
-
-function replyText(reply: NonNullable<MessageRow["replyTo"]>) {
-  if (reply.deletedAt) return "This message was deleted";
-  if (reply.body) return reply.body;
-  return reply.kind === "VOICE" ? "Voice message" : reply.kind === "IMAGE" ? "Photo" : "Attachment";
-}
 
 export function toMessageView(row: MessageRow, viewerId: string): MessageView {
   const deleted = row.deletedAt !== null;
@@ -45,14 +19,13 @@ export function toMessageView(row: MessageRow, viewerId: string): MessageView {
     conversationId: row.conversationId,
     clientId: row.senderId === viewerId ? row.clientId : null,
     sender: row.sender ? toSender(row.sender) : null,
-    kind: row.kind.toLowerCase() as MessageView["kind"],
+    kind: row.kind === "SYSTEM" ? "system" : "text",
     body: deleted ? "" : row.body,
     createdAt: row.createdAt.toISOString(),
     editedAt: row.editedAt?.toISOString() ?? null,
     deleted,
     replyTo: row.replyTo
-      ? { id: row.replyTo.id, author: row.replyTo.sender?.name ?? "Deleted account", text: replyText(row.replyTo) }
+      ? { id: row.replyTo.id, author: row.replyTo.sender?.name ?? "Deleted account", text: row.replyTo.deletedAt ? "This message was deleted" : row.replyTo.body }
       : null,
-    attachments: deleted ? [] : row.attachments.map(toAttachment),
   };
 }

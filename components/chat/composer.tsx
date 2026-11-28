@@ -1,9 +1,6 @@
 "use client";
 
 import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { MicIcon } from "@/components/icons/mic-icon";
-import { PaperclipIcon } from "@/components/icons/paperclip-icon";
-import { PlusIcon } from "@/components/icons/plus-icon";
 import { SendIcon } from "@/components/icons/send-icon";
 import { SmileIcon } from "@/components/icons/smile-icon";
 import { IconButton } from "@/components/ui/icon-button";
@@ -17,11 +14,6 @@ type ComposerProps = {
   banner?: ReactNode;
   onCancel?: () => void;
   onTyping?: () => void;
-  attachments?: ReactNode;
-  leading?: ReactNode;
-  trailing?: ReactNode;
-  canSendEmpty?: boolean;
-  busy?: boolean;
   inputId?: string;
 };
 
@@ -32,18 +24,13 @@ export function Composer({
   banner,
   onCancel,
   onTyping,
-  attachments,
-  leading,
-  trailing,
-  canSendEmpty = false,
-  busy = false,
   inputId = "composer-input",
 }: ComposerProps) {
   const [value, setValue] = useState(initialValue);
-  const empty = value.trim().length === 0 && !canSendEmpty;
+  const empty = value.trim().length === 0;
 
   function submit() {
-    if (empty || busy) return;
+    if (empty) return;
     onSend(value.trim());
     setValue("");
   }
@@ -70,15 +57,7 @@ export function Composer({
       className="flex flex-col rounded-xl border border-line bg-card shadow-md transition-[border-color,box-shadow] duration-150 focus-within:border-accent-line"
     >
       {banner}
-      {attachments}
       <div className="flex items-end gap-1 p-1.5 md:gap-1.5 md:p-2">
-        {leading === undefined ? (
-          <IconButton label="Add attachment" className="max-sm:hidden">
-            <PlusIcon size={20} />
-          </IconButton>
-        ) : (
-          leading
-        )}
         <label htmlFor={inputId} className="sr-only">
           {placeholder}
         </label>
@@ -94,7 +73,7 @@ export function Composer({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-md leading-5 outline-none"
+          className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-md leading-5 outline-none"
         />
         <EmojiPicker
           label="Emoji"
@@ -103,19 +82,7 @@ export function Composer({
           align="end"
           buttonClassName="size-10"
         />
-        {trailing === undefined ? (
-          <>
-            <IconButton label="Attach file" className="max-sm:hidden">
-              <PaperclipIcon size={20} />
-            </IconButton>
-            <IconButton label="Record voice note" className="max-sm:hidden">
-              <MicIcon size={20} />
-            </IconButton>
-          </>
-        ) : (
-          trailing
-        )}
-        <IconButton type="submit" label="Send message" variant="accent" disabled={empty || busy}>
+        <IconButton type="submit" label="Send message" variant="accent" disabled={empty}>
           <SendIcon size={18} />
         </IconButton>
       </div>

@@ -25,12 +25,8 @@ import { useTypists } from "@/lib/hooks/use-typists";
 import { useRealtime } from "@/lib/realtime-client";
 import { sendTypingSignal, typingLabel as labelFor, typingThrottleMs, type Typist } from "@/lib/utils/typing";
 import type { ConversationView, PresenceView } from "@/types/conversation";
-import type { AttachmentView, MessagePage, MessageView, SenderView } from "@/types/message";
+import type { MessagePage, MessageView, SenderView } from "@/types/message";
 import { threadReducer, type ThreadAction, type ThreadMessage, type ThreadState } from "./thread-state";
-
-export type SendOptions = {
-  attachments?: AttachmentView[];
-};
 
 type ConversationContextValue = {
   conversation: ConversationView;
@@ -50,7 +46,7 @@ type ConversationContextValue = {
   setReplyingTo: (message: MessageView | null) => void;
   editing: MessageView | null;
   setEditing: (message: MessageView | null) => void;
-  send: (body: string, options?: SendOptions) => void;
+  send: (body: string) => void;
   retry: (message: ThreadMessage) => void;
   saveEdit: (messageId: string, body: string) => void;
   remove: (messageId: string, scope: "me" | "everyone") => void;
@@ -164,7 +160,7 @@ export function ConversationProvider({ conversation, me, initialPage, children }
     }
   });
 
-  function deliver(draft: ThreadMessage, replyToId: string | undefined, options: SendOptions) {
+  function deliver(draft: ThreadMessage, replyToId: string | undefined) {
     startTransition(async () => {
       addOptimistic(draft);
       const result = await sendMessage({
@@ -172,7 +168,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         clientId: draft.clientId ?? newClientId(),
         body: draft.body,
         replyToId,
-        attachmentIds: options.attachments?.map((attachment) => attachment.id),
       });
       startTransition(() => {
         if (result.ok) dispatch({ type: "upsert", message: result.data });
@@ -184,23 +179,15 @@ export function ConversationProvider({ conversation, me, initialPage, children }
     });
   }
 
-  function send(body: string, options: SendOptions = {}) {
+  function send(body: string) {
     const clientId = newClientId();
     const reply = replyingTo;
-    const attachments = options.attachments ?? [];
-    const kind = attachments.some((item) => item.kind === "voice")
-      ? "voice"
-      : attachments.some((item) => item.kind === "image")
-        ? "image"
-        : attachments.length > 0
-          ? "file"
-          : "text";
     const draft: ThreadMessage = {
       id: `pending-${clientId}`,
       conversationId: conversation.id,
       clientId,
       sender: me,
-      kind,
+      kind: "text",
       body: body.trim(),
       createdAt: new Date().toISOString(),
       editedAt: null,
@@ -208,20 +195,15 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       replyTo: reply
         ? { id: reply.id, author: reply.sender?.id === me.id ? "You" : (reply.sender?.name ?? ""), text: reply.body }
         : null,
-      attachments,
       pending: "sending",
     };
     setReplyingTo(null);
-    deliver(draft, reply?.id, options);
+    deliver(draft, reply?.id);
   }
 
   function retry(message: ThreadMessage) {
     dispatch({ type: "discard", clientId: message.clientId ?? "" });
-    deliver(
-      { ...message, pending: "sending", createdAt: new Date().toISOString() },
-      message.replyTo?.id,
-      { attachments: message.attachments },
-    );
+    deliver({ ...message, pending: "sending", createdAt: new Date().toISOString() }, message.replyTo?.id);
   }
 
   function saveEdit(messageId: string, body: string) {

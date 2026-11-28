@@ -4,12 +4,9 @@ import { cn } from "@/lib/utils/cn";
 import { firstName } from "@/lib/utils/messages";
 import { clockLabel } from "@/lib/utils/time";
 import type { DeliveryStatus } from "@/types/message";
-import { FileAttachment } from "./file-attachment";
-import { ImageAttachment } from "./image-attachment";
 import { MessageMeta } from "./message-meta";
 import { ReplyQuote } from "./reply-quote";
 import type { ThreadMessage } from "./thread-state";
-import { VoiceNote } from "./voice-note";
 
 type MessageBubbleProps = {
   message: ThreadMessage;
@@ -42,10 +39,6 @@ export function MessageBubble({
       outgoing={outgoing}
     />
   );
-  const images = message.attachments.filter((attachment) => attachment.kind === "image");
-  const files = message.attachments.filter((attachment) => attachment.kind === "file");
-  const voice = message.attachments.find((attachment) => attachment.kind === "voice");
-  const hasMedia = images.length > 0 || files.length > 0;
 
   return (
     <li
@@ -62,18 +55,14 @@ export function MessageBubble({
       {outgoing ? actions : null}
       <div
         className={cn(
-          "relative flex max-w-[min(85%,560px)] flex-col gap-2 rounded-xl text-md",
-          hasMedia ? "p-2 pb-2.5" : "px-4 py-2.5",
-          voice && "min-w-64 px-3",
+          "relative flex max-w-[min(85%,560px)] flex-col gap-2 rounded-xl px-4 py-2.5 text-md",
           outgoing ? "rounded-br-xs bg-accent-solid text-on-accent shadow-xs" : "rounded-tl-xs bg-bubble text-fg",
           message.pending === "sending" && "opacity-80",
           message.pending === "failed" && "ring-2 ring-danger",
         )}
       >
         {showAuthor && author ? (
-          <span className={cn("text-sm font-semibold text-accent-text", hasMedia && "px-2")}>
-            {firstName(author.name)}
-          </span>
+          <span className="text-sm font-semibold text-accent-text">{firstName(author.name)}</span>
         ) : null}
         {message.replyTo && !message.deleted ? (
           <ReplyQuote
@@ -82,24 +71,13 @@ export function MessageBubble({
             onClick={onReplyClick ? () => onReplyClick(message.replyTo?.id ?? "") : undefined}
           />
         ) : null}
-        {images.map((image) => (
-          <ImageAttachment key={image.id} image={image} />
-        ))}
-        {files.map((file) => (
-          <FileAttachment key={file.id} file={file} />
-        ))}
         {message.deleted ? (
           <p className={cn("italic", outgoing ? "text-on-accent/85" : "text-muted")}>
             {outgoing ? "You deleted this message" : "This message was deleted"}
             <span className="float-right mt-1.5 ml-3 translate-y-1">{meta}</span>
           </p>
-        ) : voice ? (
-          <>
-            <VoiceNote voice={voice} outgoing={outgoing} />
-            <span className="self-end">{meta}</span>
-          </>
         ) : message.body ? (
-          <p className={cn("break-words whitespace-pre-wrap", hasMedia && "px-2")}>
+          <p className="break-words whitespace-pre-wrap">
             {message.body}
             <span className="float-right mt-1.5 ml-3 translate-y-1">{meta}</span>
           </p>

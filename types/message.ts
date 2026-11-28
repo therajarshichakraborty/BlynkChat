@@ -1,6 +1,6 @@
 import type { Tone } from "./tone";
 
-export type MessageKindView = "text" | "image" | "file" | "voice" | "system";
+export type MessageKindView = "text" | "system";
 
 export type DeliveryStatus = "sending" | "sent" | "delivered" | "read" | "failed";
 
@@ -11,19 +11,6 @@ export type SenderView = {
   initials: string;
   tone: Tone;
   image: string | null;
-};
-
-export type AttachmentView = {
-  id: string;
-  kind: "image" | "file" | "voice";
-  name: string;
-  mime: string;
-  size: number;
-  url: string;
-  width: number | null;
-  height: number | null;
-  durationMs: number | null;
-  waveform: number[];
 };
 
 export type ReplyView = {
@@ -43,7 +30,6 @@ export type MessageView = {
   editedAt: string | null;
   deleted: boolean;
   replyTo: ReplyView | null;
-  attachments: AttachmentView[];
 };
 
 export type MessagePage = {

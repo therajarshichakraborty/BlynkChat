@@ -1,5 +1,4 @@
 import "server-only";
-import type { MessageKind } from "@/prisma/generated/client";
 import type { MessagePage, MessageView } from "@/types/message";
 import { db } from "../db";
 import { forbidden, invalid, notFound } from "../errors";
@@ -18,7 +17,6 @@ export type SendMessageInput = {
   clientId: string;
   body: string;
   replyToId?: string;
-  attachmentIds?: string[];
 };
 
 export type MessageResult = {
@@ -80,13 +78,6 @@ export async function assertCanPost(userId: string, conversationId: string) {
   return member;
 }
 
-function kindFor(attachmentKinds: string[]): MessageKind {
-  if (attachmentKinds.includes("VOICE")) return "VOICE";
-  if (attachmentKinds.includes("IMAGE")) return "IMAGE";
-  if (attachmentKinds.length > 0) return "FILE";
-  return "TEXT";
-}
-
 export async function sendMessage(userId: string, input: SendMessageInput): Promise<MessageResult> {
   const member = await assertCanPost(userId, input.conversationId);
   const recipients = await activeMemberIds(input.conversationId);
@@ -103,16 +94,7 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
     if (!reply || reply.conversationId !== input.conversationId) throw invalid("You can only reply to messages in this chat.");
   }
 
-  const attachments = input.attachmentIds?.length
-    ? await db.attachment.findMany({
-        where: { id: { in: input.attachmentIds }, uploaderId: userId, messageId: null },
-        select: { id: true, kind: true },
-      })
-    : [];
-  if (attachments.length !== (input.attachmentIds?.length ?? 0)) {
-    throw invalid("One of the attachments is no longer available. Upload it again.");
-  }
-  if (!input.body.trim() && attachments.length === 0) throw invalid("Write a message first.");
+  if (!input.body.trim()) throw invalid("Write a message first.");
 
   const now = new Date();
   const created = await db.$transaction(async (tx) => {
@@ -121,19 +103,13 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
         conversationId: input.conversationId,
         senderId: userId,
         clientId: input.clientId,
-        kind: kindFor(attachments.map((attachment) => attachment.kind)),
+        kind: "TEXT",
         body: input.body.trim(),
         replyToId: input.replyToId,
         createdAt: now,
       },
       select: { id: true },
     });
-    if (attachments.length > 0) {
-      await tx.attachment.updateMany({
-        where: { id: { in: attachments.map((attachment) => attachment.id) } },
-        data: { messageId: message.id },
-      });
-    }
     await tx.conversation.update({ where: { id: input.conversationId }, data: { lastMessageAt: now } });
     await tx.conversationMember.update({
       where: { id: member.id },

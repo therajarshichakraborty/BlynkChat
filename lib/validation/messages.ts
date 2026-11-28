@@ -21,7 +21,6 @@ export const sendMessageSchema = z.object({
   clientId: z.string().trim().min(8, "Invalid message id.").max(64, "Invalid message id."),
   body: bodySchema,
   replyToId: idSchema.optional(),
-  attachmentIds: z.array(idSchema).max(10, "Attach up to 10 files at a time.").optional(),
 });
 
 export const editMessageSchema = z.object({

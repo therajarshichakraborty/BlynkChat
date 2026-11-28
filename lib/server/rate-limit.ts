@@ -30,7 +30,6 @@ export function consume(key: string, limit: number, windowMs: number) {
 
 export const limits = {
   send: { limit: 20, windowMs: 10_000, message: "You are sending messages too quickly. Wait a few seconds." },
-  upload: { limit: 20, windowMs: 60_000, message: "Too many uploads. Wait a minute and try again." },
   typing: { limit: 1, windowMs: 3_000, message: "" },
   action: { limit: 60, windowMs: 60_000, message: "Too many requests. Slow down a little." },
 } as const;

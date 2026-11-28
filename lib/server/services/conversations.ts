@@ -12,7 +12,6 @@ import type {
 } from "@/types/conversation";
 import { db } from "../db";
 import { forbidden, notFound } from "../errors";
-import { toAttachment } from "../views/messages";
 import { personDetailSelect, personSelect, toPerson, toTone } from "../views/people";
 import { isOnline } from "../realtime/presence";
 import { blockStatus, blockedUserIds } from "./blocks";
@@ -70,9 +69,7 @@ function toPreview(row: PreviewRow, userId: string, kind: ChatKind): ChatPreview
   const fromMe = row.senderId === userId;
   const author = kind === "direct" || row.kind === "SYSTEM" ? null : fromMe ? "You" : (row.sender?.name.split(" ")[0] ?? null);
   if (row.deletedAt) return { kind: "deleted", text: "This message was deleted", author: null, fromMe };
-  const labels: Record<string, string> = { IMAGE: "Photo", FILE: "File", VOICE: "Voice message" };
-  const previewKind = row.kind.toLowerCase() as ChatPreview["kind"];
-  return { kind: previewKind, text: row.body || labels[row.kind] || "", author, fromMe };
+  return { kind: row.kind === "SYSTEM" ? "system" : "text", text: row.body, author, fromMe };
 }
 
 async function unreadCounts(userId: string) {
@@ -301,21 +298,15 @@ export async function getOrCreateDirect(userId: string, otherId: string) {
 
 export async function getConversationDetails(userId: string, conversationId: string): Promise<ConversationDetails> {
   const membership = await requireMembership(userId, conversationId);
-  const visible = { message: { conversationId, deletedAt: null, hiddenFor: { none: { userId } } } };
-  const [media, mediaCount, files, members] = await Promise.all([
-    db.attachment.findMany({ where: { ...visible, kind: "IMAGE" }, orderBy: { createdAt: "desc" }, take: 6 }),
-    db.attachment.count({ where: visible }),
-    db.attachment.findMany({ where: { ...visible, kind: "FILE" }, orderBy: { createdAt: "desc" }, take: 4 }),
-    db.conversationMember.findMany({
-      where: { conversationId, leftAt: null },
-      orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
-      take: 200,
-      select: {
-        role: true,
-        user: { select: { ...personDetailSelect, settings: { select: { lastSeenVisibility: true } } } },
-      },
-    }),
-  ]);
+  const members = await db.conversationMember.findMany({
+    where: { conversationId, leftAt: null },
+    orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
+    take: 200,
+    select: {
+      role: true,
+      user: { select: { ...personDetailSelect, settings: { select: { lastSeenVisibility: true } } } },
+    },
+  });
 
   let commonGroups: ConversationDetails["commonGroups"] = [];
   const peer = membership.conversation.type === "DIRECT" ? members.find((member) => member.user.id !== userId) : undefined;
@@ -343,9 +334,6 @@ export async function getConversationDetails(userId: string, conversationId: str
   }
 
   return {
-    media: media.map(toAttachment),
-    mediaCount,
-    files: files.map(toAttachment),
     commonGroups,
     members: members.map((member) => ({
       person: toPerson(member.user),

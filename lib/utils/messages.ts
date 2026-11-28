@@ -13,13 +13,6 @@ export function deliveryStatus(message: MessageView, receipts: ReceiptView[]): D
   return "sent";
 }
 
-export function attachmentLabel(message: Pick<MessageView, "kind" | "attachments">) {
-  if (message.kind === "voice") return "Voice message";
-  if (message.kind === "image") return "Photo";
-  return message.attachments[0]?.name ?? "Attachment";
-}
-
-export function messageSnippet(message: Pick<MessageView, "kind" | "attachments" | "body" | "deleted">) {
-  if (message.deleted) return "This message was deleted";
-  return message.body || attachmentLabel(message);
+export function messageSnippet(message: Pick<MessageView, "body" | "deleted">) {
+  return message.deleted ? "This message was deleted" : message.body;
 }
