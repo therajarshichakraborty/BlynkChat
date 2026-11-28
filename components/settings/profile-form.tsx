@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { z } from "zod";
 import { CheckIcon } from "@/components/icons/check-icon";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
 import { saveProfile } from "@/lib/actions/profile";
+import { collectFieldErrors } from "@/lib/validation/form";
 import { bioLimit, profileSchema } from "@/lib/validation/profile";
 
 type ProfileFormProps = {
@@ -34,8 +34,8 @@ export function ProfileForm({ name, username, bio }: ProfileFormProps) {
     event.preventDefault();
     const parsed = profileSchema.safeParse(values);
     if (!parsed.success) {
-      const fields = z.flattenError(parsed.error).fieldErrors;
-      setErrors({ name: fields.name?.[0], username: fields.username?.[0] });
+      const fields = collectFieldErrors(parsed.error);
+      setErrors({ name: fields.name, username: fields.username });
       return;
     }
     startTransition(async () => {

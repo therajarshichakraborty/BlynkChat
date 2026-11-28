@@ -19,10 +19,6 @@ export function chatListQuery(filter: ChatFilter, query: string) {
   return search ? `?${search}` : "";
 }
 
-export function chatHref(id: string, search = ""): Route {
-  return `/chats/${id}${search}` as Route;
-}
-
 export function withSearch(href: string, search: string): Route {
   return `${href}${href.startsWith("/chats/") ? search : ""}` as Route;
 }

@@ -10,7 +10,3 @@ export function collectFieldErrors<T>(error: z.ZodError<T>): FieldErrors<T> {
   }
   return errors as FieldErrors<T>;
 }
-
-export function hasErrors<T>(errors: FieldErrors<T>) {
-  return Object.values(errors).some(Boolean);
-}

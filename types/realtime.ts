@@ -25,5 +25,3 @@ export type RealtimeEventType = keyof RealtimeEventMap;
 export type RealtimeEvent = {
   [K in RealtimeEventType]: { id: string; type: K; data: RealtimeEventMap[K] };
 }[RealtimeEventType];
-
-export type RealtimeEventOf<K extends RealtimeEventType> = Extract<RealtimeEvent, { type: K }>;
