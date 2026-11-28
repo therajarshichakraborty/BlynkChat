@@ -12,8 +12,8 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
 
 export function fieldShellClasses(invalid: boolean, className?: string) {
   return cn(
-    "flex w-full items-center gap-2 rounded-lg border bg-card px-3.5 shadow-xs transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-4 focus-within:ring-ring",
-    invalid ? "border-danger focus-within:border-danger" : "border-line",
+    "flex w-full items-center gap-2 rounded-lg border bg-card px-3.5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-smooth hover:border-line-strong focus-within:border-accent-line focus-within:ring-4 focus-within:ring-ring focus-within:hover:border-accent-line",
+    invalid ? "border-danger/60 focus-within:border-danger" : "border-line",
     className,
   );
 }
