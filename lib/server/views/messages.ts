@@ -3,25 +3,22 @@ import type { Prisma } from "@/prisma/generated/client";
 import type { AttachmentView, MessageView, PollView, ReactionView } from "@/types/message";
 import { personSelect, toSender } from "./people";
 
-export function messageInclude(viewerId: string) {
-  return {
-    sender: { select: personSelect },
-    replyTo: {
-      select: { id: true, body: true, kind: true, deletedAt: true, sender: { select: { name: true } } },
+export const messageInclude = {
+  sender: { select: personSelect },
+  replyTo: {
+    select: { id: true, body: true, kind: true, deletedAt: true, sender: { select: { name: true } } },
+  },
+  attachments: { orderBy: { createdAt: "asc" } },
+  reactions: { select: { emoji: true, userId: true }, orderBy: { createdAt: "asc" } },
+  pinnedMessages: { select: { id: true } },
+  poll: {
+    include: {
+      options: { orderBy: { position: "asc" }, include: { votes: { select: { userId: true } } } },
     },
-    attachments: { orderBy: { createdAt: "asc" } },
-    reactions: { select: { emoji: true, userId: true }, orderBy: { createdAt: "asc" } },
-    starredMessages: { where: { userId: viewerId }, select: { id: true } },
-    pinnedMessages: { select: { id: true } },
-    poll: {
-      include: {
-        options: { orderBy: { position: "asc" }, include: { votes: { select: { userId: true } } } },
-      },
-    },
-  } satisfies Prisma.MessageInclude;
-}
+  },
+} satisfies Prisma.MessageInclude;
 
-export type MessageRow = Prisma.MessageGetPayload<{ include: ReturnType<typeof messageInclude> }>;
+export type MessageRow = Prisma.MessageGetPayload<{ include: typeof messageInclude }>;
 
 type AttachmentRow = MessageRow["attachments"][number];
 
@@ -91,7 +88,6 @@ export function toMessageView(row: MessageRow, viewerId: string): MessageView {
     editedAt: row.editedAt?.toISOString() ?? null,
     deleted,
     forwarded: row.forwarded,
-    starred: row.starredMessages.length > 0,
     pinned: row.pinnedMessages.length > 0,
     replyTo: row.replyTo
       ? { id: row.replyTo.id, author: row.replyTo.sender?.name ?? "Deleted account", text: replyText(row.replyTo) }

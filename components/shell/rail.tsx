@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { MessageCircleIcon } from "@/components/icons/message-circle-icon";
 import { SettingsIcon } from "@/components/icons/settings-icon";
-import { StarIcon } from "@/components/icons/star-icon";
 import { UsersIcon } from "@/components/icons/users-icon";
 import { Avatar } from "@/components/ui/avatar";
 import { LogoMark } from "@/components/ui/logo";
@@ -27,9 +26,6 @@ export function Rail({ me: user }: RailProps) {
       </NavLink>
       <NavLink href="/groups/new" match="/groups" label="New group" variant="rail">
         <UsersIcon size={22} />
-      </NavLink>
-      <NavLink href="/starred" match="/starred" label="Starred" variant="rail">
-        <StarIcon size={22} />
       </NavLink>
       <div className="mt-auto flex flex-col items-center gap-2">
         <ThemeToggle className="size-11" />

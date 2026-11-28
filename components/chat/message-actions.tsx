@@ -3,7 +3,6 @@
 import { CopyIcon } from "@/components/icons/copy-icon";
 import { ForwardIcon } from "@/components/icons/forward-icon";
 import { SmilePlusIcon } from "@/components/icons/smile-plus-icon";
-import { StarIcon } from "@/components/icons/star-icon";
 import { MoreHorizontalIcon } from "@/components/icons/more-horizontal-icon";
 import { PinIcon } from "@/components/icons/pin-icon";
 import { PencilIcon } from "@/components/icons/pencil-icon";
@@ -30,7 +29,7 @@ function within(createdAt: string, windowMs: number) {
 }
 
 export function MessageActions({ message, outgoing }: MessageActionsProps) {
-  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, react, star, setForwarding, pin, canPin } =
+  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, react, setForwarding, pin, canPin } =
     useConversation();
   const admin = conversation.myRole !== "member" && conversation.kind !== "direct";
 
@@ -72,11 +71,6 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
         },
       });
     }
-    items.push({
-      label: message.starred ? "Unstar" : "Star",
-      icon: <StarIcon size={16} />,
-      onSelect: () => star(message),
-    });
     if (message.kind !== "poll") {
       items.push({ label: "Forward", icon: <ForwardIcon size={16} />, onSelect: () => setForwarding(message) });
     }

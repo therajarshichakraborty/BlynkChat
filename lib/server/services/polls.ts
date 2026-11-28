@@ -53,7 +53,7 @@ export async function createPoll(userId: string, input: CreatePollInput): Promis
       where: { id: member.id },
       data: { lastReadMessageId: created.id, lastReadAt: now },
     });
-    return tx.message.findUniqueOrThrow({ where: { id: created.id }, include: messageInclude(userId) });
+    return tx.message.findUniqueOrThrow({ where: { id: created.id }, include: messageInclude });
   });
 
   await publish(
@@ -89,6 +89,6 @@ export async function votePoll(userId: string, pollId: string, optionId: string)
     { conversationId: poll.message.conversationId, messageId: poll.message.id },
     toConversation(poll.message.conversationId),
   );
-  const row = await db.message.findUniqueOrThrow({ where: { id: poll.message.id }, include: messageInclude(userId) });
+  const row = await db.message.findUniqueOrThrow({ where: { id: poll.message.id }, include: messageInclude });
   return toMessageView(row, userId);
 }

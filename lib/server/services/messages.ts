@@ -44,7 +44,7 @@ export async function listMessages(
       ...visibleMessagesWhere(userId),
       ...(start ? { createdAt: { gte: start } } : {}),
     },
-    include: messageInclude(userId),
+    include: messageInclude,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: pageSize + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -60,7 +60,7 @@ export async function listMessages(
 export async function getMessageView(userId: string, messageId: string): Promise<MessageView> {
   const row = await db.message.findFirst({
     where: { id: messageId, hiddenFor: { none: { userId } } },
-    include: messageInclude(userId),
+    include: messageInclude,
   });
   if (!row) throw notFound("That message could not be found.");
   await requireMembership(userId, row.conversationId);
@@ -98,7 +98,7 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
 
   const existing = await db.message.findUnique({
     where: { senderId_clientId: { senderId: userId, clientId: input.clientId } },
-    include: messageInclude(userId),
+    include: messageInclude,
   });
   if (existing) return { message: toMessageView(existing, userId), recipients };
   assertWithinLimit("send", userId);
@@ -151,7 +151,7 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
       where: { conversationId: input.conversationId, leftAt: null, archivedAt: { not: null }, mutedUntil: null },
       data: { archivedAt: null },
     });
-    return tx.message.findUniqueOrThrow({ where: { id: message.id }, include: messageInclude(userId) });
+    return tx.message.findUniqueOrThrow({ where: { id: message.id }, include: messageInclude });
   });
 
   await publish(
@@ -188,7 +188,7 @@ export async function editMessage(userId: string, messageId: string, body: strin
   const updated = await db.message.update({
     where: { id: messageId },
     data: { body: body.trim(), editedAt: new Date() },
-    include: messageInclude(userId),
+    include: messageInclude,
   });
   await publish(
     "message.updated",
@@ -213,7 +213,7 @@ export async function deleteMessageForEveryone(userId: string, messageId: string
     return tx.message.update({
       where: { id: messageId },
       data: { deletedAt: new Date(), body: "" },
-      include: messageInclude(userId),
+      include: messageInclude,
     });
   });
   await publish(

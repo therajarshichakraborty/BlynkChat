@@ -66,7 +66,6 @@ export type MessageView = {
   editedAt: string | null;
   deleted: boolean;
   forwarded: boolean;
-  starred: boolean;
   pinned: boolean;
   replyTo: ReplyView | null;
   attachments: AttachmentView[];
@@ -83,9 +82,4 @@ export type ReceiptView = {
   userId: string;
   lastReadAt: string | null;
   lastDeliveredAt: string | null;
-};
-
-export type StarredItem = {
-  message: MessageView;
-  conversation: { id: string; title: string; initials: string; tone: Tone; href: string };
 };

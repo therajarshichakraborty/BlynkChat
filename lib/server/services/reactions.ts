@@ -23,6 +23,6 @@ export async function toggleReaction(userId: string, messageId: string, emoji: s
   else await db.reaction.create({ data: { messageId, userId, emoji } });
 
   await publish("reaction.changed", { conversationId: message.conversationId, messageId }, toConversation(message.conversationId));
-  const row = await db.message.findUniqueOrThrow({ where: { id: messageId }, include: messageInclude(userId) });
+  const row = await db.message.findUniqueOrThrow({ where: { id: messageId }, include: messageInclude });
   return toMessageView(row, userId);
 }

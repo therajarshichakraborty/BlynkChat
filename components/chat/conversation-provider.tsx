@@ -22,7 +22,7 @@ import {
   sendMessage,
 } from "@/lib/actions/messages";
 import { togglePin, vote as voteAction } from "@/lib/actions/polls";
-import { toggleReaction, toggleStar } from "@/lib/actions/reactions";
+import { toggleReaction } from "@/lib/actions/reactions";
 import { useTypists } from "@/lib/hooks/use-typists";
 import { useRealtime } from "@/lib/realtime-client";
 import { sendTypingSignal, typingLabel as labelFor, typingThrottleMs, type Typist } from "@/lib/utils/typing";
@@ -57,7 +57,6 @@ type ConversationContextValue = {
   saveEdit: (messageId: string, body: string) => void;
   remove: (messageId: string, scope: "me" | "everyone") => void;
   react: (message: MessageView, emoji: string) => void;
-  star: (message: MessageView) => void;
   forwarding: MessageView | null;
   setForwarding: (message: MessageView | null) => void;
   vote: (message: MessageView, optionId: string) => void;
@@ -218,7 +217,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       editedAt: null,
       deleted: false,
       forwarded: false,
-      starred: false,
       pinned: false,
       replyTo: reply
         ? { id: reply.id, author: reply.sender?.id === me.id ? "You" : (reply.sender?.name ?? ""), text: reply.body }
@@ -283,22 +281,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
     });
   }
 
-  function star(message: MessageView) {
-    startTransition(async () => {
-      dispatch({ type: "upsert", message: { ...message, starred: !message.starred } });
-      const result = await toggleStar({ messageId: message.id });
-      startTransition(() => {
-        if (result.ok) {
-          dispatch({ type: "upsert", message: { ...message, starred: result.data.starred } });
-          show(result.data.starred ? "Message starred" : "Message unstarred", "success");
-        } else {
-          dispatch({ type: "upsert", message });
-          show(result.error.message);
-        }
-      });
-    });
-  }
-
   function vote(message: MessageView, optionId: string) {
     if (!message.poll) return;
     const pollId = message.poll.id;
@@ -350,7 +332,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         saveEdit,
         remove,
         react,
-        star,
         forwarding,
         setForwarding,
         vote,
