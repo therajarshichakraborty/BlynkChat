@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { z } from "zod";
 import { CheckIcon } from "@/components/icons/check-icon";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
-import { updateProfile } from "@/lib/data/profile";
-import { usernameSchema } from "@/lib/validation/auth";
+import { saveProfile } from "@/lib/actions/profile";
+import { bioLimit, profileSchema } from "@/lib/validation/profile";
 
 type ProfileFormProps = {
   name: string;
@@ -31,15 +32,22 @@ export function ProfileForm({ name, username, bio }: ProfileFormProps) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = {
-      name: values.name.trim() ? undefined : "Enter a display name.",
-      username: usernameSchema.safeParse(values.username).error?.issues[0]?.message,
-    };
-    setErrors(nextErrors);
-    if (nextErrors.name || nextErrors.username) return;
+    const parsed = profileSchema.safeParse(values);
+    if (!parsed.success) {
+      const fields = z.flattenError(parsed.error).fieldErrors;
+      setErrors({ name: fields.name?.[0], username: fields.username?.[0] });
+      return;
+    }
     startTransition(async () => {
-      await updateProfile(values);
-      setSaved(values);
+      const result = await saveProfile(parsed.data);
+      if (!result.ok) {
+        const fields = result.error.fields ?? {};
+        setErrors({ name: fields.name, username: fields.username ?? (fields.name ? undefined : result.error.message) });
+        return;
+      }
+      const next = { name: result.data.name, username: result.data.username, bio: result.data.bio };
+      setValues(next);
+      setSaved(next);
       setStatus("Profile saved");
     });
   }
@@ -69,6 +77,7 @@ export function ProfileForm({ name, username, bio }: ProfileFormProps) {
         id="profile-bio"
         label="Bio"
         value={values.bio}
+        maxLength={bioLimit}
         onChange={(event) => update("bio", event.target.value)}
       />
       <div className="flex items-center justify-end gap-3">

@@ -30,3 +30,7 @@ export function forbidden(message = "You do not have permission to do that.") {
 export function invalid(message: string, fields?: Record<string, string>) {
   return new ServiceError("VALIDATION", message, fields);
 }
+
+export function conflict(message: string, fields?: Record<string, string>) {
+  return new ServiceError("CONFLICT", message, fields);
+}

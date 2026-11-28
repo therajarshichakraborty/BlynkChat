@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "../db";
-import { notFound } from "../errors";
+import { conflict, notFound } from "../errors";
 import { personDetailSelect, toPerson } from "../views/people";
 import type { PersonView } from "@/types/conversation";
 import { blockedUserIds } from "./blocks";
@@ -40,3 +40,23 @@ export async function searchPeople(userId: string, query: string, take = 20): Pr
   return users.map(toPerson);
 }
 
+
+type ProfileInput = {
+  name: string;
+  username: string;
+  bio: string;
+};
+
+export async function updateProfile(userId: string, input: ProfileInput): Promise<PersonView> {
+  const taken = await db.user.findFirst({
+    where: { username: input.username, id: { not: userId } },
+    select: { id: true },
+  });
+  if (taken) throw conflict("That username is taken.", { username: "That username is taken." });
+  const user = await db.user.update({
+    where: { id: userId },
+    data: { name: input.name, username: input.username, displayUsername: input.username, bio: input.bio },
+    select: personDetailSelect,
+  });
+  return toPerson(user);
+}
