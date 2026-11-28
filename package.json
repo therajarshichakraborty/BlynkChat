@@ -20,6 +20,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@vercel/blob": "^2.9.0",
     "better-auth": "^1.7.27",
     "next": "16.2.10",
     "pg": "^8.23.1",
