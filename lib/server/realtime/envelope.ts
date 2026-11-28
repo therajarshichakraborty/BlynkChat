@@ -3,7 +3,6 @@ import { randomBytes } from "node:crypto";
 import type { RealtimeEvent } from "@/types/realtime";
 
 export const channel = "relay_events";
-
 export const maxPayloadBytes = 7900;
 
 export type Audience =
