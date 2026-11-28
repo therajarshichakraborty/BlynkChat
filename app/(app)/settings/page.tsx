@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { AvatarPicker } from "@/components/settings/avatar-picker";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { SignOutButton } from "@/components/settings/sign-out-button";
 import { ThemePicker } from "@/components/settings/theme-picker";
-import { Avatar } from "@/components/ui/avatar";
 import { getProfile } from "@/lib/data/users";
 import { requireUser } from "@/lib/server/session";
 import { siteName } from "@/lib/site";
@@ -31,19 +31,13 @@ export default async function SettingsPage() {
           title="Profile"
           description="This is how people see you in chats and groups."
         >
-          <div className="flex items-center gap-4 border-b border-line py-4">
-            <Avatar
-              initials={profile.initials}
-              tone={profile.tone}
-              image={profile.image}
-              size="xl"
-              online
-            />
-            <div className="min-w-0">
-              <p className="truncate text-lg font-semibold">{profile.name}</p>
-              <p className="truncate text-sm text-muted">@{profile.username}</p>
-            </div>
-          </div>
+          <AvatarPicker
+            name={profile.name}
+            username={profile.username}
+            initials={profile.initials}
+            tone={profile.tone}
+            image={profile.image}
+          />
           <ProfileForm
             name={profile.name}
             username={profile.username}
