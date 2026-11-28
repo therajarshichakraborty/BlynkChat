@@ -31,8 +31,6 @@ export const memberSchema = z.object({ conversationId: idSchema, userId: idSchem
 
 export const roleSchema = memberSchema.extend({ role: z.enum(["ADMIN", "MEMBER"]) });
 
-export const inviteCodeSchema = z.object({ code: z.string().trim().min(8).max(64) });
-
 export const disappearingOptions = [
   { value: 0, label: "Off" },
   { value: 24 * 60 * 60, label: "24 hours" },
@@ -52,5 +50,3 @@ export const groupSettingsSchema = z.object({
 });
 
 export type GroupSettingsValues = z.input<typeof groupSettingsSchema>;
-
-export const joinDecisionSchema = z.object({ requestId: idSchema, approve: z.boolean() });

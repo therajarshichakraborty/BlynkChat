@@ -260,7 +260,6 @@ export async function getConversationView(userId: string, conversationId: string
     onlyAdminsCanPost: conversation.onlyAdminsCanPost,
     requireApproval: conversation.requireApproval,
     disappearingSeconds: conversation.disappearingSeconds,
-    inviteCode: admin && kind === "group" ? conversation.inviteCode : null,
     receiptsEnabled,
     receipts: blocked === "none"
       ? others.map((member) => ({

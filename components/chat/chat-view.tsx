@@ -1,10 +1,8 @@
 import { notFound } from "next/navigation";
 import { GroupManage } from "@/components/group/group-manage";
 import { GroupSettingsPanel } from "@/components/group/group-settings-panel";
-import { JoinRequests } from "@/components/group/join-requests";
 import { SidePanel, SidePanelProvider, SidePanelToggle } from "@/components/shell/side-panel";
 import { getConversation, getConversationInfo, getMessagePage } from "@/lib/data/chats";
-import { getJoinRequests } from "@/lib/data/groups";
 import { getProfile } from "@/lib/data/users";
 import { ChatHeader } from "./chat-header";
 import { Conversation } from "./conversation";
@@ -21,11 +19,10 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
   if (!conversation) notFound();
 
   const group = conversation.kind === "group";
-  const [page, details, me, requests] = await Promise.all([
+  const [page, details, me] = await Promise.all([
     getMessagePage(userId, conversationId),
     getConversationInfo(userId, conversationId),
     getProfile(userId),
-    group && conversation.myRole !== "member" ? getJoinRequests(userId, conversationId) : Promise.resolve([]),
   ]);
   const panelLabel = conversation.kind === "direct" ? "contact info" : "group info";
 
@@ -46,7 +43,6 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
               footer={
                 group ? (
                   <>
-                    <JoinRequests requests={requests} />
                     <GroupSettingsPanel
                       conversationId={conversation.id}
                       admin={conversation.myRole !== "member"}
@@ -62,7 +58,6 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
                       myRole={conversation.myRole}
                       members={details.members}
                       memberCount={conversation.memberCount}
-                      inviteCode={conversation.inviteCode}
                     />
                   </>
                 ) : null

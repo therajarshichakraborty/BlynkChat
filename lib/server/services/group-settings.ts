@@ -1,11 +1,9 @@
 import "server-only";
-import type { JoinRequestView } from "@/types/conversation";
 import { firstName } from "@/lib/utils/messages";
 import { db } from "../db";
-import { forbidden, invalid, notFound } from "../errors";
-import { publish, toConversation, toUsers } from "../realtime/publish";
+import { forbidden } from "../errors";
+import { publish, toConversation } from "../realtime/publish";
 import { removeFile } from "../storage";
-import { personDetailSelect, toPerson } from "../views/people";
 import { requireAdmin } from "./conversations";
 import { addSystemMessage, announce } from "./groups";
 
@@ -71,9 +69,6 @@ export async function updateGroupSettings(userId: string, conversationId: string
     if (Object.keys(data).length > 0) {
       await tx.conversation.update({ where: { id: conversationId }, data });
     }
-    if (data.requireApproval === false) {
-      await tx.joinRequest.updateMany({ where: { conversationId, status: "PENDING" }, data: { status: "REJECTED" } });
-    }
     return ids;
   });
 
@@ -82,65 +77,6 @@ export async function updateGroupSettings(userId: string, conversationId: string
     await publish("conversation.updated", { conversationId }, toConversation(conversationId));
   }
   return { changed: messageIds.length };
-}
-
-export async function listJoinRequests(userId: string, conversationId: string): Promise<JoinRequestView[]> {
-  const member = await requireAdmin(userId, conversationId).catch(() => null);
-  if (!member || member.conversation.type !== "GROUP") return [];
-  const requests = await db.joinRequest.findMany({
-    where: { conversationId, status: "PENDING" },
-    orderBy: { createdAt: "asc" },
-    take: 100,
-    include: { user: { select: personDetailSelect } },
-  });
-  return requests.map((request) => ({
-    id: request.id,
-    person: toPerson(request.user),
-    createdAt: request.createdAt.toISOString(),
-  }));
-}
-
-export async function decideJoinRequest(userId: string, requestId: string, approve: boolean) {
-  const request = await db.joinRequest.findUnique({ where: { id: requestId } });
-  if (!request || request.status !== "PENDING") throw notFound("That request was already handled.");
-  await requireAdmin(userId, request.conversationId);
-
-  if (!approve) {
-    await db.joinRequest.update({ where: { id: requestId }, data: { status: "REJECTED", decidedById: userId } });
-    await publish("conversation.updated", { conversationId: request.conversationId }, toUsers([request.userId, userId]));
-    return { approved: false };
-  }
-
-  const blocked = await db.block.count({
-    where: {
-      OR: [
-        { blockerId: request.userId, blockedId: userId },
-        { blockerId: userId, blockedId: request.userId },
-      ],
-    },
-  });
-  if (blocked > 0) throw invalid("You can't add this person.");
-
-  const messageId = await db.$transaction(async (tx) => {
-    const now = new Date();
-    await tx.joinRequest.update({ where: { id: requestId }, data: { status: "APPROVED", decidedById: userId } });
-    await tx.conversationMember.upsert({
-      where: { conversationId_userId: { conversationId: request.conversationId, userId: request.userId } },
-      create: { conversationId: request.conversationId, userId: request.userId, joinedAt: now },
-      update: { leftAt: null, joinedAt: now, role: "MEMBER", lastReadAt: null, lastReadMessageId: null },
-    });
-    const people = await tx.user.findMany({ where: { id: { in: [userId, request.userId] } }, select: { id: true, name: true } });
-    const nameOf = (id: string) => firstName(people.find((person) => person.id === id)?.name ?? "Someone");
-    return addSystemMessage(
-      tx,
-      request.conversationId,
-      userId,
-      `${nameOf(userId)} approved ${nameOf(request.userId)}’s request to join`,
-      { type: "member.approved", userId: request.userId },
-    );
-  });
-  await announce(request.conversationId, [messageId], [request.userId]);
-  return { approved: true };
 }
 
 const globalForPurge = globalThis as typeof globalThis & { relayLastPurge?: number };

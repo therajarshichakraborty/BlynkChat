@@ -2,7 +2,6 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import type { MemberRole, Prisma, Tone } from "@/prisma/generated/client";
 import { firstName } from "@/lib/utils/messages";
-import type { InvitePreview } from "@/types/conversation";
 import { db } from "../db";
 import { forbidden, invalid, notFound } from "../errors";
 import { publish, toConversation, toUsers } from "../realtime/publish";
@@ -29,7 +28,7 @@ function toneFor(seed: string) {
   return tones[hash % tones.length] ?? "BLUE";
 }
 
-export function newInviteCode() {
+function newInviteCode() {
   return randomBytes(12).toString("base64url");
 }
 
@@ -271,86 +270,3 @@ export async function leaveGroup(userId: string, conversationId: string) {
   await announce(conversationId, messageIds, [userId]);
 }
 
-export async function rotateInvite(userId: string, conversationId: string) {
-  await requireGroupAdmin(userId, conversationId);
-  const inviteCode = newInviteCode();
-  await db.conversation.update({ where: { id: conversationId }, data: { inviteCode } });
-  return { inviteCode };
-}
-
-export async function getInvitePreview(userId: string, code: string): Promise<InvitePreview | null> {
-  const conversation = await db.conversation.findUnique({
-    where: { inviteCode: code },
-    select: {
-      id: true,
-      type: true,
-      title: true,
-      description: true,
-      tone: true,
-      image: true,
-      requireApproval: true,
-      _count: { select: { members: { where: { leftAt: null } } } },
-      members: { where: { userId }, select: { leftAt: true } },
-      joinRequests: { where: { userId, status: "PENDING" }, select: { id: true } },
-    },
-  });
-  if (!conversation || conversation.type !== "GROUP") return null;
-  const membership = conversation.members[0];
-  return {
-    conversationId: conversation.id,
-    title: conversation.title ?? "Group",
-    description: conversation.description,
-    tone: conversation.tone.toLowerCase() as InvitePreview["tone"],
-    image: conversation.image,
-    memberCount: conversation._count.members,
-    requireApproval: conversation.requireApproval,
-    status: membership && !membership.leftAt ? "member" : conversation.joinRequests.length > 0 ? "pending" : "none",
-  };
-}
-
-export async function joinByInvite(userId: string, code: string) {
-  const conversation = await db.conversation.findUnique({
-    where: { inviteCode: code },
-    select: { id: true, type: true, requireApproval: true, members: { where: { userId }, select: { leftAt: true } } },
-  });
-  if (!conversation || conversation.type !== "GROUP") throw notFound("This invite link is invalid or was reset.");
-  const membership = conversation.members[0];
-  if (membership && !membership.leftAt) return { status: "member" as const, conversationId: conversation.id };
-
-  const admins = await db.conversationMember.findMany({
-    where: { conversationId: conversation.id, leftAt: null, role: { in: ["OWNER", "ADMIN"] } },
-    select: { userId: true },
-  });
-  const blocked = await blockedUserIds(userId);
-  if (admins.some((admin) => blocked.has(admin.userId))) throw forbidden("You can't join this group.");
-
-  if (conversation.requireApproval) {
-    await db.joinRequest.upsert({
-      where: { conversationId_userId: { conversationId: conversation.id, userId } },
-      create: { conversationId: conversation.id, userId },
-      update: { status: "PENDING", decidedById: null },
-    });
-    await publish(
-      "conversation.updated",
-      { conversationId: conversation.id },
-      toUsers(admins.map((admin) => admin.userId)),
-    );
-    return { status: "pending" as const, conversationId: conversation.id };
-  }
-
-  const messageId = await db.$transaction(async (tx) => {
-    const now = new Date();
-    await tx.conversationMember.upsert({
-      where: { conversationId_userId: { conversationId: conversation.id, userId } },
-      create: { conversationId: conversation.id, userId, joinedAt: now },
-      update: { leftAt: null, joinedAt: now, role: "MEMBER", lastReadAt: null, lastReadMessageId: null },
-    });
-    const [actorName = "Someone"] = await names(tx, [userId]);
-    return addSystemMessage(tx, conversation.id, userId, `${actorName} joined using the invite link`, {
-      type: "member.joined",
-      userId,
-    });
-  });
-  await announce(conversation.id, [messageId], [userId]);
-  return { status: "member" as const, conversationId: conversation.id };
-}

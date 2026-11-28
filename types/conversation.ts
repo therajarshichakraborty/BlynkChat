@@ -70,7 +70,6 @@ export type ConversationView = {
   onlyAdminsCanPost: boolean;
   requireApproval: boolean;
   disappearingSeconds: number | null;
-  inviteCode: string | null;
   receiptsEnabled: boolean;
   receipts: ReceiptView[];
   lastReadAt: string | null;
@@ -97,21 +96,4 @@ export type ConversationDetails = {
   files: AttachmentView[];
   commonGroups: GroupLink[];
   members: MemberView[];
-};
-
-export type InvitePreview = {
-  conversationId: string;
-  title: string;
-  description: string;
-  tone: Tone;
-  image: string | null;
-  memberCount: number;
-  requireApproval: boolean;
-  status: "member" | "pending" | "none";
-};
-
-export type JoinRequestView = {
-  id: string;
-  person: PersonView;
-  createdAt: string;
 };

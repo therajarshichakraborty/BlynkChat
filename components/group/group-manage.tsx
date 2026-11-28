@@ -2,14 +2,11 @@
 
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { ActionMenu, type MenuItem } from "@/components/chat/action-menu";
-import { CopyIcon } from "@/components/icons/copy-icon";
-import { LinkIcon } from "@/components/icons/link-icon";
 import { LogOutIcon } from "@/components/icons/log-out-icon";
 import { MessageCircleIcon } from "@/components/icons/message-circle-icon";
 import { MoreHorizontalIcon } from "@/components/icons/more-horizontal-icon";
-import { RefreshIcon } from "@/components/icons/refresh-icon";
 import { ShieldIcon } from "@/components/icons/shield-icon";
 import { TrashIcon } from "@/components/icons/trash-icon";
 import { UserPlusIcon } from "@/components/icons/user-plus-icon";
@@ -18,14 +15,10 @@ import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { useToast } from "@/components/ui/toast";
 import { startDirectChat } from "@/lib/actions/chats";
-import { changeRole, leaveGroup, removeMember, resetInviteLink, transferOwnership } from "@/lib/actions/groups";
+import { changeRole, leaveGroup, removeMember, transferOwnership } from "@/lib/actions/groups";
 import type { ActionResult } from "@/types/action";
 import type { MemberRoleView, MemberView } from "@/types/conversation";
 import { AddMembersDialog } from "./add-members-dialog";
-
-function subscribeNever() {
-  return () => undefined;
-}
 
 type GroupManageProps = {
   conversationId: string;
@@ -33,20 +26,13 @@ type GroupManageProps = {
   myRole: MemberRoleView;
   members: MemberView[];
   memberCount: number;
-  inviteCode: string | null;
 };
 
-export function GroupManage({ conversationId, meId, myRole, members, memberCount, inviteCode }: GroupManageProps) {
+export function GroupManage({ conversationId, meId, myRole, members, memberCount }: GroupManageProps) {
   const router = useRouter();
   const { show } = useToast();
   const [adding, setAdding] = useState(false);
-  const [code, setCode] = useState(inviteCode);
   const [pending, startTransition] = useTransition();
-  const origin = useSyncExternalStore(
-    subscribeNever,
-    () => window.location.origin,
-    () => "",
-  );
   const admin = myRole !== "member";
   const owner = myRole === "owner";
 
@@ -105,49 +91,8 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
     return items;
   }
 
-  const inviteUrl = code ? `${origin}/join/${code}` : "";
-
   return (
     <>
-      {admin && code ? (
-        <section aria-labelledby="invite-heading" className="border-t border-line px-6 py-6">
-          <h3 id="invite-heading" className="flex items-center gap-2 text-md font-semibold">
-            <LinkIcon size={17} className="text-muted" />
-            Invite link
-          </h3>
-          <p className="mt-2 truncate rounded-md border border-line bg-surface px-3 py-2 font-mono text-xs text-muted">
-            {inviteUrl}
-          </p>
-          <div className="mt-3 flex gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                navigator.clipboard.writeText(inviteUrl).then(
-                  () => show("Invite link copied", "success"),
-                  () => show("Could not copy the link."),
-                )
-              }
-            >
-              <CopyIcon size={15} />
-              Copy link
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={pending}
-              onClick={() =>
-                run(() => resetInviteLink({ conversationId }), "Invite link reset. The old link no longer works.", (data) =>
-                  setCode(data.inviteCode),
-                )
-              }
-            >
-              <RefreshIcon size={15} />
-              Reset link
-            </Button>
-          </div>
-        </section>
-      ) : null}
       <section aria-labelledby="members-heading" className="border-t border-line px-6 py-6">
         <div className="flex items-center justify-between">
           <h3 id="members-heading" className="text-md font-semibold">
