@@ -12,12 +12,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/chats/:path*",
-    "/communities/:path*",
     "/groups/:path*",
     "/settings/:path*",
-    "/starred/:path*",
-    "/updates/:path*",
-    "/video/:path*",
-    "/join/:path*",
   ],
 };
