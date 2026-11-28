@@ -83,7 +83,7 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center gap-0.5 self-center opacity-0 transition-opacity duration-150 group-hover/message:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:opacity-100",
+        "flex shrink-0 translate-y-0.5 items-center gap-0.5 self-center rounded-full border border-line bg-card/90 p-0.5 opacity-0 shadow-sm backdrop-blur-xl transition-[opacity,translate] duration-200 ease-smooth group-hover/message:translate-y-0 group-hover/message:opacity-100 focus-within:translate-y-0 focus-within:opacity-100 has-[[aria-expanded=true]]:translate-y-0 has-[[aria-expanded=true]]:opacity-100 [@media(hover:none)]:border-transparent [@media(hover:none)]:bg-transparent [@media(hover:none)]:opacity-100 [@media(hover:none)]:shadow-none",
         outgoing && "flex-row-reverse",
       )}
     >
@@ -93,7 +93,7 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
           aria-label="Reply"
           title="Reply"
           onClick={() => setReplyingTo(message)}
-          className="inline-grid size-8 place-items-center rounded-md text-muted transition-colors duration-150 hover:bg-raised hover:text-fg max-md:hidden"
+          className="inline-grid size-8 place-items-center rounded-full text-muted transition-[background-color,color,scale] duration-150 hover:bg-raised hover:text-fg active:scale-90 max-md:hidden"
         >
           <ReplyIcon size={16} />
         </button>

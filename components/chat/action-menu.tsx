@@ -60,7 +60,7 @@ export function ActionMenu({
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "inline-grid size-8 place-items-center rounded-md text-muted transition-colors duration-150 hover:bg-raised hover:text-fg",
+          "inline-grid size-8 place-items-center rounded-full text-muted transition-[background-color,color,scale] duration-150 hover:bg-raised hover:text-fg active:scale-90 aria-expanded:bg-raised aria-expanded:text-fg",
           buttonClassName,
         )}
       >
