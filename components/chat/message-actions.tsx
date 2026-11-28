@@ -1,7 +1,6 @@
 "use client";
 
 import { CopyIcon } from "@/components/icons/copy-icon";
-import { SmilePlusIcon } from "@/components/icons/smile-plus-icon";
 import { MoreHorizontalIcon } from "@/components/icons/more-horizontal-icon";
 import { PinIcon } from "@/components/icons/pin-icon";
 import { PencilIcon } from "@/components/icons/pencil-icon";
@@ -9,10 +8,8 @@ import { RefreshIcon } from "@/components/icons/refresh-icon";
 import { ReplyIcon } from "@/components/icons/reply-icon";
 import { TrashIcon } from "@/components/icons/trash-icon";
 import { cn } from "@/lib/utils/cn";
-import { quickReactions } from "@/lib/validation/reactions";
 import { ActionMenu, type MenuItem } from "./action-menu";
 import { useConversation } from "./conversation-provider";
-import { EmojiPicker } from "./emoji-picker";
 import type { ThreadMessage } from "./thread-state";
 
 const editWindowMs = 15 * 60 * 1000;
@@ -28,7 +25,7 @@ function within(createdAt: string, windowMs: number) {
 }
 
 export function MessageActions({ message, outgoing }: MessageActionsProps) {
-  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, react, pin, canPin } =
+  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify, pin, canPin } =
     useConversation();
   const admin = conversation.myRole !== "member" && conversation.kind !== "direct";
 
@@ -94,15 +91,6 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
         outgoing && "flex-row-reverse",
       )}
     >
-      {!message.deleted && conversation.blocked === "none" && message.kind !== "system" ? (
-        <EmojiPicker
-          label="React"
-          icon={<SmilePlusIcon size={16} />}
-          onPick={(emoji) => react(message, emoji)}
-          emojis={quickReactions}
-          align={outgoing ? "end" : "start"}
-        />
-      ) : null}
       {!message.deleted && conversation.canPost ? (
         <button
           type="button"

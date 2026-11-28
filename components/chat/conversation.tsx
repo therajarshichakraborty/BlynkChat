@@ -32,7 +32,6 @@ export function Conversation() {
     loadOlder,
     loadingOlder,
     typists,
-    react,
     vote,
   } = useConversation();
   const timeZone = useTimeZone();
@@ -149,9 +148,6 @@ export function Conversation() {
         status={outgoing ? (message.pending ?? deliveryStatus(message, state.receipts)) : undefined}
         onReplyClick={jumpTo}
         footer={pollFor(message)}
-        onToggleReaction={
-          conversation.blocked === "none" && !message.pending ? (emoji) => react(message, emoji) : undefined
-        }
         actions={<MessageActions message={message} outgoing={outgoing} />}
       />
     );

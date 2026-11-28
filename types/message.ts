@@ -26,12 +26,6 @@ export type AttachmentView = {
   waveform: number[];
 };
 
-export type ReactionView = {
-  emoji: string;
-  count: number;
-  mine: boolean;
-};
-
 export type ReplyView = {
   id: string;
   author: string;
@@ -68,7 +62,6 @@ export type MessageView = {
   pinned: boolean;
   replyTo: ReplyView | null;
   attachments: AttachmentView[];
-  reactions: ReactionView[];
   poll: PollView | null;
 };
 

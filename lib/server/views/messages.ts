@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/prisma/generated/client";
-import type { AttachmentView, MessageView, PollView, ReactionView } from "@/types/message";
+import type { AttachmentView, MessageView, PollView } from "@/types/message";
 import { personSelect, toSender } from "./people";
 
 export const messageInclude = {
@@ -9,7 +9,6 @@ export const messageInclude = {
     select: { id: true, body: true, kind: true, deletedAt: true, sender: { select: { name: true } } },
   },
   attachments: { orderBy: { createdAt: "asc" } },
-  reactions: { select: { emoji: true, userId: true }, orderBy: { createdAt: "asc" } },
   pinnedMessages: { select: { id: true } },
   poll: {
     include: {
@@ -37,17 +36,6 @@ export function toAttachment(row: AttachmentRow): AttachmentView {
       ? row.waveform.filter((value): value is number => typeof value === "number")
       : [],
   };
-}
-
-function groupReactions(rows: MessageRow["reactions"], viewerId: string): ReactionView[] {
-  const grouped = new Map<string, ReactionView>();
-  for (const row of rows) {
-    const current = grouped.get(row.emoji) ?? { emoji: row.emoji, count: 0, mine: false };
-    current.count += 1;
-    current.mine ||= row.userId === viewerId;
-    grouped.set(row.emoji, current);
-  }
-  return [...grouped.values()];
 }
 
 function toPoll(row: NonNullable<MessageRow["poll"]>, viewerId: string): PollView {
@@ -92,7 +80,6 @@ export function toMessageView(row: MessageRow, viewerId: string): MessageView {
       ? { id: row.replyTo.id, author: row.replyTo.sender?.name ?? "Deleted account", text: replyText(row.replyTo) }
       : null,
     attachments: deleted ? [] : row.attachments.map(toAttachment),
-    reactions: deleted ? [] : groupReactions(row.reactions, viewerId),
     poll: !deleted && row.poll ? toPoll(row.poll, viewerId) : null,
   };
 }

@@ -206,7 +206,6 @@ export async function deleteMessageForEveryone(userId: string, messageId: string
     throw forbidden("Messages can only be deleted for everyone within 1 hour.");
   }
   const updated = await db.$transaction(async (tx) => {
-    await tx.reaction.deleteMany({ where: { messageId } });
     await tx.pinnedMessage.deleteMany({ where: { messageId } });
     return tx.message.update({
       where: { id: messageId },

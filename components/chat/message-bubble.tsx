@@ -7,7 +7,6 @@ import type { DeliveryStatus } from "@/types/message";
 import { FileAttachment } from "./file-attachment";
 import { ImageAttachment } from "./image-attachment";
 import { MessageMeta } from "./message-meta";
-import { Reactions } from "./reactions";
 import { ReplyQuote } from "./reply-quote";
 import type { ThreadMessage } from "./thread-state";
 import { VoiceNote } from "./voice-note";
@@ -21,7 +20,6 @@ type MessageBubbleProps = {
   highlighted?: boolean;
   actions?: ReactNode;
   footer?: ReactNode;
-  onToggleReaction?: (emoji: string) => void;
   onReplyClick?: (messageId: string) => void;
 };
 
@@ -34,7 +32,6 @@ export function MessageBubble({
   highlighted = false,
   actions,
   footer,
-  onToggleReaction,
   onReplyClick,
 }: MessageBubbleProps) {
   const author = message.sender;
@@ -51,7 +48,6 @@ export function MessageBubble({
   const files = message.attachments.filter((attachment) => attachment.kind === "file");
   const voice = message.attachments.find((attachment) => attachment.kind === "voice");
   const hasMedia = images.length > 0 || files.length > 0;
-  const hasReactions = message.reactions.length > 0;
 
   return (
     <li
@@ -59,7 +55,6 @@ export function MessageBubble({
       className={cn(
         "group/message flex scroll-mt-20 items-start gap-2.5 rounded-xl transition-colors duration-500",
         outgoing && "justify-end",
-        hasReactions && "pb-3",
         highlighted && "bg-accent-soft",
       )}
     >
@@ -114,13 +109,6 @@ export function MessageBubble({
           <span className="self-end px-1">{meta}</span>
         )}
         {footer}
-        {hasReactions ? (
-          <Reactions
-            reactions={message.reactions}
-            onToggle={onToggleReaction}
-            className={cn("absolute -bottom-4", outgoing ? "left-3" : "right-3")}
-          />
-        ) : null}
       </div>
       {outgoing ? null : actions}
     </li>

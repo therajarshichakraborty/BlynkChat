@@ -22,7 +22,6 @@ import {
   sendMessage,
 } from "@/lib/actions/messages";
 import { togglePin, vote as voteAction } from "@/lib/actions/polls";
-import { toggleReaction } from "@/lib/actions/reactions";
 import { useTypists } from "@/lib/hooks/use-typists";
 import { useRealtime } from "@/lib/realtime-client";
 import { sendTypingSignal, typingLabel as labelFor, typingThrottleMs, type Typist } from "@/lib/utils/typing";
@@ -56,7 +55,6 @@ type ConversationContextValue = {
   retry: (message: ThreadMessage) => void;
   saveEdit: (messageId: string, body: string) => void;
   remove: (messageId: string, scope: "me" | "everyone") => void;
-  react: (message: MessageView, emoji: string) => void;
   vote: (message: MessageView, optionId: string) => void;
   pin: (message: MessageView) => void;
   canPin: boolean;
@@ -165,7 +163,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         break;
       case "message.updated":
       case "message.deleted":
-      case "reaction.changed":
       case "poll.updated":
         refreshMessage(event.data.messageId);
         break;
@@ -218,7 +215,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         ? { id: reply.id, author: reply.sender?.id === me.id ? "You" : (reply.sender?.name ?? ""), text: reply.body }
         : null,
       attachments,
-      reactions: [],
       poll: null,
       pending: "sending",
     };
@@ -250,30 +246,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       if (!result.ok) show(result.error.message);
       else if (result.data) dispatch({ type: "upsert", message: result.data });
       else dispatch({ type: "hide", messageId });
-    });
-  }
-
-  function react(message: MessageView, emoji: string) {
-    const current = message.reactions.find((reaction) => reaction.emoji === emoji);
-    const reactions = current
-      ? message.reactions
-          .map((reaction) =>
-            reaction.emoji === emoji
-              ? { ...reaction, mine: !reaction.mine, count: reaction.count + (reaction.mine ? -1 : 1) }
-              : reaction,
-          )
-          .filter((reaction) => reaction.count > 0)
-      : [...message.reactions, { emoji, count: 1, mine: true }];
-    startTransition(async () => {
-      dispatch({ type: "upsert", message: { ...message, reactions } });
-      const result = await toggleReaction({ messageId: message.id, emoji });
-      startTransition(() => {
-        if (result.ok) dispatch({ type: "upsert", message: result.data });
-        else {
-          dispatch({ type: "upsert", message });
-          show(result.error.message);
-        }
-      });
     });
   }
 
@@ -327,7 +299,6 @@ export function ConversationProvider({ conversation, me, initialPage, children }
         retry,
         saveEdit,
         remove,
-        react,
         vote,
         pin,
         canPin,

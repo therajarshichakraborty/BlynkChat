@@ -8,7 +8,6 @@ export type RealtimeEventMap = {
   };
   "message.updated": { conversationId: string; messageId: string };
   "message.deleted": { conversationId: string; messageId: string };
-  "reaction.changed": { conversationId: string; messageId: string };
   "receipt.updated": {
     conversationId: string;
     userId: string;
