@@ -5,7 +5,7 @@ import { SignupForm } from "@/components/auth/signup-form";
 
 export const metadata: Metadata = {
   title: "Create your account",
-  description: "Create a free blynkchat account for chats and groups.",
+  description: "Create a free BlynkChat account for chats and groups.",
 };
 
 export default function SignupPage() {

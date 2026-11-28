@@ -52,7 +52,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-page px-4 py-6 text-xs text-muted md:px-8">
-          © 2026 blynkchat. Made with care in Kolkata.
+          © 2026 BlynkChat. Made with care in Kolkata.
         </p>
       </div>
     </footer>

@@ -18,7 +18,7 @@ export function Rail({ me: user }: RailProps) {
       aria-label="App"
       className="flex w-18 shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-4 max-md:hidden"
     >
-      <Link href="/" aria-label="blynkchat home" className="mb-4 rounded-lg">
+      <Link href="/" aria-label="BlynkChat home" className="mb-4 rounded-lg">
         <LogoMark />
       </Link>
       <NavLink href="/chats" match="/chats" label="Chats" variant="rail" liveUnread>

@@ -1,6 +1,6 @@
 import type { Route } from "next";
 
-export const siteName = "blynkchat";
+export const siteName = "BlynkChat";
 export const afterAuthRoute: Route = "/chats";
 
 export const siteDescription =

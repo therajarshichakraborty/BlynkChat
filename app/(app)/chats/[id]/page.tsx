@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: ChatPageProps): Promise<Metad
   const { id } = await params;
   const conversation = await getConversation(user.id, id);
   return conversation
-    ? { title: conversation.title, description: `Your conversation with ${conversation.title} on blynkchat.` }
+    ? { title: conversation.title, description: `Your conversation with ${conversation.title} on BlynkChat.` }
     : { title: "Chat not found" };
 }
 
