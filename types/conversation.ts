@@ -3,7 +3,7 @@ import type { Tone } from "./tone";
 
 export type ChatKind = "direct" | "group";
 
-export type ChatFilter = "all" | "unread" | "groups" | "archived";
+export type ChatFilter = "all" | "unread" | "groups";
 
 export type MemberRoleView = "owner" | "admin" | "member";
 
@@ -24,9 +24,6 @@ export type ChatSummary = {
   href: string;
   peerId: string | null;
   memberCount: number;
-  pinned: boolean;
-  muted: boolean;
-  archived: boolean;
   unread: number;
   lastActivityAt: string;
   preview: ChatPreview | null;
@@ -64,9 +61,6 @@ export type ConversationView = {
   myRole: MemberRoleView;
   canPost: boolean;
   blocked: "none" | "by-me" | "by-them";
-  muted: boolean;
-  pinned: boolean;
-  archived: boolean;
   receiptsEnabled: boolean;
   receipts: ReceiptView[];
   lastReadAt: string | null;

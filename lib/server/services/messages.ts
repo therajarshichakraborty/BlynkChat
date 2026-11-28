@@ -113,11 +113,7 @@ export async function sendMessage(userId: string, input: SendMessageInput): Prom
     await tx.conversation.update({ where: { id: input.conversationId }, data: { lastMessageAt: now } });
     await tx.conversationMember.update({
       where: { id: member.id },
-      data: { lastReadMessageId: message.id, lastReadAt: now, archivedAt: null },
-    });
-    await tx.conversationMember.updateMany({
-      where: { conversationId: input.conversationId, leftAt: null, archivedAt: { not: null }, mutedUntil: null },
-      data: { archivedAt: null },
+      data: { lastReadMessageId: message.id, lastReadAt: now },
     });
     return tx.message.findUniqueOrThrow({ where: { id: message.id }, include: messageInclude });
   });

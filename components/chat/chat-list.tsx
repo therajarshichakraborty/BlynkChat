@@ -3,7 +3,6 @@
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState, useTransition } from "react";
-import { PinIcon } from "@/components/icons/pin-icon";
 import { SearchIcon } from "@/components/icons/search-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { loadChatList } from "@/lib/actions/chats";
@@ -92,9 +91,6 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
   });
 
   const search = chatListQuery(filter, initialQuery);
-  const grouped = filter === "all" && !initialQuery.trim();
-  const pinned = grouped ? chats.filter((chat) => chat.pinned) : [];
-  const rest = grouped ? chats.filter((chat) => !chat.pinned) : chats;
 
   function handleQuery(value: string) {
     setQuery(value);
@@ -120,7 +116,7 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
         {chats.length === 0 && people.length === 0 ? (
           <EmptyState
             icon={<SearchIcon size={22} />}
-            title={initialQuery ? "No chats found" : filter === "archived" ? "Nothing archived" : "No chats yet"}
+            title={initialQuery ? "No chats found" : "No chats yet"}
             description={
               initialQuery
                 ? `Nothing matches “${initialQuery}”.`
@@ -132,53 +128,22 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
           />
         ) : null}
         {chats.length > 0 ? (
-          <>
-            {pinned.length > 0 ? (
-              <section aria-labelledby="pinned-heading">
-                <h2
-                  id="pinned-heading"
-                  className="flex items-center gap-1.5 px-3 pt-1 pb-1.5 text-2xs font-semibold tracking-wider text-muted uppercase"
-                >
-                  <PinIcon size={13} />
-                  Pinned
-                </h2>
-                <ul className="flex flex-col gap-0.5">
-                  {pinned.map((chat) => (
-                    <ChatListItem
-                      key={chat.id}
-                      chat={chat}
-                      active={chat.id === activeId}
-                      search={search}
-                      typingLabel={typingLabel(typing.map[chat.id] ?? [], chat.kind === "direct") || undefined}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-            <section aria-labelledby="all-heading" className={pinned.length > 0 ? "mt-3" : undefined}>
-              <h2
-                id="all-heading"
-                className={
-                  grouped && pinned.length > 0
-                    ? "px-3 pt-1 pb-1.5 text-2xs font-semibold tracking-wider text-muted uppercase"
-                    : "sr-only"
-                }
-              >
-                {grouped ? "All messages" : `${chats.length} results`}
-              </h2>
-              <ul className="flex flex-col gap-0.5">
-                {rest.map((chat) => (
-                  <ChatListItem
-                      key={chat.id}
-                      chat={chat}
-                      active={chat.id === activeId}
-                      search={search}
-                      typingLabel={typingLabel(typing.map[chat.id] ?? [], chat.kind === "direct") || undefined}
-                    />
-                ))}
-              </ul>
-            </section>
-          </>
+          <section aria-labelledby="chats-heading">
+            <h2 id="chats-heading" className="sr-only">
+              {initialQuery ? `${chats.length} results` : "Chats"}
+            </h2>
+            <ul className="flex flex-col gap-0.5">
+              {chats.map((chat) => (
+                <ChatListItem
+                  key={chat.id}
+                  chat={chat}
+                  active={chat.id === activeId}
+                  search={search}
+                  typingLabel={typingLabel(typing.map[chat.id] ?? [], chat.kind === "direct") || undefined}
+                />
+              ))}
+            </ul>
+          </section>
         ) : null}
         {people.length > 0 ? <PeopleResults people={people} /> : null}
       </div>

@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { BellOffIcon } from "@/components/icons/bell-off-icon";
-import { PinIcon } from "@/components/icons/pin-icon";
 import { useTimeZone } from "@/components/shell/time-zone";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +19,7 @@ type ChatListItemProps = {
 
 export function ChatListItem({ chat, active, search, typingLabel }: ChatListItemProps) {
   const timeZone = useTimeZone();
-  const highlighted = chat.unread > 0 && !chat.muted;
+  const unread = chat.unread > 0;
 
   return (
     <li>
@@ -37,14 +35,11 @@ export function ChatListItem({ chat, active, search, typingLabel }: ChatListItem
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
             <span className="truncate text-md font-medium">{chat.title}</span>
-            {chat.muted ? (
-              <BellOffIcon size={14} className="shrink-0 text-muted" aria-hidden={false} role="img" aria-label="Muted" />
-            ) : null}
             <time
               dateTime={chat.lastActivityAt}
               className={cn(
                 "ml-auto shrink-0 text-xs tabular-nums",
-                highlighted ? "font-medium text-accent-text" : "text-muted",
+                unread ? "font-medium text-accent-text" : "text-muted",
               )}
             >
               {listTimestamp(chat.lastActivityAt, timeZone)}
@@ -53,11 +48,7 @@ export function ChatListItem({ chat, active, search, typingLabel }: ChatListItem
           <span className="flex items-center gap-2 text-base">
             <ChatPreviewLine chat={chat} typingLabel={typingLabel} />
             <span className="ml-auto shrink-0">
-              {chat.unread > 0 ? (
-                <Badge count={chat.unread} tone={chat.muted ? "muted" : "accent"} label="unread messages" />
-              ) : chat.pinned ? (
-                <PinIcon size={14} className="text-muted" aria-hidden={false} role="img" aria-label="Pinned" />
-              ) : null}
+              {unread ? <Badge count={chat.unread} tone="accent" label="unread messages" /> : null}
             </span>
           </span>
         </span>

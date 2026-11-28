@@ -89,16 +89,9 @@ async function unreadCounts(userId: string) {
 }
 
 export async function totalUnread(userId: string) {
-  const [counts, muted] = await Promise.all([
-    unreadCounts(userId),
-    db.conversationMember.findMany({
-      where: { userId, leftAt: null, OR: [{ mutedUntil: { gt: new Date() } }, { archivedAt: { not: null } }] },
-      select: { conversationId: true },
-    }),
-  ]);
-  const skip = new Set(muted.map((member) => member.conversationId));
+  const counts = await unreadCounts(userId);
   let total = 0;
-  for (const [id, count] of counts) if (!skip.has(id)) total += count;
+  for (const count of counts.values()) total += count;
   return total;
 }
 
@@ -110,14 +103,12 @@ type ListOptions = {
 export async function listConversations(userId: string, options: ListOptions): Promise<ChatSummary[]> {
   const { filter, query } = options;
   const needle = query.trim();
-  const now = new Date();
   const typeFilter = filter === "groups" ? ("GROUP" as const) : { in: ["DIRECT" as const, "GROUP" as const] };
 
   const memberships = await db.conversationMember.findMany({
     where: {
       userId,
       leftAt: null,
-      archivedAt: filter === "archived" ? { not: null } : null,
       conversation: {
         type: typeFilter,
         ...(needle
@@ -161,7 +152,7 @@ export async function listConversations(userId: string, options: ListOptions): P
         },
       },
     },
-    orderBy: [{ pinnedAt: { sort: "desc", nulls: "last" } }, { conversation: { lastMessageAt: "desc" } }],
+    orderBy: { conversation: { lastMessageAt: "desc" } },
   });
 
   const [counts, blocked] = await Promise.all([unreadCounts(userId), blockedUserIds(userId)]);
@@ -182,9 +173,6 @@ export async function listConversations(userId: string, options: ListOptions): P
       href: `/chats/${conversation.id}`,
       peerId: peer?.id ?? null,
       memberCount: conversation._count.members,
-      pinned: membership.pinnedAt !== null,
-      muted: membership.mutedUntil !== null && membership.mutedUntil > now,
-      archived: membership.archivedAt !== null,
       unread: counts.get(conversation.id) ?? 0,
       lastActivityAt: conversation.lastMessageAt.toISOString(),
       preview: last ? toPreview(last, userId, kind) : null,
@@ -246,9 +234,6 @@ export async function getConversationView(userId: string, conversationId: string
     myRole: toRoleView(membership.role),
     canPost: blocked === "none",
     blocked,
-    muted: membership.mutedUntil !== null && membership.mutedUntil > new Date(),
-    pinned: membership.pinnedAt !== null,
-    archived: membership.archivedAt !== null,
     receiptsEnabled,
     receipts: blocked === "none"
       ? others.map((member) => ({
@@ -279,7 +264,7 @@ export async function getOrCreateDirect(userId: string, otherId: string) {
   if (existing) {
     await db.conversationMember.updateMany({
       where: { conversationId: existing.id, userId },
-      data: { archivedAt: null, leftAt: null },
+      data: { leftAt: null },
     });
     return existing.id;
   }
