@@ -205,8 +205,16 @@
   }
 
   ::placeholder {
-    color: var(--muted);
+    color: var(--faint);
     opacity: 1;
+  }
+
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
   }
 }
 
