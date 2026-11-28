@@ -168,6 +168,7 @@
   --animate-rise: rise 420ms var(--ease-smooth) both;
   --animate-pop: pop 220ms var(--ease-spring) both;
   --animate-sheet: sheet 320ms var(--ease-smooth) both;
+  --animate-typing: typing 1.2s ease-in-out infinite;
 
   @keyframes shimmer {
     from {
@@ -195,6 +196,19 @@
     from {
       opacity: 0;
       transform: scale(0.96) translateY(4px);
+    }
+  }
+
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
     }
   }
 

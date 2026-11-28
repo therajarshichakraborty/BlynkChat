@@ -141,7 +141,10 @@ export function Conversation() {
 
   return (
     <>
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[radial-gradient(var(--line)_1px,transparent_1px)] bg-size-[22px_22px]"
+      >
         <div ref={topRef} aria-hidden="true" />
         {loadingOlder ? (
           <p className="flex justify-center pt-4 text-muted" role="status">

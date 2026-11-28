@@ -9,8 +9,8 @@ type ReplyQuoteProps = {
 
 export function ReplyQuote({ reply, outgoing, onClick }: ReplyQuoteProps) {
   const classes = cn(
-    "flex flex-col rounded-md border-l-[3px] px-3 py-2 text-left text-sm",
-    outgoing ? "border-white/70 bg-white/15" : "border-accent bg-accent-soft",
+    "flex flex-col rounded-lg border-l-2 px-3 py-1.5 text-left text-sm transition-colors duration-200",
+    outgoing ? "border-white/60 bg-black/10 hover:bg-black/15" : "border-accent bg-accent-soft hover:bg-accent-line/40",
   );
   const content = (
     <>

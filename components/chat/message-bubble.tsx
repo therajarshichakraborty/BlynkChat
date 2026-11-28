@@ -44,7 +44,7 @@ export function MessageBubble({
     <li
       id={`message-${message.id}`}
       className={cn(
-        "group/message flex scroll-mt-20 items-start gap-2.5 rounded-xl transition-colors duration-500",
+        "group/message flex scroll-mt-20 items-start gap-2.5 rounded-2xl transition-colors duration-700",
         outgoing && "justify-end",
         highlighted && "bg-accent-soft",
       )}
@@ -55,9 +55,11 @@ export function MessageBubble({
       {outgoing ? actions : null}
       <div
         className={cn(
-          "relative flex max-w-[min(85%,560px)] flex-col gap-2 rounded-xl px-4 py-2.5 text-md",
-          outgoing ? "rounded-br-xs bg-accent-solid text-on-accent shadow-xs" : "rounded-tl-xs bg-bubble text-fg",
-          message.pending === "sending" && "opacity-80",
+          "relative flex max-w-[min(85%,560px)] flex-col gap-1.5 rounded-2xl px-4 py-2.5 text-md leading-relaxed transition-opacity duration-300",
+          outgoing
+            ? "rounded-br-md bg-accent-solid text-on-accent shadow-accent"
+            : "rounded-tl-md border border-line bg-card text-fg shadow-xs",
+          message.pending === "sending" && "animate-rise opacity-75",
           message.pending === "failed" && "ring-2 ring-danger",
         )}
       >
