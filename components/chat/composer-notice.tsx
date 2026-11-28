@@ -6,7 +6,7 @@ type ComposerNoticeProps = {
 
 export function ComposerNotice({ text }: ComposerNoticeProps) {
   return (
-    <p className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-3.5 text-center text-sm text-muted">
+    <p className="mx-auto flex max-w-4xl items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-surface/70 px-4 py-3.5 text-center text-sm text-muted">
       <LockIcon size={15} />
       {text}
     </p>
