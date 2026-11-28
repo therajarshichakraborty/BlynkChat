@@ -2,12 +2,20 @@ import type { TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils/cn";
 import { fieldShellClasses } from "./text-field";
 
-type TextAreaFieldProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> & {
+type TextAreaFieldProps = Omit<
+  TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "id"
+> & {
   id: string;
   label: string;
 };
 
-export function TextAreaField({ id, label, className, ...props }: TextAreaFieldProps) {
+export function TextAreaField({
+  id,
+  label,
+  className,
+  ...props
+}: TextAreaFieldProps) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-sm font-medium text-fg">

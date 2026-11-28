@@ -7,7 +7,12 @@ type ImageAttachmentProps = {
 
 export function ImageAttachment({ image }: ImageAttachmentProps) {
   return (
-    <a href={image.url} target="_blank" rel="noreferrer" className="block w-64 max-w-full overflow-hidden rounded-lg">
+    <a
+      href={image.url}
+      target="_blank"
+      rel="noreferrer"
+      className="block w-64 max-w-full overflow-hidden rounded-lg"
+    >
       <Image
         src={image.url}
         alt={image.name}

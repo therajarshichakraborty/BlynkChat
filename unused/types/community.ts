@@ -1,8 +1,13 @@
-import type { ConversationView, MemberRoleView, MemberView } from "./conversation";
+import type {
+  ConversationView,
+  MemberRoleView,
+  MemberView,
+} from "./conversation";
 import type { Tone } from "./tone";
 import type { AvatarPerson } from "./user";
 
-export type CategoryView = "technology" | "design" | "ml" | "startups" | "campus" | "hobbies" | "local";
+export type CategoryView =
+  "technology" | "design" | "ml" | "startups" | "campus" | "hobbies" | "local";
 
 export type CommunitySummary = {
   id: string;

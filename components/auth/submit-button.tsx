@@ -8,9 +8,19 @@ type SubmitButtonProps = {
   children: ReactNode;
 };
 
-export function SubmitButton({ pending, pendingLabel, children }: SubmitButtonProps) {
+export function SubmitButton({
+  pending,
+  pendingLabel,
+  children,
+}: SubmitButtonProps) {
   return (
-    <Button type="submit" size="lg" block disabled={pending} aria-busy={pending}>
+    <Button
+      type="submit"
+      size="lg"
+      block
+      disabled={pending}
+      aria-busy={pending}
+    >
       {pending ? (
         <>
           <Spinner />

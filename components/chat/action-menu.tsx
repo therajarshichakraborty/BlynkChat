@@ -90,7 +90,9 @@ export function ActionMenu({
                   item.danger ? "text-danger-text" : "text-fg",
                 )}
               >
-                {item.icon ? <span className="text-muted">{item.icon}</span> : null}
+                {item.icon ? (
+                  <span className="text-muted">{item.icon}</span>
+                ) : null}
                 {item.label}
               </button>
             </li>

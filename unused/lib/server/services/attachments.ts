@@ -1,6 +1,11 @@
 import "server-only";
 import type { AttachmentKind } from "@/prisma/generated/client";
-import { allowedMimes, baseMime, maxUploadBytes, type UploadKind } from "@/lib/validation/uploads";
+import {
+  allowedMimes,
+  baseMime,
+  maxUploadBytes,
+  type UploadKind,
+} from "@/lib/validation/uploads";
 import type { AttachmentView } from "@/types/message";
 import { db } from "../db";
 import { invalid, notFound } from "../errors";
@@ -45,7 +50,10 @@ function matchesSignature(mime: string, contents: Buffer) {
     case "image/gif":
       return startsWith(contents, [0x47, 0x49, 0x46, 0x38]);
     case "image/webp":
-      return startsWith(contents, [0x52, 0x49, 0x46, 0x46]) && startsWith(contents, [0x57, 0x45, 0x42, 0x50], 8);
+      return (
+        startsWith(contents, [0x52, 0x49, 0x46, 0x46]) &&
+        startsWith(contents, [0x57, 0x45, 0x42, 0x50], 8)
+      );
     case "audio/webm":
       return startsWith(contents, [0x1a, 0x45, 0xdf, 0xa3]);
     case "application/pdf":
@@ -75,18 +83,33 @@ function kindFor(upload: UploadKind, mime: string): AttachmentKind {
   return "FILE";
 }
 
-export async function createUpload(userId: string, input: UploadInput): Promise<AttachmentView> {
+export async function createUpload(
+  userId: string,
+  input: UploadInput,
+): Promise<AttachmentView> {
   assertWithinLimit("upload", userId);
   const mime = baseMime(input.mime);
   if (!allowedMimes(input.kind).includes(mime)) {
-    throw invalid("That file type isn't supported. Try a photo, PDF, document or archive.");
+    throw invalid(
+      "That file type isn't supported. Try a photo, PDF, document or archive.",
+    );
   }
   if (input.contents.length === 0) throw invalid("That file is empty.");
-  if (input.contents.length > maxUploadBytes) throw invalid("Files can be up to 10 MB.");
-  if (!matchesSignature(mime, input.contents)) throw invalid("That file doesn't match its type.");
+  if (input.contents.length > maxUploadBytes)
+    throw invalid("Files can be up to 10 MB.");
+  if (!matchesSignature(mime, input.contents))
+    throw invalid("That file doesn't match its type.");
 
   const kind = kindFor(input.kind, mime);
-  const extension = extensions[mime] ?? input.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8) ?? "";
+  const extension =
+    extensions[mime] ??
+    input.name
+      .split(".")
+      .pop()
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/g, "")
+      .slice(0, 8) ??
+    "";
   const path = await saveFile(input.contents, extension);
   const row = await db.attachment.create({
     data: {
@@ -94,7 +117,10 @@ export async function createUpload(userId: string, input: UploadInput): Promise<
       kind,
       mime,
       size: input.contents.length,
-      name: safeName(input.name, kind === "VOICE" ? "Voice message.webm" : "file"),
+      name: safeName(
+        input.name,
+        kind === "VOICE" ? "Voice message.webm" : "file",
+      ),
       path,
       width: kind === "IMAGE" ? input.width : undefined,
       height: kind === "IMAGE" ? input.height : undefined,
@@ -109,7 +135,9 @@ export async function authorizeFile(userId: string, attachmentId: string) {
   const attachment = await db.attachment.findUnique({
     where: { id: attachmentId },
     include: {
-      message: { select: { conversationId: true, deletedAt: true, expiresAt: true } },
+      message: {
+        select: { conversationId: true, deletedAt: true, expiresAt: true },
+      },
       story: { select: { authorId: true, expiresAt: true } },
     },
   });
@@ -117,14 +145,23 @@ export async function authorizeFile(userId: string, attachmentId: string) {
 
   if (attachment.message) {
     const { message } = attachment;
-    if (message.deletedAt || (message.expiresAt && message.expiresAt < new Date())) {
+    if (
+      message.deletedAt ||
+      (message.expiresAt && message.expiresAt < new Date())
+    ) {
       throw notFound("That file is no longer available.");
     }
     const member = await db.conversationMember.findUnique({
-      where: { conversationId_userId: { conversationId: message.conversationId, userId } },
+      where: {
+        conversationId_userId: {
+          conversationId: message.conversationId,
+          userId,
+        },
+      },
       select: { leftAt: true },
     });
-    if (!member || member.leftAt) throw notFound("That file could not be found.");
+    if (!member || member.leftAt)
+      throw notFound("That file could not be found.");
     return attachment;
   }
 
@@ -149,7 +186,8 @@ export async function authorizeFile(userId: string, attachmentId: string) {
         ],
       },
     });
-    if (shared === 0 || blocked > 0) throw notFound("That file could not be found.");
+    if (shared === 0 || blocked > 0)
+      throw notFound("That file could not be found.");
     return attachment;
   }
 
@@ -157,7 +195,9 @@ export async function authorizeFile(userId: string, attachmentId: string) {
   const url = `/api/files/${attachment.id}`;
   const [profiles, groups] = await Promise.all([
     db.user.count({ where: { image: url } }),
-    db.conversation.count({ where: { image: url, members: { some: { userId, leftAt: null } } } }),
+    db.conversation.count({
+      where: { image: url, members: { some: { userId, leftAt: null } } },
+    }),
   ]);
   if (profiles + groups === 0) throw notFound("That file could not be found.");
   return attachment;

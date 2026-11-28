@@ -12,7 +12,10 @@ export default async function CreateGroupPage() {
   const user = await requireUser();
   const accounts = await getAccounts(user.id);
   return (
-    <main id="main" className="flex flex-1 items-start justify-center overflow-y-auto bg-surface md:items-center md:p-8">
+    <main
+      id="main"
+      className="flex flex-1 items-start justify-center overflow-y-auto bg-surface md:items-center md:p-8"
+    >
       <section
         aria-labelledby="create-group-title"
         className="w-full max-w-200 overflow-hidden border-line bg-card md:rounded-[24px] md:border md:shadow-lg"

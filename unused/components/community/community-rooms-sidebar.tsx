@@ -23,7 +23,10 @@ export function CommunityRoomsSidebar({ page }: CommunityRoomsSidebarProps) {
       className="flex w-72 shrink-0 flex-col border-r border-line bg-surface max-md:hidden xl:w-80"
     >
       <div className="border-b border-line p-4">
-        <div aria-hidden="true" className={cn("h-24 rounded-lg", toneBanner(community.tone))} />
+        <div
+          aria-hidden="true"
+          className={cn("h-24 rounded-lg", toneBanner(community.tone))}
+        />
         <Avatar
           initials={community.initials}
           tone={community.tone}
@@ -34,17 +37,30 @@ export function CommunityRoomsSidebar({ page }: CommunityRoomsSidebarProps) {
         />
         <div className="mt-2 flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-semibold tracking-tight">{community.name}</h2>
+            <h2 className="truncate text-xl font-semibold tracking-tight">
+              {community.name}
+            </h2>
             <p className="flex items-center gap-1.5 text-sm text-muted">
-              {community.visibility === "public" ? <GlobeIcon size={14} /> : <LockIcon size={14} />}
+              {community.visibility === "public" ? (
+                <GlobeIcon size={14} />
+              ) : (
+                <LockIcon size={14} />
+              )}
               Community · {compactCount(community.memberCount)} members
             </p>
           </div>
-          <CopyInviteButton name={community.name} path={`/communities/${community.slug}/general`} />
+          <CopyInviteButton
+            name={community.name}
+            path={`/communities/${community.slug}/general`}
+          />
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <RoomList communitySlug={community.slug} activeRoom={page.room.slug} rooms={page.rooms} />
+        <RoomList
+          communitySlug={community.slug}
+          activeRoom={page.room.slug}
+          rooms={page.rooms}
+        />
       </div>
       <div className="p-4">
         <div className="rounded-lg border border-line bg-card p-4 shadow-xs">
@@ -53,7 +69,9 @@ export function CommunityRoomsSidebar({ page }: CommunityRoomsSidebarProps) {
             Video rooms
             <Tag className="ml-auto">Soon</Tag>
           </p>
-          <p className="mt-1 text-sm text-muted">Drop-in video for every community room.</p>
+          <p className="mt-1 text-sm text-muted">
+            Drop-in video for every community room.
+          </p>
         </div>
       </div>
     </aside>

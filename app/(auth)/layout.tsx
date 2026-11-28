@@ -13,7 +13,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <Logo />
         <ThemeToggle />
       </header>
-      <main id="main" className="flex flex-1 items-start justify-center px-4 pt-8 pb-16 md:items-center md:pt-0">
+      <main
+        id="main"
+        className="flex flex-1 items-start justify-center px-4 pt-8 pb-16 md:items-center md:pt-0"
+      >
         {children}
       </main>
     </div>

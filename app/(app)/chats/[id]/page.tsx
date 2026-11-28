@@ -13,16 +13,24 @@ type ChatPageProps = {
   searchParams: Promise<{ filter?: string; q?: string }>;
 };
 
-export async function generateMetadata({ params }: ChatPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: ChatPageProps): Promise<Metadata> {
   const user = await requireUser();
   const { id } = await params;
   const conversation = await getConversation(user.id, id);
   return conversation
-    ? { title: conversation.title, description: `Your conversation with ${conversation.title} on BlynkChat.` }
+    ? {
+        title: conversation.title,
+        description: `Your conversation with ${conversation.title} on BlynkChat.`,
+      }
     : { title: "Chat not found" };
 }
 
-export default async function ChatPage({ params, searchParams }: ChatPageProps) {
+export default async function ChatPage({
+  params,
+  searchParams,
+}: ChatPageProps) {
   const user = await requireUser();
   const [{ id }, { filter, q }] = await Promise.all([params, searchParams]);
 
@@ -32,7 +40,12 @@ export default async function ChatPage({ params, searchParams }: ChatPageProps) 
       listLabel="Chat list"
       list={
         <Suspense fallback={<ChatListSkeleton />}>
-          <ChatListPane userId={user.id} filter={filter} query={q} activeId={id} />
+          <ChatListPane
+            userId={user.id}
+            filter={filter}
+            query={q}
+            activeId={id}
+          />
         </Suspense>
       }
     >

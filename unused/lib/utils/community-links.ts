@@ -15,7 +15,10 @@ export const communityCategories: { value: CategoryFilter; label: string }[] = [
 ];
 
 export function parseCategory(value: string | undefined): CategoryFilter {
-  return communityCategories.find((category) => category.value === value)?.value ?? "for-you";
+  return (
+    communityCategories.find((category) => category.value === value)?.value ??
+    "for-you"
+  );
 }
 
 export function exploreHref(category: CategoryFilter, query: string): Route {
@@ -31,5 +34,6 @@ export function roomHref(communitySlug: string, roomSlug = "general"): Route {
 }
 
 export const categoryOptions = communityCategories.filter(
-  (category): category is { value: CategoryView; label: string } => category.value !== "for-you",
+  (category): category is { value: CategoryView; label: string } =>
+    category.value !== "for-you",
 );

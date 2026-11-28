@@ -6,7 +6,11 @@ type ToggleRowProps = {
   defaultChecked?: boolean;
 };
 
-export function ToggleRow({ label, description, defaultChecked = false }: ToggleRowProps) {
+export function ToggleRow({
+  label,
+  description,
+  defaultChecked = false,
+}: ToggleRowProps) {
   return (
     <li className="border-b border-line last:border-b-0">
       <label className="flex min-h-16 cursor-pointer items-center gap-4 py-3">

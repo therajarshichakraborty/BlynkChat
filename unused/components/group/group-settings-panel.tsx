@@ -14,7 +14,11 @@ import { useToast } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
 import { saveGroupSettings } from "@/lib/actions/groups";
 import { imageSize, uploadFile } from "@/lib/uploads-client";
-import { disappearingOptions, groupNameLimit, type GroupSettingsValues } from "@/lib/validation/groups";
+import {
+  disappearingOptions,
+  groupNameLimit,
+  type GroupSettingsValues,
+} from "@/lib/validation/groups";
 import { imageAccept } from "@/lib/validation/uploads";
 import { cn } from "@/lib/utils/cn";
 
@@ -38,13 +42,18 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
   const [titleError, setTitleError] = useState("");
   const [pending, startTransition] = useTransition();
   const disappearing = props.disappearingSeconds ?? 0;
-  const dirty = title.trim() !== props.title || description.trim() !== props.description;
+  const dirty =
+    title.trim() !== props.title || description.trim() !== props.description;
 
-  function save(values: Omit<GroupSettingsValues, "conversationId">, success: string) {
+  function save(
+    values: Omit<GroupSettingsValues, "conversationId">,
+    success: string,
+  ) {
     startTransition(async () => {
       const result = await saveGroupSettings({ conversationId, ...values });
       if (!result.ok) {
-        if (result.error.fields?.title) setTitleError(result.error.fields.title);
+        if (result.error.fields?.title)
+          setTitleError(result.error.fields.title);
         show(result.error.message);
         return;
       }
@@ -59,7 +68,10 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
       setTitleError("Give your group a name.");
       return;
     }
-    save({ title: title.trim(), description: description.trim() }, "Group details saved");
+    save(
+      { title: title.trim(), description: description.trim() },
+      "Group details saved",
+    );
   }
 
   async function changeIcon(file: File) {
@@ -73,22 +85,31 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
 
   if (!admin) {
     return (
-      <section aria-labelledby="group-settings-heading" className="border-t border-line px-6 py-6">
+      <section
+        aria-labelledby="group-settings-heading"
+        className="border-t border-line px-6 py-6"
+      >
         <h3 id="group-settings-heading" className="text-md font-semibold">
           Group settings
         </h3>
         <ul className="mt-3 flex flex-col gap-2 text-sm text-muted">
           <li className="flex items-center gap-2.5">
             <TimerIcon size={16} />
-            Disappearing messages: {disappearingOptions.find((option) => option.value === disappearing)?.label ?? "Off"}
+            Disappearing messages:{" "}
+            {disappearingOptions.find((option) => option.value === disappearing)
+              ?.label ?? "Off"}
           </li>
           <li className="flex items-center gap-2.5">
             <MegaphoneIcon size={16} />
-            {props.onlyAdminsCanPost ? "Only admins can send messages" : "Everyone can send messages"}
+            {props.onlyAdminsCanPost
+              ? "Only admins can send messages"
+              : "Everyone can send messages"}
           </li>
           <li className="flex items-center gap-2.5">
             <ShieldCheckIcon size={16} />
-            {props.requireApproval ? "Admins approve new members" : "Anyone with the link can join"}
+            {props.requireApproval
+              ? "Admins approve new members"
+              : "Anyone with the link can join"}
           </li>
         </ul>
       </section>
@@ -96,7 +117,10 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
   }
 
   return (
-    <section aria-labelledby="group-settings-heading" className="border-t border-line px-6 py-6">
+    <section
+      aria-labelledby="group-settings-heading"
+      className="border-t border-line px-6 py-6"
+    >
       <input
         ref={imageInput}
         type="file"
@@ -112,12 +136,21 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
         <h3 id="group-settings-heading" className="text-md font-semibold">
           Group settings
         </h3>
-        <Button size="sm" variant="ghost" onClick={() => imageInput.current?.click()} disabled={pending}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => imageInput.current?.click()}
+          disabled={pending}
+        >
           <CameraIcon size={15} />
           Change icon
         </Button>
       </div>
-      <form onSubmit={handleDetails} noValidate className="mt-4 flex flex-col gap-4">
+      <form
+        onSubmit={handleDetails}
+        noValidate
+        className="mt-4 flex flex-col gap-4"
+      >
         <TextField
           id="group-settings-title"
           label="Group name"
@@ -136,7 +169,14 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
           onChange={(event) => setDescription(event.target.value)}
         />
         {dirty ? (
-          <Button type="submit" size="sm" shape="rounded" className="self-end" disabled={pending} aria-busy={pending}>
+          <Button
+            type="submit"
+            size="sm"
+            shape="rounded"
+            className="self-end"
+            disabled={pending}
+            aria-busy={pending}
+          >
             {pending ? <Spinner /> : null}
             Save
           </Button>
@@ -153,7 +193,9 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
               onChange={(event) =>
                 save(
                   { onlyAdminsCanPost: event.target.checked },
-                  event.target.checked ? "Only admins can post now" : "Everyone can post now",
+                  event.target.checked
+                    ? "Only admins can post now"
+                    : "Everyone can post now",
                 )
               }
             />
@@ -169,7 +211,9 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
               onChange={(event) =>
                 save(
                   { requireApproval: event.target.checked },
-                  event.target.checked ? "Join requests now need approval" : "Anyone with the link can join",
+                  event.target.checked
+                    ? "Join requests now need approval"
+                    : "Anyone with the link can join",
                 )
               }
             />
@@ -198,7 +242,12 @@ export function GroupSettingsPanel(props: GroupSettingsPanelProps) {
                 value={option.value}
                 checked={disappearing === option.value}
                 disabled={pending}
-                onChange={() => save({ disappearingSeconds: option.value }, `Disappearing messages: ${option.label}`)}
+                onChange={() =>
+                  save(
+                    { disappearingSeconds: option.value },
+                    `Disappearing messages: ${option.label}`,
+                  )
+                }
                 className="sr-only"
               />
               {option.label}

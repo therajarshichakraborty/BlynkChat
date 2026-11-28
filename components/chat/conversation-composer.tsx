@@ -9,19 +9,33 @@ import { ComposerNotice } from "./composer-notice";
 import { useConversation } from "./conversation-provider";
 
 function lockedReason(blocked: "none" | "by-me" | "by-them") {
-  if (blocked === "by-me") return "You blocked this contact. Unblock them to send a message.";
-  if (blocked === "by-them") return "You can no longer send messages to this contact.";
+  if (blocked === "by-me")
+    return "You blocked this contact. Unblock them to send a message.";
+  if (blocked === "by-them")
+    return "You can no longer send messages to this contact.";
   return "You can't send messages here.";
 }
 
 export function ConversationComposer() {
-  const { conversation, me, replyingTo, setReplyingTo, editing, setEditing, send, saveEdit, signalTyping } =
-    useConversation();
+  const {
+    conversation,
+    me,
+    replyingTo,
+    setReplyingTo,
+    editing,
+    setEditing,
+    send,
+    saveEdit,
+    signalTyping,
+  } = useConversation();
 
-  if (!conversation.canPost) return <ComposerNotice text={lockedReason(conversation.blocked)} />;
+  if (!conversation.canPost)
+    return <ComposerNotice text={lockedReason(conversation.blocked)} />;
 
   const placeholder =
-    conversation.kind === "direct" ? `Message ${firstName(conversation.title)}…` : `Message ${conversation.title}…`;
+    conversation.kind === "direct"
+      ? `Message ${firstName(conversation.title)}…`
+      : `Message ${conversation.title}…`;
 
   const banner = editing ? (
     <ComposerBanner
@@ -45,7 +59,13 @@ export function ConversationComposer() {
       placeholder={placeholder}
       initialValue={editing?.body ?? ""}
       banner={banner}
-      onCancel={editing ? () => setEditing(null) : replyingTo ? () => setReplyingTo(null) : undefined}
+      onCancel={
+        editing
+          ? () => setEditing(null)
+          : replyingTo
+            ? () => setReplyingTo(null)
+            : undefined
+      }
       onTyping={editing ? undefined : signalTyping}
       onSend={(body) => (editing ? saveEdit(editing.id, body) : send(body))}
     />

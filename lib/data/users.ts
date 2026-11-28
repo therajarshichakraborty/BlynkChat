@@ -7,8 +7,13 @@ export function getAccounts(userId: string): Promise<PersonView[]> {
   return listAccounts(userId);
 }
 
-export const getProfile = cache((userId: string): Promise<PersonView> => getMe(userId));
+export const getProfile = cache((userId: string): Promise<PersonView> =>
+  getMe(userId),
+);
 
-export function findPeople(userId: string, query: string): Promise<PersonView[]> {
+export function findPeople(
+  userId: string,
+  query: string,
+): Promise<PersonView[]> {
   return searchPeople(userId, query);
 }

@@ -37,10 +37,17 @@
   --hero-fade: #f3e6dc;
 
   --sh-xs: 0 1px 1px rgba(28, 25, 23, 0.03), 0 1px 2px rgba(28, 25, 23, 0.04);
-  --sh-sm: 0 0 0 1px rgba(28, 25, 23, 0.025), 0 1px 2px rgba(28, 25, 23, 0.04), 0 2px 6px rgba(28, 25, 23, 0.03);
-  --sh-md: 0 0 0 1px rgba(28, 25, 23, 0.03), 0 2px 4px rgba(28, 25, 23, 0.03), 0 10px 24px -8px rgba(28, 25, 23, 0.1);
-  --sh-lg: 0 0 0 1px rgba(28, 25, 23, 0.04), 0 6px 12px rgba(28, 25, 23, 0.03), 0 32px 64px -16px rgba(28, 25, 23, 0.18);
-  --sh-accent: 0 1px 2px rgba(120, 52, 26, 0.2), 0 6px 14px -6px rgba(176, 90, 56, 0.45);
+  --sh-sm:
+    0 0 0 1px rgba(28, 25, 23, 0.025), 0 1px 2px rgba(28, 25, 23, 0.04),
+    0 2px 6px rgba(28, 25, 23, 0.03);
+  --sh-md:
+    0 0 0 1px rgba(28, 25, 23, 0.03), 0 2px 4px rgba(28, 25, 23, 0.03),
+    0 10px 24px -8px rgba(28, 25, 23, 0.1);
+  --sh-lg:
+    0 0 0 1px rgba(28, 25, 23, 0.04), 0 6px 12px rgba(28, 25, 23, 0.03),
+    0 32px 64px -16px rgba(28, 25, 23, 0.18);
+  --sh-accent:
+    0 1px 2px rgba(120, 52, 26, 0.2), 0 6px 14px -6px rgba(176, 90, 56, 0.45);
 }
 
 [data-theme="dark"] {
@@ -76,10 +83,17 @@
   --hero-fade: #2a1a12;
 
   --sh-xs: 0 1px 1px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --sh-sm: 0 0 0 1px rgba(255, 245, 235, 0.025), 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.24);
-  --sh-md: 0 0 0 1px rgba(255, 245, 235, 0.035), 0 2px 4px rgba(0, 0, 0, 0.32), 0 10px 24px -8px rgba(0, 0, 0, 0.5);
-  --sh-lg: 0 0 0 1px rgba(255, 245, 235, 0.045), 0 6px 12px rgba(0, 0, 0, 0.3), 0 32px 64px -16px rgba(0, 0, 0, 0.7);
-  --sh-accent: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 14px -6px rgba(217, 130, 95, 0.35);
+  --sh-sm:
+    0 0 0 1px rgba(255, 245, 235, 0.025), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.24);
+  --sh-md:
+    0 0 0 1px rgba(255, 245, 235, 0.035), 0 2px 4px rgba(0, 0, 0, 0.32),
+    0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  --sh-lg:
+    0 0 0 1px rgba(255, 245, 235, 0.045), 0 6px 12px rgba(0, 0, 0, 0.3),
+    0 32px 64px -16px rgba(0, 0, 0, 0.7);
+  --sh-accent:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 14px -6px rgba(217, 130, 95, 0.35);
 }
 
 @theme inline {
@@ -111,8 +125,11 @@
   --color-glow: var(--glow);
   --color-hero-fade: var(--hero-fade);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans:
+    var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --shadow-xs: var(--sh-xs);
   --shadow-sm: var(--sh-sm);

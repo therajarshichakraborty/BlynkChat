@@ -7,13 +7,29 @@ import { TabBarFrame } from "./tab-bar-frame";
 export function TabBar() {
   return (
     <TabBarFrame>
-      <NavLink href="/chats" match="/chats" label="Chats" variant="tab" liveUnread>
+      <NavLink
+        href="/chats"
+        match="/chats"
+        label="Chats"
+        variant="tab"
+        liveUnread
+      >
         <MessageCircleIcon size={22} />
       </NavLink>
-      <NavLink href="/groups/new" match="/groups" label="New group" variant="tab">
+      <NavLink
+        href="/groups/new"
+        match="/groups"
+        label="New group"
+        variant="tab"
+      >
         <UsersIcon size={22} />
       </NavLink>
-      <NavLink href="/settings" match="/settings" label="Settings" variant="tab">
+      <NavLink
+        href="/settings"
+        match="/settings"
+        label="Settings"
+        variant="tab"
+      >
         <SettingsIcon size={22} />
       </NavLink>
     </TabBarFrame>

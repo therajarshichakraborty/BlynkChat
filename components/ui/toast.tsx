@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, use, useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { AlertCircleIcon } from "@/components/icons/alert-circle-icon";
 import { CheckIcon } from "@/components/icons/check-icon";
 import { XIcon } from "@/components/icons/x-icon";
@@ -18,11 +25,19 @@ type ToastContextValue = {
   show: (message: string, tone?: ToastTone) => void;
 };
 
-const ToastContext = createContext<ToastContextValue>({ show: () => undefined });
+const ToastContext = createContext<ToastContextValue>({
+  show: () => undefined,
+});
 
 let nextToastId = 1;
 
-function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) => void }) {
+function Toast({
+  item,
+  onDismiss,
+}: {
+  item: ToastItem;
+  onDismiss: (id: number) => void;
+}) {
   useEffect(() => {
     const timer = setTimeout(() => onDismiss(item.id), 5000);
     return () => clearTimeout(timer);
@@ -33,10 +48,16 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) =
       role={item.tone === "error" ? "alert" : "status"}
       className={cn(
         "pointer-events-auto flex animate-sheet items-center gap-2.5 rounded-xl border bg-card/95 py-2.5 pr-2 pl-3.5 text-sm shadow-lg backdrop-blur-xl",
-        item.tone === "error" ? "border-danger/30 text-danger-text" : "border-line text-success-text",
+        item.tone === "error"
+          ? "border-danger/30 text-danger-text"
+          : "border-line text-success-text",
       )}
     >
-      {item.tone === "error" ? <AlertCircleIcon size={16} /> : <CheckIcon size={16} />}
+      {item.tone === "error" ? (
+        <AlertCircleIcon size={16} />
+      ) : (
+        <CheckIcon size={16} />
+      )}
       <span className="min-w-0 flex-1 text-fg">{item.message}</span>
       <button
         type="button"
@@ -59,7 +80,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((message: string, tone: ToastTone = "error") => {
     const id = nextToastId++;
-    setItems((current) => [...current.filter((item) => item.message !== message), { id, message, tone }].slice(-3));
+    setItems((current) =>
+      [
+        ...current.filter((item) => item.message !== message),
+        { id, message, tone },
+      ].slice(-3),
+    );
   }, []);
 
   return (

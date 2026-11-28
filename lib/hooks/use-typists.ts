@@ -6,8 +6,12 @@ export function useTypists() {
 
   useEffect(() => {
     if (typists.length === 0) return;
-    const next = Math.min(...typists.map((typist) => typist.until)) - Date.now();
-    const timer = setTimeout(() => setTypists((current) => activeTypists(current)), Math.max(50, next));
+    const next =
+      Math.min(...typists.map((typist) => typist.until)) - Date.now();
+    const timer = setTimeout(
+      () => setTypists((current) => activeTypists(current)),
+      Math.max(50, next),
+    );
     return () => clearTimeout(timer);
   }, [typists]);
 

@@ -8,11 +8,18 @@ type CreateCommunityButtonProps = {
   className?: string;
 };
 
-export function CreateCommunityButton({ className = "mt-4 h-9" }: CreateCommunityButtonProps) {
+export function CreateCommunityButton({
+  className = "mt-4 h-9",
+}: CreateCommunityButtonProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="dark" size="sm" className={className} onClick={() => setOpen(true)}>
+      <Button
+        variant="dark"
+        size="sm"
+        className={className}
+        onClick={() => setOpen(true)}
+      >
         Create community
       </Button>
       {open ? <CreateCommunityDialog onClose={() => setOpen(false)} /> : null}

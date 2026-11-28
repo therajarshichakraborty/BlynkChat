@@ -18,7 +18,9 @@ export function ThreadSummary({ thread, onOpen }: ThreadSummaryProps) {
       <span className="font-medium text-accent-text">
         {thread.count} {thread.count === 1 ? "reply" : "replies"}
       </span>
-      <span className="text-muted">Last reply {relativeAgo(thread.lastReplyAt)}</span>
+      <span className="text-muted">
+        Last reply {relativeAgo(thread.lastReplyAt)}
+      </span>
     </button>
   );
 }

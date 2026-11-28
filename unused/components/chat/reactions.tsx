@@ -8,9 +8,17 @@ type ReactionsProps = {
   onToggle?: (emoji: string) => void;
 };
 
-export function Reactions({ reactions, size = "sm", className, onToggle }: ReactionsProps) {
+export function Reactions({
+  reactions,
+  size = "sm",
+  className,
+  onToggle,
+}: ReactionsProps) {
   return (
-    <ul className={cn("flex flex-wrap gap-1.5", className)} aria-label="Reactions">
+    <ul
+      className={cn("flex flex-wrap gap-1.5", className)}
+      aria-label="Reactions"
+    >
       {reactions.map((item) => (
         <li key={item.emoji}>
           <button

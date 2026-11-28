@@ -20,12 +20,21 @@ export function CommunitiesSidebar({ joined, query }: CommunitiesSidebarProps) {
       <div className="flex flex-col gap-4 px-4 pt-5">
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-semibold">Communities</h2>
-          <IconLink href="/communities#explore" label="Explore communities" variant="outline">
+          <IconLink
+            href="/communities#explore"
+            label="Explore communities"
+            variant="outline"
+          >
             <PlusIcon size={20} />
           </IconLink>
         </div>
         <form action="/communities" role="search">
-          <SearchInput label="Search communities" name="q" placeholder="Search communities" defaultValue={query} />
+          <SearchInput
+            label="Search communities"
+            name="q"
+            placeholder="Search communities"
+            defaultValue={query}
+          />
         </form>
       </div>
       <h3 className="px-7 pt-6 pb-2 text-2xs font-semibold tracking-wider text-muted uppercase">
@@ -36,7 +45,9 @@ export function CommunitiesSidebar({ joined, query }: CommunitiesSidebarProps) {
           <CommunityListItem key={community.id} community={community} />
         ))}
         {joined.length === 0 ? (
-          <li className="px-3 py-4 text-sm text-muted">Communities you join show up here.</li>
+          <li className="px-3 py-4 text-sm text-muted">
+            Communities you join show up here.
+          </li>
         ) : null}
       </ul>
       <div className="mt-auto p-4">

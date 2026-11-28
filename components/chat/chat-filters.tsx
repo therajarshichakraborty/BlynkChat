@@ -10,9 +10,17 @@ type ChatFiltersProps = {
   unreadCount: number;
 };
 
-export function ChatFilters({ pathname, active, query, unreadCount }: ChatFiltersProps) {
+export function ChatFilters({
+  pathname,
+  active,
+  query,
+  unreadCount,
+}: ChatFiltersProps) {
   return (
-    <nav aria-label="Filter chats" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]">
+    <nav
+      aria-label="Filter chats"
+      className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]"
+    >
       <ul className="flex gap-2">
         {chatFilters.map((filter) => (
           <li key={filter.value}>

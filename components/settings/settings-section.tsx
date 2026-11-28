@@ -7,7 +7,12 @@ type SettingsSectionProps = {
   children: ReactNode;
 };
 
-export function SettingsSection({ id, title, description, children }: SettingsSectionProps) {
+export function SettingsSection({
+  id,
+  title,
+  description,
+  children,
+}: SettingsSectionProps) {
   return (
     <section
       aria-labelledby={id}

@@ -30,7 +30,11 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
-  const [errors, setErrors] = useState<{ name?: string; members?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{
+    name?: string;
+    members?: string;
+    form?: string;
+  }>({});
   const [pending, startTransition] = useTransition();
 
   function close() {
@@ -41,7 +45,9 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
   function toggleMember(id: string) {
     setErrors((current) => ({ ...current, members: undefined }));
     setSelected((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
     );
   }
 
@@ -69,7 +75,11 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
         const fields = result.error.fields ?? {};
         if (fields.name) setStep(0);
         else if (fields.memberIds || fields.members) setStep(1);
-        setErrors({ name: fields.name, members: fields.memberIds ?? fields.members, form: result.error.message });
+        setErrors({
+          name: fields.name,
+          members: fields.memberIds ?? fields.members,
+          form: result.error.message,
+        });
         return;
       }
       router.replace(`/chats/${result.data.id}` as Route);
@@ -85,10 +95,15 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
           <UsersIcon size={22} />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="create-group-title" className="text-xl font-semibold tracking-tight">
+          <h2
+            id="create-group-title"
+            className="text-xl font-semibold tracking-tight"
+          >
             Create a new group
           </h2>
-          <p className="text-sm text-muted">Pick a name, then add people from your accounts list.</p>
+          <p className="text-sm text-muted">
+            Pick a name, then add people from your accounts list.
+          </p>
         </div>
         <IconButton label="Close" onClick={close}>
           <XIcon size={20} />
@@ -104,7 +119,12 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
           </div>
         ) : null}
         <div className={cn("grid", step === 1 && "md:grid-cols-2")}>
-          <div className={cn("px-5 py-6 md:px-8", step === 1 && "border-line max-md:hidden md:border-r")}>
+          <div
+            className={cn(
+              "px-5 py-6 md:px-8",
+              step === 1 && "border-line max-md:hidden md:border-r",
+            )}
+          >
             <GroupDetailsStep
               name={name}
               description={description}

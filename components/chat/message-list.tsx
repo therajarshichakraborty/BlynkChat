@@ -12,7 +12,10 @@ type MessageListProps = {
   unreadFromId: string | null;
   unreadCount: number;
   unreadRef?: Ref<HTMLLIElement>;
-  renderMessage: (message: ThreadMessage, previous: ThreadMessage | undefined) => ReactNode;
+  renderMessage: (
+    message: ThreadMessage,
+    previous: ThreadMessage | undefined,
+  ) => ReactNode;
   className?: string;
   children?: ReactNode;
 };
@@ -33,10 +36,13 @@ export function MessageList({
       {messages.map((message, index) => {
         const previous = messages[index - 1];
         const day = dayKey(message.createdAt, timeZone);
-        const newDay = !previous || dayKey(previous.createdAt, timeZone) !== day;
+        const newDay =
+          !previous || dayKey(previous.createdAt, timeZone) !== day;
         return (
           <Fragment key={message.clientId ?? message.id}>
-            {newDay ? <DateDivider label={dayLabel(message.createdAt, timeZone)} /> : null}
+            {newDay ? (
+              <DateDivider label={dayLabel(message.createdAt, timeZone)} />
+            ) : null}
             {message.id === unreadFromId && unreadCount > 0 ? (
               <UnreadDivider ref={unreadRef} count={unreadCount} />
             ) : null}

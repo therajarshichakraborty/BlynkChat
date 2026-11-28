@@ -13,7 +13,10 @@ type VoiceNoteProps = {
   outgoing: boolean;
 };
 
-const fallbackBars = Array.from({ length: 32 }, (_, index) => 6 + ((index * 7) % 14));
+const fallbackBars = Array.from(
+  { length: 32 },
+  (_, index) => 6 + ((index * 7) % 14),
+);
 
 export function VoiceNote({ voice, outgoing }: VoiceNoteProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -52,16 +55,26 @@ export function VoiceNote({ voice, outgoing }: VoiceNoteProps) {
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? "Pause voice message" : `Play voice message, ${formatDuration(durationMs)}`}
+        aria-label={
+          playing
+            ? "Pause voice message"
+            : `Play voice message, ${formatDuration(durationMs)}`
+        }
         aria-pressed={playing}
         className={cn(
           "inline-grid size-10 shrink-0 place-items-center rounded-full transition-transform duration-150 active:scale-95",
-          outgoing ? "bg-white text-accent-solid" : "bg-accent-solid text-on-accent",
+          outgoing
+            ? "bg-white text-accent-solid"
+            : "bg-accent-solid text-on-accent",
         )}
       >
         {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
       </button>
-      <Waveform bars={bars} played={playing ? Math.max(progress, 0.01) : progress} className="min-w-0 overflow-hidden" />
+      <Waveform
+        bars={bars}
+        played={playing ? Math.max(progress, 0.01) : progress}
+        className="min-w-0 overflow-hidden"
+      />
       <span className="text-sm tabular-nums">{formatDuration(durationMs)}</span>
     </div>
   );

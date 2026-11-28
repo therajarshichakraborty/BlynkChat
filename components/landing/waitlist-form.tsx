@@ -22,7 +22,10 @@ export function WaitlistForm() {
 
   if (joined) {
     return (
-      <p role="status" className="inline-flex items-center gap-2 text-base font-medium text-success-text">
+      <p
+        role="status"
+        className="inline-flex items-center gap-2 text-base font-medium text-success-text"
+      >
         <CheckIcon size={18} />
         You are on the list. We will email you at launch.
       </p>
@@ -51,7 +54,11 @@ export function WaitlistForm() {
         </Button>
       </div>
       {error ? (
-        <p id="waitlist-error" className="text-xs text-danger-text" aria-live="polite">
+        <p
+          id="waitlist-error"
+          className="text-xs text-danger-text"
+          aria-live="polite"
+        >
           {error}
         </p>
       ) : null}

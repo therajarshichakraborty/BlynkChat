@@ -24,9 +24,17 @@ function within(createdAt: string, windowMs: number) {
 }
 
 export function MessageActions({ message, outgoing }: MessageActionsProps) {
-  const { conversation, setReplyingTo, setEditing, remove, retry, dispatch, notify } =
-    useConversation();
-  const admin = conversation.myRole !== "member" && conversation.kind !== "direct";
+  const {
+    conversation,
+    setReplyingTo,
+    setEditing,
+    remove,
+    retry,
+    dispatch,
+    notify,
+  } = useConversation();
+  const admin =
+    conversation.myRole !== "member" && conversation.kind !== "direct";
 
   if (message.pending === "sending") return null;
 
@@ -37,12 +45,17 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
         icon={<RefreshIcon size={16} />}
         className="self-center"
         items={[
-          { label: "Try again", icon: <RefreshIcon size={16} />, onSelect: () => retry(message) },
+          {
+            label: "Try again",
+            icon: <RefreshIcon size={16} />,
+            onSelect: () => retry(message),
+          },
           {
             label: "Discard",
             icon: <TrashIcon size={16} />,
             danger: true,
-            onSelect: () => dispatch({ type: "discard", clientId: message.clientId ?? "" }),
+            onSelect: () =>
+              dispatch({ type: "discard", clientId: message.clientId ?? "" }),
           },
         ]}
       />
@@ -52,7 +65,11 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
   const items: MenuItem[] = [];
   if (!message.deleted) {
     if (conversation.canPost) {
-      items.push({ label: "Reply", icon: <ReplyIcon size={16} />, onSelect: () => setReplyingTo(message) });
+      items.push({
+        label: "Reply",
+        icon: <ReplyIcon size={16} />,
+        onSelect: () => setReplyingTo(message),
+      });
     }
     if (message.body) {
       items.push({
@@ -66,12 +83,29 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
         },
       });
     }
-    if (outgoing && message.body && message.kind === "text" && within(message.createdAt, editWindowMs)) {
-      items.push({ label: "Edit", icon: <PencilIcon size={16} />, onSelect: () => setEditing(message) });
+    if (
+      outgoing &&
+      message.body &&
+      message.kind === "text" &&
+      within(message.createdAt, editWindowMs)
+    ) {
+      items.push({
+        label: "Edit",
+        icon: <PencilIcon size={16} />,
+        onSelect: () => setEditing(message),
+      });
     }
   }
-  items.push({ label: "Delete for me", icon: <TrashIcon size={16} />, danger: true, onSelect: () => remove(message.id, "me") });
-  if (!message.deleted && ((outgoing && within(message.createdAt, deleteWindowMs)) || admin)) {
+  items.push({
+    label: "Delete for me",
+    icon: <TrashIcon size={16} />,
+    danger: true,
+    onSelect: () => remove(message.id, "me"),
+  });
+  if (
+    !message.deleted &&
+    ((outgoing && within(message.createdAt, deleteWindowMs)) || admin)
+  ) {
     items.push({
       label: "Delete for everyone",
       icon: <TrashIcon size={16} />,
@@ -98,7 +132,12 @@ export function MessageActions({ message, outgoing }: MessageActionsProps) {
           <ReplyIcon size={16} />
         </button>
       ) : null}
-      <ActionMenu label="Message options" icon={<MoreHorizontalIcon size={18} />} items={items} align={outgoing ? "end" : "start"} />
+      <ActionMenu
+        label="Message options"
+        icon={<MoreHorizontalIcon size={18} />}
+        items={items}
+        align={outgoing ? "end" : "start"}
+      />
     </div>
   );
 }

@@ -5,7 +5,10 @@ import {
   type IconButtonVariant,
 } from "./icon-button-styles";
 
-type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> & {
+type IconButtonProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "aria-label"
+> & {
   label: string;
   variant?: IconButtonVariant;
   size?: IconButtonSize;

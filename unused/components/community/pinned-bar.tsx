@@ -27,7 +27,13 @@ export function PinnedBar({ pins }: PinnedBarProps) {
     >
       <PinIcon size={16} className="shrink-0 text-accent-text" />
       <span className="min-w-0 flex-1 truncate">
-        <strong className="font-semibold">Pinned{pins.length > 1 ? ` ${(index % pins.length) + 1} of ${pins.length}` : ""}:</strong>{" "}
+        <strong className="font-semibold">
+          Pinned
+          {pins.length > 1
+            ? ` ${(index % pins.length) + 1} of ${pins.length}`
+            : ""}
+          :
+        </strong>{" "}
         <span className="text-muted">{pin.text}</span>
       </span>
     </button>

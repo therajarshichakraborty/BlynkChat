@@ -4,7 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { PasswordField } from "@/components/ui/password-field";
 import { authClient } from "@/lib/auth-client";
-import { resetPasswordSchema, type ResetPasswordValues } from "@/lib/validation/auth";
+import {
+  resetPasswordSchema,
+  type ResetPasswordValues,
+} from "@/lib/validation/auth";
 import { collectFieldErrors, type FieldErrors } from "@/lib/validation/form";
 import { FormAlert } from "./form-alert";
 import { SubmitButton } from "./submit-button";
@@ -15,14 +18,18 @@ type ResetPasswordFormProps = {
 
 export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const router = useRouter();
-  const [values, setValues] = useState<ResetPasswordValues>({ password: "", confirmPassword: "" });
+  const [values, setValues] = useState<ResetPasswordValues>({
+    password: "",
+    confirmPassword: "",
+  });
   const [errors, setErrors] = useState<FieldErrors<ResetPasswordValues>>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
 
   function update(field: keyof ResetPasswordValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+    if (errors[field])
+      setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -35,9 +42,14 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     }
     setErrors({});
     startTransition(async () => {
-      const { error } = await authClient.resetPassword({ newPassword: parsed.data.password, token });
+      const { error } = await authClient.resetPassword({
+        newPassword: parsed.data.password,
+        token,
+      });
       if (error) {
-        setFormError("This reset link is invalid or has expired. Request a new one.");
+        setFormError(
+          "This reset link is invalid or has expired. Request a new one.",
+        );
         return;
       }
       router.replace("/login?reset=1");

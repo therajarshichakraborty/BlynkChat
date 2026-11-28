@@ -31,7 +31,8 @@ export function JoinGroupCard({ code, invite }: JoinGroupCardProps) {
         setError(result.error.message);
         return;
       }
-      if (result.data.status === "member") router.replace(`/chats/${result.data.conversationId}` as Route);
+      if (result.data.status === "member")
+        router.replace(`/chats/${result.data.conversationId}` as Route);
       else setStatus("pending");
     });
   }
@@ -41,26 +42,48 @@ export function JoinGroupCard({ code, invite }: JoinGroupCardProps) {
       aria-labelledby="join-title"
       className="flex w-full max-w-sm flex-col items-center rounded-[24px] border border-line bg-card px-6 py-8 text-center shadow-lg"
     >
-      <Avatar initials={initialsFor(invite.title)} tone={invite.tone} image={invite.image} size="2xl" shape="square" />
-      <h1 id="join-title" className="mt-4 text-2xl font-semibold tracking-tight">
+      <Avatar
+        initials={initialsFor(invite.title)}
+        tone={invite.tone}
+        image={invite.image}
+        size="2xl"
+        shape="square"
+      />
+      <h1
+        id="join-title"
+        className="mt-4 text-2xl font-semibold tracking-tight"
+      >
         {invite.title}
       </h1>
       <p className="mt-1 text-sm text-muted">
-        Group · {invite.memberCount} {invite.memberCount === 1 ? "member" : "members"}
+        Group · {invite.memberCount}{" "}
+        {invite.memberCount === 1 ? "member" : "members"}
       </p>
-      {invite.description ? <p className="mt-3 text-base">{invite.description}</p> : null}
+      {invite.description ? (
+        <p className="mt-3 text-base">{invite.description}</p>
+      ) : null}
       {error ? (
         <div className="mt-5 w-full">
           <FormAlert message={error} />
         </div>
       ) : null}
       {status === "pending" ? (
-        <p className="mt-6 flex items-center gap-2 rounded-md bg-accent-soft px-4 py-3 text-sm text-accent-text" role="status">
+        <p
+          className="mt-6 flex items-center gap-2 rounded-md bg-accent-soft px-4 py-3 text-sm text-accent-text"
+          role="status"
+        >
           <ClockIcon size={16} />
           Request sent. An admin needs to approve it.
         </p>
       ) : (
-        <Button size="lg" block className="mt-6" onClick={join} disabled={pending} aria-busy={pending}>
+        <Button
+          size="lg"
+          block
+          className="mt-6"
+          onClick={join}
+          disabled={pending}
+          aria-busy={pending}
+        >
           {pending ? <Spinner /> : null}
           {invite.requireApproval ? "Request to join" : "Join group"}
         </Button>

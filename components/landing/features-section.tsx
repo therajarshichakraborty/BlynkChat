@@ -33,8 +33,13 @@ export function FeaturesSection() {
       className="mx-auto max-w-page scroll-mt-20 px-4 py-20 md:px-8 md:py-24"
     >
       <div className="flex flex-col items-center text-center">
-        <SectionEyebrow icon={<SparklesIcon size={14} />}>Everything you need</SectionEyebrow>
-        <h2 id="features-title" className="mt-5 text-3xl font-semibold md:text-5xl">
+        <SectionEyebrow icon={<SparklesIcon size={14} />}>
+          Everything you need
+        </SectionEyebrow>
+        <h2
+          id="features-title"
+          className="mt-5 text-3xl font-semibold md:text-5xl"
+        >
           One app for every
           <br />
           <span className="bg-linear-to-b from-fg to-muted bg-clip-text text-transparent">
@@ -42,8 +47,8 @@ export function FeaturesSection() {
           </span>
         </h2>
         <p className="mt-5 max-w-xl text-md text-muted md:text-lg">
-          From quick DMs to 100k member communities. BlynkChat keeps it all fast, private and
-          beautifully organized.
+          From quick DMs to 100k member communities. BlynkChat keeps it all
+          fast, private and beautifully organized.
         </p>
       </div>
       <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -88,7 +93,12 @@ export function FeaturesSection() {
           title="Groups that scale"
           description="Up to 1,024 members with admins, polls, mentions and threaded replies."
         >
-          <AvatarStack people={groupSample} size="lg" extra="+1k" className="mt-auto" />
+          <AvatarStack
+            people={groupSample}
+            size="lg"
+            extra="+1k"
+            className="mt-auto"
+          />
         </FeatureCard>
         <FeatureCard
           id="communities"

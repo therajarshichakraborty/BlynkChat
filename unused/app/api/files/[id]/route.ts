@@ -32,7 +32,10 @@ function contentDisposition(name: string, inline: boolean) {
   return `${inline ? "inline" : "attachment"}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`;
 }
 
-export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
   const user = await getSessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
@@ -41,7 +44,8 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   try {
     attachment = await authorizeFile(user.id, id);
   } catch (error) {
-    if (error instanceof ServiceError) return new Response("Not found", { status: 404 });
+    if (error instanceof ServiceError)
+      return new Response("Not found", { status: 404 });
     throw error;
   }
 
@@ -67,7 +71,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if (range) {
     headers.set("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
     headers.set("Content-Length", String(range.end - range.start + 1));
-    return new Response(readStream(attachment.path, range), { status: 206, headers });
+    return new Response(readStream(attachment.path, range), {
+      status: 206,
+      headers,
+    });
   }
 
   headers.set("Content-Length", String(size));

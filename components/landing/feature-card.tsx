@@ -10,7 +10,14 @@ type FeatureCardProps = {
   className?: string;
 };
 
-export function FeatureCard({ id, icon, title, description, children, className }: FeatureCardProps) {
+export function FeatureCard({
+  id,
+  icon,
+  title,
+  description,
+  children,
+  className,
+}: FeatureCardProps) {
   return (
     <article
       id={id}
@@ -24,7 +31,10 @@ export function FeatureCard({ id, icon, title, description, children, className 
         <span className="inline-grid size-8 place-items-center rounded-md bg-accent-soft text-accent-text">
           {icon}
         </span>
-        <h3 id={`${id}-title`} className="mt-5 text-lg font-semibold tracking-tight">
+        <h3
+          id={`${id}-title`}
+          className="mt-5 text-lg font-semibold tracking-tight"
+        >
           {title}
         </h3>
         <p className="mt-2 max-w-md text-base text-muted">{description}</p>

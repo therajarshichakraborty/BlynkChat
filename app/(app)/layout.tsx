@@ -17,7 +17,11 @@ type AppLayoutProps = {
 
 export default async function AppLayout({ children, modal }: AppLayoutProps) {
   const user = await requireUser();
-  const [me, unread, timeZone] = await Promise.all([getProfile(user.id), getUnreadTotal(user.id), getTimeZone()]);
+  const [me, unread, timeZone] = await Promise.all([
+    getProfile(user.id),
+    getUnreadTotal(user.id),
+    getTimeZone(),
+  ]);
 
   return (
     <TimeZoneProvider timeZone={timeZone}>

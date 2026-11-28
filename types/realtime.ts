@@ -14,7 +14,13 @@ export type RealtimeEventMap = {
     lastReadAt: string | null;
     lastDeliveredAt: string | null;
   };
-  typing: { conversationId: string; userId: string; name: string; initials: string; tone: Tone };
+  typing: {
+    conversationId: string;
+    userId: string;
+    name: string;
+    initials: string;
+    tone: Tone;
+  };
   presence: { userId: string; online: boolean; lastSeenAt: string | null };
   "member.changed": { conversationId: string; userId: string };
   resync: { reason: string };

@@ -35,7 +35,11 @@ const summaryInclude = () =>
         title: true,
         createdAt: true,
         messages: {
-          where: { deletedAt: null, threadRootId: null, kind: { not: "SYSTEM" } },
+          where: {
+            deletedAt: null,
+            threadRootId: null,
+            kind: { not: "SYSTEM" },
+          },
           orderBy: { createdAt: "desc" },
           take: 1,
           select: { sender: { select: { name: true } } },
@@ -44,7 +48,9 @@ const summaryInclude = () =>
     },
   }) satisfies Prisma.CommunityInclude;
 
-type SummaryRow = Prisma.CommunityGetPayload<{ include: ReturnType<typeof summaryInclude> }>;
+type SummaryRow = Prisma.CommunityGetPayload<{
+  include: ReturnType<typeof summaryInclude>;
+}>;
 
 function toCategory(category: CommunityCategory): CategoryView {
   return category.toLowerCase() as CategoryView;
@@ -57,7 +63,11 @@ function activityFor(row: SummaryRow) {
   return `${row._count.members.toLocaleString("en-US")} members`;
 }
 
-function toSummary(row: SummaryRow, joined: boolean, unread: number): CommunitySummary {
+function toSummary(
+  row: SummaryRow,
+  joined: boolean,
+  unread: number,
+): CommunitySummary {
   return {
     id: row.id,
     slug: row.slug,
@@ -81,7 +91,9 @@ function toSummary(row: SummaryRow, joined: boolean, unread: number): CommunityS
 }
 
 async function roomUnread(userId: string) {
-  const rows = await db.$queryRaw<{ conversationId: string; communityId: string; unread: number }[]>`
+  const rows = await db.$queryRaw<
+    { conversationId: string; communityId: string; unread: number }[]
+  >`
     select m."conversationId", c."communityId", count(msg.id)::int as unread
     from conversation_member m
     join conversation c on c.id = m."conversationId"
@@ -98,11 +110,17 @@ async function roomUnread(userId: string) {
     group by m."conversationId", c."communityId"`;
   const byRoom = new Map(rows.map((row) => [row.conversationId, row.unread]));
   const byCommunity = new Map<string, number>();
-  for (const row of rows) byCommunity.set(row.communityId, (byCommunity.get(row.communityId) ?? 0) + row.unread);
+  for (const row of rows)
+    byCommunity.set(
+      row.communityId,
+      (byCommunity.get(row.communityId) ?? 0) + row.unread,
+    );
   return { byRoom, byCommunity };
 }
 
-export async function listJoinedCommunities(userId: string): Promise<CommunitySummary[]> {
+export async function listJoinedCommunities(
+  userId: string,
+): Promise<CommunitySummary[]> {
   const [rows, unread] = await Promise.all([
     db.community.findMany({
       where: { members: { some: { userId } } },
@@ -111,7 +129,9 @@ export async function listJoinedCommunities(userId: string): Promise<CommunitySu
     }),
     roomUnread(userId),
   ]);
-  return rows.map((row) => toSummary(row, true, unread.byCommunity.get(row.id) ?? 0));
+  return rows.map((row) =>
+    toSummary(row, true, unread.byCommunity.get(row.id) ?? 0),
+  );
 }
 
 export async function searchCommunities(
@@ -123,7 +143,9 @@ export async function searchCommunities(
   const rows = await db.community.findMany({
     where: {
       OR: [{ visibility: "PUBLIC" }, { members: { some: { userId } } }],
-      ...(category === "for-you" ? {} : { category: category.toUpperCase() as CommunityCategory }),
+      ...(category === "for-you"
+        ? {}
+        : { category: category.toUpperCase() as CommunityCategory }),
       ...(needle
         ? {
             AND: [
@@ -152,14 +174,19 @@ export async function searchCommunities(
   return rows.map((row) => toSummary(row, joined.has(row.id), 0));
 }
 
-export async function featuredCommunities(userId: string): Promise<CommunitySummary[]> {
+export async function featuredCommunities(
+  userId: string,
+): Promise<CommunitySummary[]> {
   const rows = await db.community.findMany({
     where: { visibility: "PUBLIC", members: { none: { userId } } },
     include: summaryInclude(),
     orderBy: [{ members: { _count: "desc" } }],
     take: 3,
   });
-  return rows.map((row) => ({ ...toSummary(row, false, 0), highlight: activityFor(row) }));
+  return rows.map((row) => ({
+    ...toSummary(row, false, 0),
+    highlight: activityFor(row),
+  }));
 }
 
 function slugify(name: string) {
@@ -177,7 +204,13 @@ async function uniqueSlug(name: string) {
   const base = slugify(name);
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const slug = attempt === 0 ? base : `${base}-${attempt + 1}`;
-    if (!(await db.community.findUnique({ where: { slug }, select: { id: true } }))) return slug;
+    if (
+      !(await db.community.findUnique({
+        where: { slug },
+        select: { id: true },
+      }))
+    )
+      return slug;
   }
   return `${base}-${Date.now().toString(36)}`;
 }
@@ -189,9 +222,20 @@ export type CreateCommunityInput = {
   visibility: "public" | "private";
 };
 
-export async function createCommunity(userId: string, input: CreateCommunityInput) {
+export async function createCommunity(
+  userId: string,
+  input: CreateCommunityInput,
+) {
   const slug = await uniqueSlug(input.name);
-  const tones = ["BLUE", "VIOLET", "TEAL", "ORANGE", "CYAN", "PINK", "INDIGO"] as const;
+  const tones = [
+    "BLUE",
+    "VIOLET",
+    "TEAL",
+    "ORANGE",
+    "CYAN",
+    "PINK",
+    "INDIGO",
+  ] as const;
   const tone = tones[input.name.length % tones.length] ?? "BLUE";
   const community = await db.$transaction(async (tx) => {
     const now = new Date();
@@ -209,8 +253,20 @@ export async function createCommunity(userId: string, input: CreateCommunityInpu
       },
     });
     const rooms = [
-      { slug: "announcements", title: "announcements", icon: "MEGAPHONE" as const, topic: "Updates from the admins", adminsOnly: true },
-      { slug: "general", title: "general", icon: "HASH" as const, topic: `Say hello to the ${input.name} community`, adminsOnly: false },
+      {
+        slug: "announcements",
+        title: "announcements",
+        icon: "MEGAPHONE" as const,
+        topic: "Updates from the admins",
+        adminsOnly: true,
+      },
+      {
+        slug: "general",
+        title: "general",
+        icon: "HASH" as const,
+        topic: `Say hello to the ${input.name} community`,
+        adminsOnly: false,
+      },
     ];
     for (const room of rooms) {
       await tx.conversation.create({
@@ -232,7 +288,11 @@ export async function createCommunity(userId: string, input: CreateCommunityInpu
     }
     return created;
   });
-  await publish("member.changed", { conversationId: "", userId }, toUsers([userId]));
+  await publish(
+    "member.changed",
+    { conversationId: "", userId },
+    toUsers([userId]),
+  );
   return { slug: community.slug };
 }
 
@@ -247,20 +307,32 @@ export async function joinCommunity(userId: string, communityId: string) {
     select: { id: true },
   });
   if (existing) return { joined: true };
-  if (community.visibility !== "PUBLIC") throw forbidden("This community is private. Ask an admin to add you.");
+  if (community.visibility !== "PUBLIC")
+    throw forbidden("This community is private. Ask an admin to add you.");
 
   await db.$transaction(async (tx) => {
     const now = new Date();
-    await tx.communityMember.create({ data: { communityId, userId, joinedAt: now } });
+    await tx.communityMember.create({
+      data: { communityId, userId, joinedAt: now },
+    });
     for (const room of community.rooms) {
       await tx.conversationMember.upsert({
         where: { conversationId_userId: { conversationId: room.id, userId } },
         create: { conversationId: room.id, userId, joinedAt: now },
-        update: { leftAt: null, joinedAt: now, role: "MEMBER", lastReadAt: now },
+        update: {
+          leftAt: null,
+          joinedAt: now,
+          role: "MEMBER",
+          lastReadAt: now,
+        },
       });
     }
   });
-  await publish("member.changed", { conversationId: "", userId }, toUsers([userId]));
+  await publish(
+    "member.changed",
+    { conversationId: "", userId },
+    toUsers([userId]),
+  );
   return { joined: true };
 }
 
@@ -270,7 +342,8 @@ export async function leaveCommunity(userId: string, communityId: string) {
     select: { id: true, role: true },
   });
   if (!member) return { joined: false };
-  if (member.role === "OWNER") throw invalid("Owners can't leave their community.");
+  if (member.role === "OWNER")
+    throw invalid("Owners can't leave their community.");
   await db.$transaction(async (tx) => {
     await tx.communityMember.delete({ where: { id: member.id } });
     await tx.conversationMember.updateMany({
@@ -278,7 +351,11 @@ export async function leaveCommunity(userId: string, communityId: string) {
       data: { leftAt: new Date(), pinnedAt: null },
     });
   });
-  await publish("member.changed", { conversationId: "", userId }, toUsers([userId]));
+  await publish(
+    "member.changed",
+    { conversationId: "", userId },
+    toUsers([userId]),
+  );
   return { joined: false };
 }
 
@@ -288,7 +365,9 @@ export async function firstRoomHref(userId: string) {
     orderBy: { joinedAt: "asc" },
     select: { community: { select: { slug: true } } },
   });
-  return membership ? `/communities/${membership.community.slug}/general` : "/communities";
+  return membership
+    ? `/communities/${membership.community.slug}/general`
+    : "/communities";
 }
 
 function toRoomIcon(icon: string | null): RoomIconView {
@@ -300,22 +379,37 @@ export type RoomPageResult =
   | { kind: "preview"; community: CommunitySummary }
   | null;
 
-export async function getRoomPage(userId: string, slug: string, roomSlug: string): Promise<RoomPageResult> {
-  const community = await db.community.findUnique({ where: { slug }, include: summaryInclude() });
+export async function getRoomPage(
+  userId: string,
+  slug: string,
+  roomSlug: string,
+): Promise<RoomPageResult> {
+  const community = await db.community.findUnique({
+    where: { slug },
+    include: summaryInclude(),
+  });
   if (!community) return null;
   const membership = await db.communityMember.findUnique({
     where: { communityId_userId: { communityId: community.id, userId } },
     select: { role: true },
   });
   if (!membership) {
-    return community.visibility === "PUBLIC" ? { kind: "preview", community: toSummary(community, false, 0) } : null;
+    return community.visibility === "PUBLIC"
+      ? { kind: "preview", community: toSummary(community, false, 0) }
+      : null;
   }
 
   const [rooms, unread] = await Promise.all([
     db.conversation.findMany({
       where: { communityId: community.id, type: "ROOM" },
       orderBy: { createdAt: "asc" },
-      select: { id: true, slug: true, title: true, roomIcon: true, description: true },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        roomIcon: true,
+        description: true,
+      },
     }),
     roomUnread(userId),
   ]);
@@ -327,7 +421,10 @@ export async function getRoomPage(userId: string, slug: string, roomSlug: string
     topic: room.description,
     unread: unread.byRoom.get(room.id) ?? 0,
   }));
-  roomSummaries.sort((a, b) => Number(b.slug === "announcements") - Number(a.slug === "announcements"));
+  roomSummaries.sort(
+    (a, b) =>
+      Number(b.slug === "announcements") - Number(a.slug === "announcements"),
+  );
   const current = roomSummaries.find((room) => room.slug === roomSlug);
   if (!current) return null;
 
@@ -347,35 +444,63 @@ export async function getRoomPage(userId: string, slug: string, roomSlug: string
     db.communityMember.findMany({
       where: { communityId: community.id, role: { in: ["OWNER", "ADMIN"] } },
       orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
-      select: { role: true, user: { select: { ...personDetailSelect, settings: { select: { lastSeenVisibility: true } } } } },
+      select: {
+        role: true,
+        user: {
+          select: {
+            ...personDetailSelect,
+            settings: { select: { lastSeenVisibility: true } },
+          },
+        },
+      },
     }),
     db.communityMember.findMany({
       where: { communityId: community.id, role: "MEMBER" },
       orderBy: { joinedAt: "asc" },
       take: 200,
-      select: { role: true, user: { select: { ...personDetailSelect, settings: { select: { lastSeenVisibility: true } } } } },
+      select: {
+        role: true,
+        user: {
+          select: {
+            ...personDetailSelect,
+            settings: { select: { lastSeenVisibility: true } },
+          },
+        },
+      },
     }),
   ]);
 
   const toMember = (row: (typeof people)[number]): MemberView => ({
     person: toPerson(row.user),
     role: row.role.toLowerCase() as MemberView["role"],
-    online: row.user.id === userId || isOnline(row.user.id, row.user.settings?.lastSeenVisibility, false),
+    online:
+      row.user.id === userId ||
+      isOnline(row.user.id, row.user.settings?.lastSeenVisibility, false),
   });
   const adminViews = admins.map(toMember);
   const memberViews = people.map(toMember);
   const online = memberViews.filter((member) => member.online);
   const offline = memberViews.filter((member) => !member.online);
-  const onlineTotal = online.length + adminViews.filter((member) => member.online).length;
+  const onlineTotal =
+    online.length + adminViews.filter((member) => member.online).length;
 
   return {
     kind: "room",
     page: {
-      community: { ...toSummary(community, true, unread.byCommunity.get(community.id) ?? 0), role: membership.role.toLowerCase() as MemberView["role"] },
+      community: {
+        ...toSummary(
+          community,
+          true,
+          unread.byCommunity.get(community.id) ?? 0,
+        ),
+        role: membership.role.toLowerCase() as MemberView["role"],
+      },
       room: current,
       rooms: roomSummaries,
       conversation,
-      pinned: pinned ? { id: pinned.message.id, text: pinned.message.body || "Attachment" } : null,
+      pinned: pinned
+        ? { id: pinned.message.id, text: pinned.message.body || "Attachment" }
+        : null,
       admins: adminViews,
       online,
       offline,

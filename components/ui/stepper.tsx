@@ -10,7 +10,10 @@ type StepperProps = {
 
 export function Stepper({ steps, current, className }: StepperProps) {
   return (
-    <ol className={cn("flex items-center gap-3", className)} aria-label="Progress">
+    <ol
+      className={cn("flex items-center gap-3", className)}
+      aria-label="Progress"
+    >
       {steps.map((step, index) => {
         const done = index < current;
         const active = index === current;

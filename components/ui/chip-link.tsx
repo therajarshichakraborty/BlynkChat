@@ -25,7 +25,12 @@ export function ChipLink({ href, active, children, count }: ChipLinkProps) {
     >
       {children}
       {count ? (
-        <span className={cn("text-2xs tabular-nums", active ? "opacity-70" : "text-muted")}>
+        <span
+          className={cn(
+            "text-2xs tabular-nums",
+            active ? "opacity-70" : "text-muted",
+          )}
+        >
           {count}
         </span>
       ) : null}

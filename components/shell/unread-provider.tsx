@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, startTransition, use, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  startTransition,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { loadUnreadTotal } from "@/lib/actions/receipts";
 import { useRealtime } from "@/lib/realtime-client";
 
@@ -12,7 +20,11 @@ type UnreadProviderProps = {
   children: ReactNode;
 };
 
-export function UnreadProvider({ initial, meId, children }: UnreadProviderProps) {
+export function UnreadProvider({
+  initial,
+  meId,
+  children,
+}: UnreadProviderProps) {
   const [source, setSource] = useState(initial);
   const [count, setCount] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

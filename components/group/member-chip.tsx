@@ -11,7 +11,12 @@ type MemberChipProps = {
 export function MemberChip({ user, onRemove }: MemberChipProps) {
   return (
     <li className="inline-flex h-9 items-center gap-2 rounded-full border border-accent-line bg-accent-soft pr-1 pl-1">
-      <Avatar initials={user.initials} tone={user.tone} image={user.image} size="sm" />
+      <Avatar
+        initials={user.initials}
+        tone={user.tone}
+        image={user.image}
+        size="sm"
+      />
       <span className="text-md">{firstName(user.name)}</span>
       <button
         type="button"

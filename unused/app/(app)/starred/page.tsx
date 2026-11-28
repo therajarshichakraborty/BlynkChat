@@ -22,7 +22,9 @@ export default async function StarredPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10">
         <header className="flex flex-col gap-1">
           <h1 className="text-3xl font-semibold">Starred</h1>
-          <p className="text-base text-muted">Messages you starred to find them again later.</p>
+          <p className="text-base text-muted">
+            Messages you starred to find them again later.
+          </p>
         </header>
         {items.length === 0 ? (
           <EmptyState
@@ -33,13 +35,24 @@ export default async function StarredPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((item) => (
-              <li key={item.message.id} className="rounded-xl border border-line bg-card p-4 shadow-sm">
+              <li
+                key={item.message.id}
+                className="rounded-xl border border-line bg-card p-4 shadow-sm"
+              >
                 <Link
-                  href={`${item.conversation.href}#message-${item.message.id}` as Route}
+                  href={
+                    `${item.conversation.href}#message-${item.message.id}` as Route
+                  }
                   className="flex items-center gap-2.5 text-sm text-muted hover:text-fg"
                 >
-                  <Avatar initials={item.conversation.initials} tone={item.conversation.tone} size="sm" />
-                  <span className="truncate font-medium">{item.conversation.title}</span>
+                  <Avatar
+                    initials={item.conversation.initials}
+                    tone={item.conversation.tone}
+                    size="sm"
+                  />
+                  <span className="truncate font-medium">
+                    {item.conversation.title}
+                  </span>
                 </Link>
                 <StarredMessage message={item.message} />
               </li>

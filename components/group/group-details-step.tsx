@@ -13,7 +13,13 @@ type GroupDetailsStepProps = {
   onDescription: (value: string) => void;
 };
 
-export function GroupDetailsStep({ name, description, nameError, onName, onDescription }: GroupDetailsStepProps) {
+export function GroupDetailsStep({
+  name,
+  description,
+  nameError,
+  onName,
+  onDescription,
+}: GroupDetailsStepProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">

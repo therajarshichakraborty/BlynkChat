@@ -12,7 +12,11 @@ const rows = [
 
 export function ChatListSkeleton() {
   return (
-    <div className="flex flex-col px-4 pt-4 md:pt-5" aria-busy="true" aria-label="Loading chats">
+    <div
+      className="flex flex-col px-4 pt-4 md:pt-5"
+      aria-busy="true"
+      aria-label="Loading chats"
+    >
       <div className="flex items-center justify-between">
         <Skeleton className="h-8 w-24 rounded-lg" />
         <div className="flex gap-1">
@@ -28,7 +32,11 @@ export function ChatListSkeleton() {
       </div>
       <ul className="-mx-2 mt-3 flex flex-col">
         {rows.map((row, index) => (
-          <li key={index} className="flex items-center gap-3 px-3 py-2.5" style={{ opacity: 1 - index * 0.11 }}>
+          <li
+            key={index}
+            className="flex items-center gap-3 px-3 py-2.5"
+            style={{ opacity: 1 - index * 0.11 }}
+          >
             <Skeleton className="size-11 shrink-0 rounded-full" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex items-center justify-between gap-3">

@@ -2,7 +2,13 @@
 
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
-import { startTransition, useEffect, useRef, useState, useTransition } from "react";
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { SearchIcon } from "@/components/icons/search-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { loadChatList } from "@/lib/actions/chats";
@@ -28,9 +34,21 @@ type ChatListProps = {
   meId: string;
 };
 
-const refreshEvents = new Set(["message.created", "message.deleted", "member.changed"]);
+const refreshEvents = new Set([
+  "message.created",
+  "message.deleted",
+  "member.changed",
+]);
 
-export function ChatList({ chats: initialChats, people, filter, query: initialQuery, unreadCount: initialUnread, activeId, meId }: ChatListProps) {
+export function ChatList({
+  chats: initialChats,
+  people,
+  filter,
+  query: initialQuery,
+  unreadCount: initialUnread,
+  activeId,
+  meId,
+}: ChatListProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState(initialQuery);
@@ -39,16 +57,23 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
 
   const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [source, setSource] = useState(initialChats);
-  const [live, setLive] = useState({ chats: initialChats, unread: initialUnread });
+  const [live, setLive] = useState({
+    chats: initialChats,
+    unread: initialUnread,
+  });
   if (source !== initialChats) {
     setSource(initialChats);
     setLive({ chats: initialChats, unread: initialUnread });
   }
   const { chats: listed, unread: unreadCount } = live;
   const typing = useTypingMap();
-  const [onlineOverrides, setOnlineOverrides] = useState<Record<string, boolean>>({});
+  const [onlineOverrides, setOnlineOverrides] = useState<
+    Record<string, boolean>
+  >({});
   const chats = listed.map((chat) =>
-    chat.peerId && chat.peerId in onlineOverrides ? { ...chat, online: onlineOverrides[chat.peerId] ?? chat.online } : chat,
+    chat.peerId && chat.peerId in onlineOverrides
+      ? { ...chat, online: onlineOverrides[chat.peerId] ?? chat.online }
+      : chat,
   );
 
   useEffect(
@@ -65,7 +90,10 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
       return;
     }
     if (event.type === "presence") {
-      setOnlineOverrides((current) => ({ ...current, [event.data.userId]: event.data.online }));
+      setOnlineOverrides((current) => ({
+        ...current,
+        [event.data.userId]: event.data.online,
+      }));
       return;
     }
     if (event.type === "message.created" && event.data.senderId) {
@@ -74,7 +102,8 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
     const relevant =
       refreshEvents.has(event.type) ||
       (event.type === "receipt.updated" && event.data.userId === meId) ||
-      (event.type === "message.updated" && chats.some((chat) => chat.id === event.data.conversationId));
+      (event.type === "message.updated" &&
+        chats.some((chat) => chat.id === event.data.conversationId));
     if (!relevant) return;
     clearTimeout(refreshTimer.current);
     refreshTimer.current = setTimeout(() => {
@@ -97,7 +126,9 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       startSearch(() => {
-        router.replace(`${pathname}${chatListQuery(filter, value)}` as Route, { scroll: false });
+        router.replace(`${pathname}${chatListQuery(filter, value)}` as Route, {
+          scroll: false,
+        });
       });
     }, 250);
   }
@@ -105,12 +136,24 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-col gap-3 px-4 pt-4 pb-3 md:pt-5">
-        <ChatListHeader filter={filter} pathname={pathname} query={initialQuery} />
+        <ChatListHeader
+          filter={filter}
+          pathname={pathname}
+          query={initialQuery}
+        />
         <ChatSearch value={query} onChange={handleQuery} />
-        <ChatFilters pathname={pathname} active={filter} query={initialQuery} unreadCount={unreadCount} />
+        <ChatFilters
+          pathname={pathname}
+          active={filter}
+          query={initialQuery}
+          unreadCount={unreadCount}
+        />
       </div>
       <div
-        className={cn("min-h-0 flex-1 overflow-y-auto px-2 pb-4 transition-opacity duration-150", searching && "opacity-60")}
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto px-2 pb-4 transition-opacity duration-150",
+          searching && "opacity-60",
+        )}
         aria-busy={searching}
       >
         {chats.length === 0 && people.length === 0 ? (
@@ -139,7 +182,12 @@ export function ChatList({ chats: initialChats, people, filter, query: initialQu
                   chat={chat}
                   active={chat.id === activeId}
                   search={search}
-                  typingLabel={typingLabel(typing.map[chat.id] ?? [], chat.kind === "direct") || undefined}
+                  typingLabel={
+                    typingLabel(
+                      typing.map[chat.id] ?? [],
+                      chat.kind === "direct",
+                    ) || undefined
+                  }
                 />
               ))}
             </ul>

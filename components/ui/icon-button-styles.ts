@@ -5,7 +5,8 @@ export type IconButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<IconButtonVariant, string> = {
   ghost: "text-muted hover:bg-raised hover:text-fg",
-  outline: "border border-line bg-card text-fg shadow-xs hover:border-line-strong hover:bg-surface",
+  outline:
+    "border border-line bg-card text-fg shadow-xs hover:border-line-strong hover:bg-surface",
   accent: "bg-accent-solid text-on-accent shadow-accent hover:bg-accent",
   soft: "bg-accent-soft text-accent-text hover:bg-accent-line/60",
 };

@@ -12,7 +12,11 @@ export class ServiceError extends Error {
   readonly code: ServiceErrorCode;
   readonly fields?: Record<string, string>;
 
-  constructor(code: ServiceErrorCode, message: string, fields?: Record<string, string>) {
+  constructor(
+    code: ServiceErrorCode,
+    message: string,
+    fields?: Record<string, string>,
+  ) {
     super(message);
     this.code = code;
     this.fields = fields;

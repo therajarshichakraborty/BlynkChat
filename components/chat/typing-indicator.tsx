@@ -7,7 +7,11 @@ type TypingIndicatorProps = {
   tone: Tone;
 };
 
-export function TypingIndicator({ name, initials, tone }: TypingIndicatorProps) {
+export function TypingIndicator({
+  name,
+  initials,
+  tone,
+}: TypingIndicatorProps) {
   return (
     <li className="flex animate-rise items-end gap-2.5" aria-live="polite">
       <Avatar initials={initials} tone={tone} size="md" />

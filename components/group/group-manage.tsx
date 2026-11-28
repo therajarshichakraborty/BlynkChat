@@ -15,7 +15,12 @@ import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { useToast } from "@/components/ui/toast";
 import { startDirectChat } from "@/lib/actions/chats";
-import { changeRole, leaveGroup, removeMember, transferOwnership } from "@/lib/actions/groups";
+import {
+  changeRole,
+  leaveGroup,
+  removeMember,
+  transferOwnership,
+} from "@/lib/actions/groups";
 import type { ActionResult } from "@/types/action";
 import type { MemberRoleView, MemberView } from "@/types/conversation";
 import { AddMembersDialog } from "./add-members-dialog";
@@ -28,7 +33,13 @@ type GroupManageProps = {
   memberCount: number;
 };
 
-export function GroupManage({ conversationId, meId, myRole, members, memberCount }: GroupManageProps) {
+export function GroupManage({
+  conversationId,
+  meId,
+  myRole,
+  members,
+  memberCount,
+}: GroupManageProps) {
   const router = useRouter();
   const { show } = useToast();
   const [adding, setAdding] = useState(false);
@@ -36,7 +47,11 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
   const admin = myRole !== "member";
   const owner = myRole === "owner";
 
-  function run<T>(action: () => Promise<ActionResult<T>>, success: string, after?: (data: T) => void) {
+  function run<T>(
+    action: () => Promise<ActionResult<T>>,
+    success: string,
+    after?: (data: T) => void,
+  ) {
     startTransition(async () => {
       const result = await action();
       if (!result.ok) {
@@ -57,27 +72,45 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
       label: `Message ${target.name.split(" ")[0]}`,
       icon: <MessageCircleIcon size={16} />,
       onSelect: () =>
-        run(() => startDirectChat({ userId: target.id }), "", (data) => router.push(`/chats/${data.id}` as Route)),
+        run(
+          () => startDirectChat({ userId: target.id }),
+          "",
+          (data) => router.push(`/chats/${data.id}` as Route),
+        ),
     });
     if (!admin || member.role === "owner") return items;
     if (member.role === "member") {
       items.push({
         label: "Make group admin",
         icon: <ShieldIcon size={16} />,
-        onSelect: () => run(() => changeRole({ conversationId, userId: target.id, role: "ADMIN" }), "Admin added"),
+        onSelect: () =>
+          run(
+            () =>
+              changeRole({ conversationId, userId: target.id, role: "ADMIN" }),
+            "Admin added",
+          ),
       });
     } else if (owner) {
       items.push({
         label: "Dismiss as admin",
         icon: <ShieldIcon size={16} />,
-        onSelect: () => run(() => changeRole({ conversationId, userId: target.id, role: "MEMBER" }), "Admin dismissed"),
+        onSelect: () =>
+          run(
+            () =>
+              changeRole({ conversationId, userId: target.id, role: "MEMBER" }),
+            "Admin dismissed",
+          ),
       });
     }
     if (owner) {
       items.push({
         label: "Make group owner",
         icon: <ShieldIcon size={16} />,
-        onSelect: () => run(() => transferOwnership({ conversationId, userId: target.id }), "Ownership transferred"),
+        onSelect: () =>
+          run(
+            () => transferOwnership({ conversationId, userId: target.id }),
+            "Ownership transferred",
+          ),
       });
     }
     if (member.role === "member" || owner) {
@@ -85,7 +118,11 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
         label: "Remove from group",
         icon: <TrashIcon size={16} />,
         danger: true,
-        onSelect: () => run(() => removeMember({ conversationId, userId: target.id }), "Member removed"),
+        onSelect: () =>
+          run(
+            () => removeMember({ conversationId, userId: target.id }),
+            "Member removed",
+          ),
       });
     }
     return items;
@@ -93,7 +130,10 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
 
   return (
     <>
-      <section aria-labelledby="members-heading" className="border-t border-line px-6 py-6">
+      <section
+        aria-labelledby="members-heading"
+        className="border-t border-line px-6 py-6"
+      >
         <div className="flex items-center justify-between">
           <h3 id="members-heading" className="text-md font-semibold">
             {memberCount} {memberCount === 1 ? "member" : "members"}
@@ -109,7 +149,10 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
           {members.map((member) => {
             const items = itemsFor(member);
             return (
-              <li key={member.person.id} className="flex items-center gap-3 py-1.5">
+              <li
+                key={member.person.id}
+                className="flex items-center gap-3 py-1.5"
+              >
                 <Avatar
                   initials={member.person.initials}
                   tone={member.person.tone}
@@ -121,11 +164,17 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
                   <span className="truncate text-base font-medium">
                     {member.person.id === meId ? "You" : member.person.name}
                   </span>
-                  <span className="truncate text-xs text-muted">@{member.person.username}</span>
+                  <span className="truncate text-xs text-muted">
+                    @{member.person.username}
+                  </span>
                 </span>
                 {member.role !== "member" ? <Tag>{member.role}</Tag> : null}
                 {items.length > 0 ? (
-                  <ActionMenu label={`Options for ${member.person.name}`} icon={<MoreHorizontalIcon size={18} />} items={items} />
+                  <ActionMenu
+                    label={`Options for ${member.person.name}`}
+                    icon={<MoreHorizontalIcon size={18} />}
+                    items={items}
+                  />
                 ) : null}
               </li>
             );
@@ -138,7 +187,13 @@ export function GroupManage({ conversationId, meId, myRole, members, memberCount
           block
           disabled={pending}
           className="text-danger-text"
-          onClick={() => run(() => leaveGroup({ conversationId }), "You left the group", () => router.replace("/chats"))}
+          onClick={() =>
+            run(
+              () => leaveGroup({ conversationId }),
+              "You left the group",
+              () => router.replace("/chats"),
+            )
+          }
         >
           <LogOutIcon size={16} />
           Leave group

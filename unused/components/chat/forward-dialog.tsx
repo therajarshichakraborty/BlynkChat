@@ -21,7 +21,11 @@ type ForwardDialogProps = {
 
 const maxTargets = 5;
 
-export function ForwardDialog({ messageId, onClose, onDone }: ForwardDialogProps) {
+export function ForwardDialog({
+  messageId,
+  onClose,
+  onDone,
+}: ForwardDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [chats, setChats] = useState<ChatSummary[] | null>(null);
   const [query, setQuery] = useState("");
@@ -62,12 +66,20 @@ export function ForwardDialog({ messageId, onClose, onDone }: ForwardDialogProps
 
   function submit() {
     startTransition(async () => {
-      const result = await forwardMessage({ messageId, conversationIds: selected });
+      const result = await forwardMessage({
+        messageId,
+        conversationIds: selected,
+      });
       if (!result.ok) {
         setError(result.error.message);
         return;
       }
-      onDone(result.data.count === 1 ? "Message forwarded" : `Forwarded to ${result.data.count} chats`, "success");
+      onDone(
+        result.data.count === 1
+          ? "Message forwarded"
+          : `Forwarded to ${result.data.count} chats`,
+        "success",
+      );
       onClose();
     });
   }
@@ -90,7 +102,10 @@ export function ForwardDialog({ messageId, onClose, onDone }: ForwardDialogProps
           <span className="inline-grid size-10 place-items-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
             <ForwardIcon size={18} />
           </span>
-          <h2 id="forward-title" className="flex-1 text-lg font-semibold tracking-tight">
+          <h2
+            id="forward-title"
+            className="flex-1 text-lg font-semibold tracking-tight"
+          >
             Forward message
           </h2>
           <IconButton label="Close" onClick={onClose}>
@@ -105,20 +120,30 @@ export function ForwardDialog({ messageId, onClose, onDone }: ForwardDialogProps
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        <ul aria-label="Chats" className="mt-2 min-h-40 flex-1 overflow-y-auto px-3 pb-2">
+        <ul
+          aria-label="Chats"
+          className="mt-2 min-h-40 flex-1 overflow-y-auto px-3 pb-2"
+        >
           {chats === null ? (
             <li className="flex justify-center py-8 text-muted">
               <Spinner />
             </li>
           ) : chats.length === 0 ? (
-            <li className="px-2 py-8 text-center text-sm text-muted">No chats match “{query}”.</li>
+            <li className="px-2 py-8 text-center text-sm text-muted">
+              No chats match “{query}”.
+            </li>
           ) : (
             chats.map((chat) => (
               <li key={chat.id}>
                 <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface">
                   <Avatar initials={chat.initials} tone={chat.tone} size="md" />
-                  <span className="min-w-0 flex-1 truncate text-md font-medium">{chat.title}</span>
-                  <Checkbox checked={selected.includes(chat.id)} onChange={() => toggle(chat.id)} />
+                  <span className="min-w-0 flex-1 truncate text-md font-medium">
+                    {chat.title}
+                  </span>
+                  <Checkbox
+                    checked={selected.includes(chat.id)}
+                    onChange={() => toggle(chat.id)}
+                  />
                 </label>
               </li>
             ))
@@ -131,11 +156,23 @@ export function ForwardDialog({ messageId, onClose, onDone }: ForwardDialogProps
             </p>
           ) : null}
           <div className="flex items-center gap-3">
-            <p className="mr-auto text-sm text-muted">{selected.length} selected</p>
-            <Button variant="outline" shape="rounded" onClick={onClose} disabled={pending}>
+            <p className="mr-auto text-sm text-muted">
+              {selected.length} selected
+            </p>
+            <Button
+              variant="outline"
+              shape="rounded"
+              onClick={onClose}
+              disabled={pending}
+            >
               Cancel
             </Button>
-            <Button shape="rounded" onClick={submit} disabled={pending || selected.length === 0} aria-busy={pending}>
+            <Button
+              shape="rounded"
+              onClick={submit}
+              disabled={pending || selected.length === 0}
+              aria-busy={pending}
+            >
               {pending ? <Spinner /> : <ForwardIcon size={16} />}
               Forward
             </Button>

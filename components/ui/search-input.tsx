@@ -20,7 +20,9 @@ export function SearchInput({
     <label
       className={cn(
         "flex w-full items-center gap-2.5 border border-transparent bg-raised/70 text-faint transition-[border-color,box-shadow,background-color,color] duration-200 ease-smooth hover:bg-raised focus-within:border-accent-line focus-within:bg-card focus-within:text-muted focus-within:ring-4 focus-within:ring-ring",
-        size === "md" ? "h-10 rounded-lg px-3" : "h-13 rounded-full px-5 shadow-sm",
+        size === "md"
+          ? "h-10 rounded-lg px-3"
+          : "h-13 rounded-full px-5 shadow-sm",
         className,
       )}
     >

@@ -26,7 +26,9 @@ export function Hero() {
           New
         </Tag>
         <span className="text-fg">
-          Video calls are coming<span className="max-sm:hidden"> to BlynkChat</span>. Join the waitlist
+          Video calls are coming
+          <span className="max-sm:hidden"> to BlynkChat</span>. Join the
+          waitlist
         </span>
         <ChevronRightIcon size={16} className="text-muted" />
       </Link>

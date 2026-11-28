@@ -5,7 +5,10 @@ import { EyeIcon } from "@/components/icons/eye-icon";
 import { EyeOffIcon } from "@/components/icons/eye-off-icon";
 import { TextField } from "./text-field";
 
-type PasswordFieldProps = Omit<ComponentProps<typeof TextField>, "type" | "trailing">;
+type PasswordFieldProps = Omit<
+  ComponentProps<typeof TextField>,
+  "type" | "trailing"
+>;
 
 export function PasswordField(props: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);

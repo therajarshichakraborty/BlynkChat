@@ -31,14 +31,17 @@ export function VideoSoonCard() {
           HD video calls
         </h3>
         <p className="mt-2 text-base text-muted">
-          Group video for up to 32 people, screen sharing, background blur and live captions.
-          Rolling out early 2027.
+          Group video for up to 32 people, screen sharing, background blur and
+          live captions. Rolling out early 2027.
         </p>
         <div className="mt-6 md:mt-auto md:pt-6">
           <WaitlistForm />
         </div>
       </div>
-      <div aria-hidden="true" className="relative grid grid-cols-2 gap-2.5 pb-6">
+      <div
+        aria-hidden="true"
+        className="relative grid grid-cols-2 gap-2.5 pb-6"
+      >
         <VideoTile
           name="Ananya"
           initials="AS"
@@ -67,7 +70,10 @@ export function VideoSoonCard() {
         />
         <span className="absolute bottom-0 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-[#0b0b0d]/90 p-1.5 text-white shadow-md">
           {controls.map(({ icon: ControlIcon, label }) => (
-            <span key={label} className="inline-grid size-8 place-items-center rounded-full">
+            <span
+              key={label}
+              className="inline-grid size-8 place-items-center rounded-full"
+            >
               <ControlIcon size={16} />
             </span>
           ))}

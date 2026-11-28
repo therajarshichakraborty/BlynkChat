@@ -16,14 +16,25 @@ export type CreatePollInput = {
   multipleChoice: boolean;
 };
 
-export async function createPoll(userId: string, input: CreatePollInput): Promise<MessageView> {
+export async function createPoll(
+  userId: string,
+  input: CreatePollInput,
+): Promise<MessageView> {
   const member = await assertCanPost(userId, input.conversationId);
-  if (member.conversation.type === "DIRECT") throw forbidden("Polls work in groups and rooms.");
+  if (member.conversation.type === "DIRECT")
+    throw forbidden("Polls work in groups and rooms.");
   const labels = input.options.map((option) => option.trim()).filter(Boolean);
-  if (new Set(labels.map((label) => label.toLowerCase())).size !== labels.length) {
-    throw invalid("Each option needs to be different.", { options: "Each option needs to be different." });
+  if (
+    new Set(labels.map((label) => label.toLowerCase())).size !== labels.length
+  ) {
+    throw invalid("Each option needs to be different.", {
+      options: "Each option needs to be different.",
+    });
   }
-  if (labels.length < 2) throw invalid("Add at least two options.", { options: "Add at least two options." });
+  if (labels.length < 2)
+    throw invalid("Add at least two options.", {
+      options: "Add at least two options.",
+    });
   assertWithinLimit("send", userId);
 
   const now = new Date();
@@ -42,45 +53,70 @@ export async function createPoll(userId: string, input: CreatePollInput): Promis
           create: {
             question: input.question,
             multipleChoice: input.multipleChoice,
-            options: { create: labels.map((label, position) => ({ label, position })) },
+            options: {
+              create: labels.map((label, position) => ({ label, position })),
+            },
           },
         },
       },
       select: { id: true },
     });
-    await tx.conversation.update({ where: { id: input.conversationId }, data: { lastMessageAt: now } });
+    await tx.conversation.update({
+      where: { id: input.conversationId },
+      data: { lastMessageAt: now },
+    });
     await tx.conversationMember.update({
       where: { id: member.id },
       data: { lastReadMessageId: created.id, lastReadAt: now },
     });
-    return tx.message.findUniqueOrThrow({ where: { id: created.id }, include: messageInclude });
+    return tx.message.findUniqueOrThrow({
+      where: { id: created.id },
+      include: messageInclude,
+    });
   });
 
   await publish(
     "message.created",
-    { conversationId: input.conversationId, messageId: message.id, senderId: userId },
+    {
+      conversationId: input.conversationId,
+      messageId: message.id,
+      senderId: userId,
+    },
     toConversation(input.conversationId),
   );
   return toMessageView(message, userId);
 }
 
-export async function votePoll(userId: string, pollId: string, optionId: string): Promise<MessageView> {
+export async function votePoll(
+  userId: string,
+  pollId: string,
+  optionId: string,
+): Promise<MessageView> {
   const poll = await db.poll.findUnique({
     where: { id: pollId },
-    include: { message: { select: { id: true, conversationId: true, deletedAt: true } }, options: { select: { id: true } } },
+    include: {
+      message: { select: { id: true, conversationId: true, deletedAt: true } },
+      options: { select: { id: true } },
+    },
   });
-  if (!poll || poll.message.deletedAt) throw notFound("That poll could not be found.");
+  if (!poll || poll.message.deletedAt)
+    throw notFound("That poll could not be found.");
   if (poll.closedAt) throw invalid("This poll is closed.");
-  if (!poll.options.some((option) => option.id === optionId)) throw invalid("That option isn't part of this poll.");
+  if (!poll.options.some((option) => option.id === optionId))
+    throw invalid("That option isn't part of this poll.");
   await requireMembership(userId, poll.message.conversationId);
 
   await db.$transaction(async (tx) => {
-    const existing = await tx.pollVote.findUnique({ where: { optionId_userId: { optionId, userId } }, select: { id: true } });
+    const existing = await tx.pollVote.findUnique({
+      where: { optionId_userId: { optionId, userId } },
+      select: { id: true },
+    });
     if (existing) {
       await tx.pollVote.delete({ where: { id: existing.id } });
       return;
     }
-    if (!poll.multipleChoice) await tx.pollVote.deleteMany({ where: { pollId, userId } });
+    if (!poll.multipleChoice)
+      await tx.pollVote.deleteMany({ where: { pollId, userId } });
     await tx.pollVote.create({ data: { pollId, optionId, userId } });
   });
 
@@ -89,6 +125,9 @@ export async function votePoll(userId: string, pollId: string, optionId: string)
     { conversationId: poll.message.conversationId, messageId: poll.message.id },
     toConversation(poll.message.conversationId),
   );
-  const row = await db.message.findUniqueOrThrow({ where: { id: poll.message.id }, include: messageInclude });
+  const row = await db.message.findUniqueOrThrow({
+    where: { id: poll.message.id },
+    include: messageInclude,
+  });
   return toMessageView(row, userId);
 }

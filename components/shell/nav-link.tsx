@@ -18,11 +18,21 @@ type NavLinkProps = {
   exact?: boolean;
 };
 
-export function NavLink({ href, match, label, children, variant, badge: staticBadge, liveUnread = false, exact = false }: NavLinkProps) {
+export function NavLink({
+  href,
+  match,
+  label,
+  children,
+  variant,
+  badge: staticBadge,
+  liveUnread = false,
+  exact = false,
+}: NavLinkProps) {
   const pathname = usePathname();
   const unread = useUnreadTotal();
   const badge = liveUnread ? unread : staticBadge;
-  const active = pathname === match || (!exact && pathname.startsWith(`${match}/`));
+  const active =
+    pathname === match || (!exact && pathname.startsWith(`${match}/`));
 
   if (variant === "tab") {
     return (

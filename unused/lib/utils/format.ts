@@ -1,4 +1,7 @@
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const compact = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
 export function compactCount(value: number) {
   return value < 1000 ? String(value) : compact.format(value).toLowerCase();

@@ -32,13 +32,23 @@ export function StarredMessage({ message }: StarredMessageProps) {
   return (
     <div className="mt-3 flex items-start gap-3">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">{message.sender?.name ?? "Deleted account"}</p>
-        <p className="mt-0.5 text-md break-words whitespace-pre-wrap">{messageSnippet(message)}</p>
+        <p className="text-sm font-semibold">
+          {message.sender?.name ?? "Deleted account"}
+        </p>
+        <p className="mt-0.5 text-md break-words whitespace-pre-wrap">
+          {messageSnippet(message)}
+        </p>
         <p className="mt-1 text-xs text-muted">
-          {dayLabel(message.createdAt, timeZone)} · {clockLabel(message.createdAt, timeZone)}
+          {dayLabel(message.createdAt, timeZone)} ·{" "}
+          {clockLabel(message.createdAt, timeZone)}
         </p>
       </div>
-      <IconButton label="Unstar" onClick={unstar} disabled={pending} className="text-accent-text">
+      <IconButton
+        label="Unstar"
+        onClick={unstar}
+        disabled={pending}
+        className="text-accent-text"
+      >
         <StarIcon size={18} fill="currentColor" />
       </IconButton>
     </div>

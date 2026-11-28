@@ -32,7 +32,11 @@ export function SidePanelProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <PanelContext value={{ open, overlay, toggle, closeOverlay: () => setOverlay(false) }}>{children}</PanelContext>
+    <PanelContext
+      value={{ open, overlay, toggle, closeOverlay: () => setOverlay(false) }}
+    >
+      {children}
+    </PanelContext>
   );
 }
 

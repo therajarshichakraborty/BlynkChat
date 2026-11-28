@@ -28,7 +28,10 @@ export function SiteHeader() {
           <NavActions />
         </div>
       </div>
-      <Link href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">
+      <Link
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:rounded-md focus:bg-card focus:px-3 focus:py-2"
+      >
         Skip to content
       </Link>
     </header>

@@ -9,7 +9,9 @@ export function CipherPreview() {
       aria-hidden="true"
       className="relative mt-auto h-28 overflow-hidden rounded-lg border border-line bg-surface p-3"
     >
-      <p className="font-mono text-2xs leading-relaxed break-all text-faint">{cipher}</p>
+      <p className="font-mono text-2xs leading-relaxed break-all text-faint">
+        {cipher}
+      </p>
       <span className="absolute inset-0 grid place-items-center">
         <span className="inline-grid size-11 place-items-center rounded-lg bg-accent-solid text-on-accent shadow-accent">
           <ShieldCheckIcon size={22} />

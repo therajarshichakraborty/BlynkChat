@@ -29,5 +29,9 @@ export function isEnvelope(value: unknown): value is Envelope {
 }
 
 export function toClientEvent(envelope: Envelope): RealtimeEvent {
-  return { id: envelope.id, type: envelope.type, data: envelope.data } as RealtimeEvent;
+  return {
+    id: envelope.id,
+    type: envelope.type,
+    data: envelope.data,
+  } as RealtimeEvent;
 }

@@ -30,14 +30,25 @@ export function ChatSubtitle() {
   let text = "";
   if (typingLabel) text = typingLabel;
   else if (conversation.kind === "direct") {
-    if (conversation.blocked !== "none") text = conversation.peer ? `@${conversation.peer.username}` : "";
+    if (conversation.blocked !== "none")
+      text = conversation.peer ? `@${conversation.peer.username}` : "";
     else if (presence?.online) text = "online";
-    else if (presence?.lastSeenAt) text = lastSeenLabel(presence.lastSeenAt, timeZone);
-    else text = conversation.peer?.title || (conversation.peer ? `@${conversation.peer.username}` : "");
+    else if (presence?.lastSeenAt)
+      text = lastSeenLabel(presence.lastSeenAt, timeZone);
+    else
+      text =
+        conversation.peer?.title ||
+        (conversation.peer ? `@${conversation.peer.username}` : "");
   } else text = memberLabel(conversation.memberCount);
 
   return (
-    <p className={cn("truncate text-sm", typingLabel ? "font-medium text-accent-text" : "text-muted")} aria-live="polite">
+    <p
+      className={cn(
+        "truncate text-sm",
+        typingLabel ? "font-medium text-accent-text" : "text-muted",
+      )}
+      aria-live="polite"
+    >
       {text}
     </p>
   );

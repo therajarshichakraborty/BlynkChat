@@ -12,7 +12,12 @@ import type {
 } from "@/types/conversation";
 import { db } from "../db";
 import { forbidden, notFound } from "../errors";
-import { personDetailSelect, personSelect, toPerson, toTone } from "../views/people";
+import {
+  personDetailSelect,
+  personSelect,
+  toPerson,
+  toTone,
+} from "../views/people";
 import { isOnline } from "../realtime/presence";
 import { blockStatus, blockedUserIds } from "./blocks";
 
@@ -32,13 +37,18 @@ export function visibleMessagesWhere(userId: string): Prisma.MessageWhereInput {
   return { hiddenFor: { none: { userId } } };
 }
 
-export async function requireMembership(userId: string, conversationId: string) {
+export async function requireMembership(
+  userId: string,
+  conversationId: string,
+) {
   const member = await db.conversationMember.findUnique({
     where: { conversationId_userId: { conversationId, userId } },
     include: { conversation: true },
   });
   if (!member || member.leftAt) {
-    throw notFound("This conversation does not exist or you are no longer a member.");
+    throw notFound(
+      "This conversation does not exist or you are no longer a member.",
+    );
   }
   return member;
 }
@@ -65,11 +75,31 @@ type PreviewRow = {
   sender: { name: string } | null;
 };
 
-function toPreview(row: PreviewRow, userId: string, kind: ChatKind): ChatPreview {
+function toPreview(
+  row: PreviewRow,
+  userId: string,
+  kind: ChatKind,
+): ChatPreview {
   const fromMe = row.senderId === userId;
-  const author = kind === "direct" || row.kind === "SYSTEM" ? null : fromMe ? "You" : (row.sender?.name.split(" ")[0] ?? null);
-  if (row.deletedAt) return { kind: "deleted", text: "This message was deleted", author: null, fromMe };
-  return { kind: row.kind === "SYSTEM" ? "system" : "text", text: row.body, author, fromMe };
+  const author =
+    kind === "direct" || row.kind === "SYSTEM"
+      ? null
+      : fromMe
+        ? "You"
+        : (row.sender?.name.split(" ")[0] ?? null);
+  if (row.deletedAt)
+    return {
+      kind: "deleted",
+      text: "This message was deleted",
+      author: null,
+      fromMe,
+    };
+  return {
+    kind: row.kind === "SYSTEM" ? "system" : "text",
+    text: row.body,
+    author,
+    fromMe,
+  };
 }
 
 async function unreadCounts(userId: string) {
@@ -100,10 +130,16 @@ type ListOptions = {
   query: string;
 };
 
-export async function listConversations(userId: string, options: ListOptions): Promise<ChatSummary[]> {
+export async function listConversations(
+  userId: string,
+  options: ListOptions,
+): Promise<ChatSummary[]> {
   const { filter, query } = options;
   const needle = query.trim();
-  const typeFilter = filter === "groups" ? ("GROUP" as const) : { in: ["DIRECT" as const, "GROUP" as const] };
+  const typeFilter =
+    filter === "groups"
+      ? ("GROUP" as const)
+      : { in: ["DIRECT" as const, "GROUP" as const] };
 
   const memberships = await db.conversationMember.findMany({
     where: {
@@ -123,7 +159,9 @@ export async function listConversations(userId: string, options: ListOptions): P
                       user: {
                         OR: [
                           { name: { contains: needle, mode: "insensitive" } },
-                          { username: { contains: needle, mode: "insensitive" } },
+                          {
+                            username: { contains: needle, mode: "insensitive" },
+                          },
                         ],
                       },
                     },
@@ -140,14 +178,27 @@ export async function listConversations(userId: string, options: ListOptions): P
           members: {
             where: { leftAt: null, userId: { not: userId } },
             take: 1,
-            select: { user: { select: { ...personSelect, settings: { select: { lastSeenVisibility: true } } } } },
+            select: {
+              user: {
+                select: {
+                  ...personSelect,
+                  settings: { select: { lastSeenVisibility: true } },
+                },
+              },
+            },
           },
           _count: { select: { members: { where: { leftAt: null } } } },
           messages: {
             where: visibleMessagesWhere(userId),
             orderBy: [{ createdAt: "desc" }, { id: "desc" }],
             take: 1,
-            select: { kind: true, body: true, deletedAt: true, senderId: true, sender: { select: { name: true } } },
+            select: {
+              kind: true,
+              body: true,
+              deletedAt: true,
+              senderId: true,
+              sender: { select: { name: true } },
+            },
           },
         },
       },
@@ -155,7 +206,10 @@ export async function listConversations(userId: string, options: ListOptions): P
     orderBy: { conversation: { lastMessageAt: "desc" } },
   });
 
-  const [counts, blocked] = await Promise.all([unreadCounts(userId), blockedUserIds(userId)]);
+  const [counts, blocked] = await Promise.all([
+    unreadCounts(userId),
+    blockedUserIds(userId),
+  ]);
 
   const summaries = memberships.map((membership): ChatSummary => {
     const conversation = membership.conversation;
@@ -176,14 +230,22 @@ export async function listConversations(userId: string, options: ListOptions): P
       unread: counts.get(conversation.id) ?? 0,
       lastActivityAt: conversation.lastMessageAt.toISOString(),
       preview: last ? toPreview(last, userId, kind) : null,
-      online: peer && !blocked.has(peer.id) ? isOnline(peer.id, peer.settings?.lastSeenVisibility, true) : false,
+      online:
+        peer && !blocked.has(peer.id)
+          ? isOnline(peer.id, peer.settings?.lastSeenVisibility, true)
+          : false,
     };
   });
 
-  return filter === "unread" ? summaries.filter((summary) => summary.unread > 0) : summaries;
+  return filter === "unread"
+    ? summaries.filter((summary) => summary.unread > 0)
+    : summaries;
 }
 
-export async function getConversationView(userId: string, conversationId: string): Promise<ConversationView> {
+export async function getConversationView(
+  userId: string,
+  conversationId: string,
+): Promise<ConversationView> {
   const membership = await requireMembership(userId, conversationId);
   const conversation = await db.conversation.findUniqueOrThrow({
     where: { id: conversationId },
@@ -199,21 +261,32 @@ export async function getConversationView(userId: string, conversationId: string
             select: {
               ...personDetailSelect,
               lastSeenAt: true,
-              settings: { select: { readReceipts: true, lastSeenVisibility: true } },
+              settings: {
+                select: { readReceipts: true, lastSeenVisibility: true },
+              },
             },
           },
         },
       },
     },
   });
-  const me = await db.userSettings.findUnique({ where: { userId }, select: { readReceipts: true } });
+  const me = await db.userSettings.findUnique({
+    where: { userId },
+    select: { readReceipts: true },
+  });
   const kind = toKind(conversation.type);
-  const others = conversation.members.filter((member) => member.userId !== userId);
+  const others = conversation.members.filter(
+    (member) => member.userId !== userId,
+  );
   const peerMember = kind === "direct" ? others[0] : undefined;
-  const blocked = peerMember ? await blockStatus(userId, peerMember.userId) : "none";
+  const blocked = peerMember
+    ? await blockStatus(userId, peerMember.userId)
+    : "none";
   const receiptsEnabled = (me?.readReceipts ?? true) && blocked === "none";
   const title = peerMember?.user.name ?? conversation.title ?? "Untitled";
-  const lastSeenHidden = peerMember?.user.settings?.lastSeenVisibility === "NOBODY" || blocked !== "none";
+  const lastSeenHidden =
+    peerMember?.user.settings?.lastSeenVisibility === "NOBODY" ||
+    blocked !== "none";
 
   return {
     id: conversation.id,
@@ -226,8 +299,16 @@ export async function getConversationView(userId: string, conversationId: string
     peer: peerMember ? toPerson(peerMember.user) : null,
     presence: peerMember
       ? {
-          online: !lastSeenHidden && isOnline(peerMember.userId, peerMember.user.settings?.lastSeenVisibility, true),
-          lastSeenAt: lastSeenHidden ? null : (peerMember.user.lastSeenAt?.toISOString() ?? null),
+          online:
+            !lastSeenHidden &&
+            isOnline(
+              peerMember.userId,
+              peerMember.user.settings?.lastSeenVisibility,
+              true,
+            ),
+          lastSeenAt: lastSeenHidden
+            ? null
+            : (peerMember.user.lastSeenAt?.toISOString() ?? null),
         }
       : null,
     memberCount: conversation._count.members,
@@ -235,16 +316,17 @@ export async function getConversationView(userId: string, conversationId: string
     canPost: blocked === "none",
     blocked,
     receiptsEnabled,
-    receipts: blocked === "none"
-      ? others.map((member) => ({
-          userId: member.userId,
-          lastReadAt:
-            receiptsEnabled && (member.user.settings?.readReceipts ?? true)
-              ? (member.lastReadAt?.toISOString() ?? null)
-              : null,
-          lastDeliveredAt: member.lastDeliveredAt?.toISOString() ?? null,
-        }))
-      : [],
+    receipts:
+      blocked === "none"
+        ? others.map((member) => ({
+            userId: member.userId,
+            lastReadAt:
+              receiptsEnabled && (member.user.settings?.readReceipts ?? true)
+                ? (member.lastReadAt?.toISOString() ?? null)
+                : null,
+            lastDeliveredAt: member.lastDeliveredAt?.toISOString() ?? null,
+          }))
+        : [],
     lastReadAt: membership.lastReadAt?.toISOString() ?? null,
   };
 }
@@ -254,13 +336,21 @@ export function directKeyFor(a: string, b: string) {
 }
 
 export async function getOrCreateDirect(userId: string, otherId: string) {
-  if (userId === otherId) throw forbidden("You cannot start a chat with yourself.");
-  const other = await db.user.findUnique({ where: { id: otherId }, select: { id: true } });
+  if (userId === otherId)
+    throw forbidden("You cannot start a chat with yourself.");
+  const other = await db.user.findUnique({
+    where: { id: otherId },
+    select: { id: true },
+  });
   if (!other) throw notFound("That person could not be found.");
-  if ((await blockStatus(userId, otherId)) !== "none") throw forbidden("You cannot message this person.");
+  if ((await blockStatus(userId, otherId)) !== "none")
+    throw forbidden("You cannot message this person.");
 
   const directKey = directKeyFor(userId, otherId);
-  const existing = await db.conversation.findUnique({ where: { directKey }, select: { id: true } });
+  const existing = await db.conversation.findUnique({
+    where: { directKey },
+    select: { id: true },
+  });
   if (existing) {
     await db.conversationMember.updateMany({
       where: { conversationId: existing.id, userId },
@@ -281,7 +371,10 @@ export async function getOrCreateDirect(userId: string, otherId: string) {
   return created.id;
 }
 
-export async function getConversationDetails(userId: string, conversationId: string): Promise<ConversationDetails> {
+export async function getConversationDetails(
+  userId: string,
+  conversationId: string,
+): Promise<ConversationDetails> {
   const membership = await requireMembership(userId, conversationId);
   const members = await db.conversationMember.findMany({
     where: { conversationId, leftAt: null },
@@ -289,12 +382,20 @@ export async function getConversationDetails(userId: string, conversationId: str
     take: 200,
     select: {
       role: true,
-      user: { select: { ...personDetailSelect, settings: { select: { lastSeenVisibility: true } } } },
+      user: {
+        select: {
+          ...personDetailSelect,
+          settings: { select: { lastSeenVisibility: true } },
+        },
+      },
     },
   });
 
   let commonGroups: ConversationDetails["commonGroups"] = [];
-  const peer = membership.conversation.type === "DIRECT" ? members.find((member) => member.user.id !== userId) : undefined;
+  const peer =
+    membership.conversation.type === "DIRECT"
+      ? members.find((member) => member.user.id !== userId)
+      : undefined;
   if (peer) {
     const groups = await db.conversation.findMany({
       where: {
@@ -306,7 +407,12 @@ export async function getConversationDetails(userId: string, conversationId: str
       },
       orderBy: { lastMessageAt: "desc" },
       take: 5,
-      select: { id: true, title: true, tone: true, _count: { select: { members: { where: { leftAt: null } } } } },
+      select: {
+        id: true,
+        title: true,
+        tone: true,
+        _count: { select: { members: { where: { leftAt: null } } } },
+      },
     });
     commonGroups = groups.map((group) => ({
       id: group.id,
@@ -323,7 +429,13 @@ export async function getConversationDetails(userId: string, conversationId: str
     members: members.map((member) => ({
       person: toPerson(member.user),
       role: toRoleView(member.role),
-      online: member.user.id === userId || isOnline(member.user.id, member.user.settings?.lastSeenVisibility, false),
+      online:
+        member.user.id === userId ||
+        isOnline(
+          member.user.id,
+          member.user.settings?.lastSeenVisibility,
+          false,
+        ),
     })),
   };
 }

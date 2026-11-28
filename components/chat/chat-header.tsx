@@ -17,7 +17,9 @@ export function ChatHeader({ conversation, children }: ChatHeaderProps) {
       </IconLink>
       <ChatHeaderAvatar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <h1 className="truncate text-md font-semibold tracking-tight md:text-lg">{conversation.title}</h1>
+        <h1 className="truncate text-md font-semibold tracking-tight md:text-lg">
+          {conversation.title}
+        </h1>
         <ChatSubtitle />
       </div>
       {children}

@@ -35,15 +35,25 @@ export async function createGroup(input: CreateGroupValues) {
   });
 }
 
-export async function addMembers(input: { conversationId: string; userIds: string[] }) {
+export async function addMembers(input: {
+  conversationId: string;
+  userIds: string[];
+}) {
   return runAction(membersSchema, input, async (userId, data) => {
-    const result = await addMembersService(userId, data.conversationId, data.userIds);
+    const result = await addMembersService(
+      userId,
+      data.conversationId,
+      data.userIds,
+    );
     refreshChats();
     return result;
   });
 }
 
-export async function removeMember(input: { conversationId: string; userId: string }) {
+export async function removeMember(input: {
+  conversationId: string;
+  userId: string;
+}) {
   return runAction(memberSchema, input, async (userId, data) => {
     await removeMemberService(userId, data.conversationId, data.userId);
     refreshChats();
@@ -51,7 +61,11 @@ export async function removeMember(input: { conversationId: string; userId: stri
   });
 }
 
-export async function changeRole(input: { conversationId: string; userId: string; role: "ADMIN" | "MEMBER" }) {
+export async function changeRole(input: {
+  conversationId: string;
+  userId: string;
+  role: "ADMIN" | "MEMBER";
+}) {
   return runAction(roleSchema, input, async (userId, data) => {
     await setMemberRole(userId, data.conversationId, data.userId, data.role);
     refreshChats();
@@ -59,7 +73,10 @@ export async function changeRole(input: { conversationId: string; userId: string
   });
 }
 
-export async function transferOwnership(input: { conversationId: string; userId: string }) {
+export async function transferOwnership(input: {
+  conversationId: string;
+  userId: string;
+}) {
   return runAction(memberSchema, input, async (userId, data) => {
     await transferOwnershipService(userId, data.conversationId, data.userId);
     refreshChats();

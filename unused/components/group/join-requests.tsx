@@ -31,19 +31,37 @@ export function JoinRequests({ requests }: JoinRequestsProps) {
   }
 
   return (
-    <section aria-labelledby="requests-heading" className="border-t border-line px-6 py-6">
+    <section
+      aria-labelledby="requests-heading"
+      className="border-t border-line px-6 py-6"
+    >
       <h3 id="requests-heading" className="text-md font-semibold">
-        {requests.length} pending {requests.length === 1 ? "request" : "requests"}
+        {requests.length} pending{" "}
+        {requests.length === 1 ? "request" : "requests"}
       </h3>
       <ul className="mt-3 flex flex-col gap-1">
         {requests.map((request) => (
           <li key={request.id} className="flex items-center gap-3 py-1.5">
-            <Avatar initials={request.person.initials} tone={request.person.tone} image={request.person.image} size="md" />
+            <Avatar
+              initials={request.person.initials}
+              tone={request.person.tone}
+              image={request.person.image}
+              size="md"
+            />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-base font-medium">{request.person.name}</span>
-              <span className="truncate text-xs text-muted">@{request.person.username}</span>
+              <span className="truncate text-base font-medium">
+                {request.person.name}
+              </span>
+              <span className="truncate text-xs text-muted">
+                @{request.person.username}
+              </span>
             </span>
-            <IconButton label={`Decline ${request.person.name}`} size="sm" onClick={() => decide(request.id, false)} disabled={pending}>
+            <IconButton
+              label={`Decline ${request.person.name}`}
+              size="sm"
+              onClick={() => decide(request.id, false)}
+              disabled={pending}
+            >
               <XIcon size={16} />
             </IconButton>
             <IconButton

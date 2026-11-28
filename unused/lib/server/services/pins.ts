@@ -9,17 +9,30 @@ const maxPins = 3;
 export async function togglePin(userId: string, messageId: string) {
   const message = await db.message.findUnique({
     where: { id: messageId },
-    select: { id: true, conversationId: true, deletedAt: true, kind: true, threadRootId: true },
+    select: {
+      id: true,
+      conversationId: true,
+      deletedAt: true,
+      kind: true,
+      threadRootId: true,
+    },
   });
-  if (!message || message.deletedAt) throw notFound("That message could not be found.");
-  if (message.kind === "SYSTEM" || message.threadRootId) throw invalid("This message can't be pinned.");
+  if (!message || message.deletedAt)
+    throw notFound("That message could not be found.");
+  if (message.kind === "SYSTEM" || message.threadRootId)
+    throw invalid("This message can't be pinned.");
   const member = await requireMembership(userId, message.conversationId);
   if (member.conversation.type !== "DIRECT" && !isAdminRole(member.role)) {
     throw forbidden("Only admins can pin messages here.");
   }
 
   const existing = await db.pinnedMessage.findUnique({
-    where: { conversationId_messageId: { conversationId: message.conversationId, messageId } },
+    where: {
+      conversationId_messageId: {
+        conversationId: message.conversationId,
+        messageId,
+      },
+    },
     select: { id: true },
   });
 
@@ -35,14 +48,29 @@ export async function togglePin(userId: string, messageId: string) {
         select: { id: true },
       });
       const overflow = current.slice(maxPins - 1).map((pin) => pin.id);
-      if (overflow.length > 0) await tx.pinnedMessage.deleteMany({ where: { id: { in: overflow } } });
-      await tx.pinnedMessage.create({ data: { conversationId: message.conversationId, messageId, pinnedById: userId } });
+      if (overflow.length > 0)
+        await tx.pinnedMessage.deleteMany({ where: { id: { in: overflow } } });
+      await tx.pinnedMessage.create({
+        data: {
+          conversationId: message.conversationId,
+          messageId,
+          pinnedById: userId,
+        },
+      });
     });
     pinned = true;
   }
 
-  await publish("message.updated", { conversationId: message.conversationId, messageId }, toConversation(message.conversationId));
-  await publish("conversation.updated", { conversationId: message.conversationId }, toConversation(message.conversationId));
+  await publish(
+    "message.updated",
+    { conversationId: message.conversationId, messageId },
+    toConversation(message.conversationId),
+  );
+  await publish(
+    "conversation.updated",
+    { conversationId: message.conversationId },
+    toConversation(message.conversationId),
+  );
   return { pinned };
 }
 
@@ -50,12 +78,24 @@ export async function latestPinned(userId: string, conversationId: string) {
   const pins = await db.pinnedMessage.findMany({
     where: {
       conversationId,
-      message: { deletedAt: null, hiddenFor: { none: { userId } }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      message: {
+        deletedAt: null,
+        hiddenFor: { none: { userId } },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
     },
     orderBy: { createdAt: "desc" },
     take: maxPins,
     select: { message: { select: { id: true, body: true, kind: true } } },
   });
-  const labels: Record<string, string> = { IMAGE: "Photo", FILE: "File", VOICE: "Voice message", POLL: "Poll" };
-  return pins.map((pin) => ({ id: pin.message.id, text: pin.message.body || labels[pin.message.kind] || "Message" }));
+  const labels: Record<string, string> = {
+    IMAGE: "Photo",
+    FILE: "File",
+    VOICE: "Voice message",
+    POLL: "Poll",
+  };
+  return pins.map((pin) => ({
+    id: pin.message.id,
+    text: pin.message.body || labels[pin.message.kind] || "Message",
+  }));
 }

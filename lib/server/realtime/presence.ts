@@ -8,7 +8,9 @@ type PresenceState = {
   detach: (() => void) | null;
 };
 
-const globalForPresence = globalThis as typeof globalThis & { relayPresence?: PresenceState };
+const globalForPresence = globalThis as typeof globalThis & {
+  relayPresence?: PresenceState;
+};
 
 const state: PresenceState = globalForPresence.relayPresence ?? {
   remoteOnline: new Set<string>(),
@@ -37,7 +39,11 @@ export function cancelOffline(userId: string) {
   return true;
 }
 
-export function scheduleOffline(userId: string, delayMs: number, onOffline: () => void) {
+export function scheduleOffline(
+  userId: string,
+  delayMs: number,
+  onOffline: () => void,
+) {
   cancelOffline(userId);
   state.offlineTimers.set(
     userId,
@@ -48,12 +54,19 @@ export function scheduleOffline(userId: string, delayMs: number, onOffline: () =
   );
 }
 
-export function presenceVisible(visibility: Visibility | undefined, sharesDirect: boolean) {
+export function presenceVisible(
+  visibility: Visibility | undefined,
+  sharesDirect: boolean,
+) {
   if (visibility === "NOBODY") return false;
   if (visibility === "CONTACTS") return sharesDirect;
   return true;
 }
 
-export function isOnline(userId: string, visibility: Visibility | undefined, sharesDirect: boolean) {
+export function isOnline(
+  userId: string,
+  visibility: Visibility | undefined,
+  sharesDirect: boolean,
+) {
   return presenceVisible(visibility, sharesDirect) && isConnected(userId);
 }

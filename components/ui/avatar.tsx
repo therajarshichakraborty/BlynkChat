@@ -26,7 +26,14 @@ const sizeClasses: Record<AvatarSize, string> = {
   "2xl": "size-22 text-3xl",
 };
 
-const pixelSizes: Record<AvatarSize, number> = { xs: 20, sm: 28, md: 36, lg: 44, xl: 56, "2xl": 88 };
+const pixelSizes: Record<AvatarSize, number> = {
+  xs: 20,
+  sm: 28,
+  md: 36,
+  lg: 44,
+  xl: 56,
+  "2xl": 88,
+};
 
 const squareRadius: Record<AvatarSize, string> = {
   xs: "rounded-[5px]",
@@ -72,7 +79,12 @@ export function Avatar({
           width={pixelSizes[size]}
           height={pixelSizes[size]}
           unoptimized
-          className={cn("object-cover", sizeClasses[size], shapeClass, ring && "ring-2 ring-bg")}
+          className={cn(
+            "object-cover",
+            sizeClasses[size],
+            shapeClass,
+            ring && "ring-2 ring-bg",
+          )}
         />
       ) : (
         <span

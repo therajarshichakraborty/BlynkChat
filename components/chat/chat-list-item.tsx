@@ -17,7 +17,12 @@ type ChatListItemProps = {
   typingLabel?: string;
 };
 
-export function ChatListItem({ chat, active, search, typingLabel }: ChatListItemProps) {
+export function ChatListItem({
+  chat,
+  active,
+  search,
+  typingLabel,
+}: ChatListItemProps) {
   const timeZone = useTimeZone();
   const unread = chat.unread > 0;
 
@@ -28,13 +33,28 @@ export function ChatListItem({ chat, active, search, typingLabel }: ChatListItem
         aria-current={active ? "page" : undefined}
         className={cn(
           "group/chat flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-[background-color,border-color,box-shadow] duration-200 ease-smooth active:bg-raised",
-          active ? "border-line bg-card shadow-sm" : "border-transparent hover:bg-card/70 hover:shadow-xs",
+          active
+            ? "border-line bg-card shadow-sm"
+            : "border-transparent hover:bg-card/70 hover:shadow-xs",
         )}
       >
-        <Avatar initials={chat.initials} tone={chat.tone} image={chat.image} size="lg" online={chat.online} />
+        <Avatar
+          initials={chat.initials}
+          tone={chat.tone}
+          image={chat.image}
+          size="lg"
+          online={chat.online}
+        />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <span className={cn("truncate text-md", unread ? "font-semibold" : "font-medium")}>{chat.title}</span>
+            <span
+              className={cn(
+                "truncate text-md",
+                unread ? "font-semibold" : "font-medium",
+              )}
+            >
+              {chat.title}
+            </span>
             <time
               dateTime={chat.lastActivityAt}
               className={cn(
@@ -48,7 +68,13 @@ export function ChatListItem({ chat, active, search, typingLabel }: ChatListItem
           <span className="flex items-center gap-2 text-base">
             <ChatPreviewLine chat={chat} typingLabel={typingLabel} />
             <span className="ml-auto shrink-0">
-              {unread ? <Badge count={chat.unread} tone="accent" label="unread messages" /> : null}
+              {unread ? (
+                <Badge
+                  count={chat.unread}
+                  tone="accent"
+                  label="unread messages"
+                />
+              ) : null}
             </span>
           </span>
         </span>

@@ -2,7 +2,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function RoomLoading() {
   return (
-    <div className="flex min-w-0 flex-1" aria-busy="true" aria-label="Loading room">
+    <div
+      className="flex min-w-0 flex-1"
+      aria-busy="true"
+      aria-label="Loading room"
+    >
       <div className="flex w-72 shrink-0 flex-col gap-3 border-r border-line bg-surface p-4 max-md:hidden xl:w-80">
         <Skeleton className="h-24 w-full rounded-lg" />
         <Skeleton className="h-6 w-40" />

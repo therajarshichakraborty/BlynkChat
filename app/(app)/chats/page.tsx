@@ -26,7 +26,12 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
       listLabel="Chat list"
       list={
         <Suspense fallback={<ChatListSkeleton />}>
-          <ChatListPane userId={user.id} filter={filter} query={q} activeId={null} />
+          <ChatListPane
+            userId={user.id}
+            filter={filter}
+            query={q}
+            activeId={null}
+          />
         </Suspense>
       }
     >

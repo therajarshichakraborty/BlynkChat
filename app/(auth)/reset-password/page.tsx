@@ -14,7 +14,9 @@ type ResetPasswordPageProps = {
   searchParams: Promise<{ token?: string; error?: string }>;
 };
 
-export default async function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {
+export default async function ResetPasswordPage({
+  searchParams,
+}: ResetPasswordPageProps) {
   const { token, error } = await searchParams;
   const valid = Boolean(token) && !error;
 
@@ -25,7 +27,10 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
       footer={
         <>
           Back to{" "}
-          <Link href="/login" className="font-medium text-accent-text hover:underline">
+          <Link
+            href="/login"
+            className="font-medium text-accent-text hover:underline"
+          >
             log in
           </Link>
         </>

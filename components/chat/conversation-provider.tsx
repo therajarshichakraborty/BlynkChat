@@ -23,10 +23,20 @@ import {
 } from "@/lib/actions/messages";
 import { useTypists } from "@/lib/hooks/use-typists";
 import { useRealtime } from "@/lib/realtime-client";
-import { sendTypingSignal, typingLabel as labelFor, typingThrottleMs, type Typist } from "@/lib/utils/typing";
+import {
+  sendTypingSignal,
+  typingLabel as labelFor,
+  typingThrottleMs,
+  type Typist,
+} from "@/lib/utils/typing";
 import type { ConversationView, PresenceView } from "@/types/conversation";
 import type { MessagePage, MessageView, SenderView } from "@/types/message";
-import { threadReducer, type ThreadAction, type ThreadMessage, type ThreadState } from "./thread-state";
+import {
+  threadReducer,
+  type ThreadAction,
+  type ThreadMessage,
+  type ThreadState,
+} from "./thread-state";
 
 type ConversationContextValue = {
   conversation: ConversationView;
@@ -52,7 +62,9 @@ type ConversationContextValue = {
   remove: (messageId: string, scope: "me" | "everyone") => void;
 };
 
-const ConversationContext = createContext<ConversationContextValue | null>(null);
+const ConversationContext = createContext<ConversationContextValue | null>(
+  null,
+);
 
 type ConversationProviderProps = {
   conversation: ConversationView;
@@ -67,17 +79,25 @@ function newClientId() {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export function ConversationProvider({ conversation, me, initialPage, children }: ConversationProviderProps) {
+export function ConversationProvider({
+  conversation,
+  me,
+  initialPage,
+  children,
+}: ConversationProviderProps) {
   const { show } = useToast();
   const [state, dispatch] = useReducer(threadReducer, {
     messages: initialPage.messages,
     nextCursor: initialPage.nextCursor,
     receipts: conversation.receipts,
   });
-  const [messages, addOptimistic] = useOptimistic(state.messages, (list: ThreadMessage[], draft: ThreadMessage) => [
-    ...list.filter((message) => message.clientId !== draft.clientId),
-    draft,
-  ]);
+  const [messages, addOptimistic] = useOptimistic(
+    state.messages,
+    (list: ThreadMessage[], draft: ThreadMessage) => [
+      ...list.filter((message) => message.clientId !== draft.clientId),
+      draft,
+    ],
+  );
   const [loadingOlder, startLoading] = useTransition();
   const [presence, setPresence] = useState(conversation.presence);
   const [replyingTo, setReplyingTo] = useState<MessageView | null>(null);
@@ -97,7 +117,10 @@ export function ConversationProvider({ conversation, me, initialPage, children }
   const loadOlder = useCallback(() => {
     if (!cursor) return;
     startLoading(async () => {
-      const result = await loadOlderMessages({ conversationId: conversation.id, cursor });
+      const result = await loadOlderMessages({
+        conversationId: conversation.id,
+        cursor,
+      });
       if (result.ok) dispatch({ type: "older", page: result.data });
       else show(result.error.message);
     });
@@ -109,15 +132,19 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       startTransition(() => {
         if (result.ok) {
           dispatch({ type: "upsert", message: result.data });
-        } else if (result.error.code === "NOT_FOUND") dispatch({ type: "hide", messageId });
+        } else if (result.error.code === "NOT_FOUND")
+          dispatch({ type: "hide", messageId });
       });
     });
   }
 
   function refreshLatest() {
     startTransition(async () => {
-      const result = await loadLatestMessages({ conversationId: conversation.id });
-      if (result.ok) startTransition(() => dispatch({ type: "latest", page: result.data }));
+      const result = await loadLatestMessages({
+        conversationId: conversation.id,
+      });
+      if (result.ok)
+        startTransition(() => dispatch({ type: "latest", page: result.data }));
     });
   }
 
@@ -127,12 +154,22 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       return;
     }
     if (event.type === "presence") {
-      if (event.data.userId === conversation.peer?.id && conversation.blocked === "none") {
-        setPresence({ online: event.data.online, lastSeenAt: event.data.lastSeenAt ?? presence?.lastSeenAt ?? null });
+      if (
+        event.data.userId === conversation.peer?.id &&
+        conversation.blocked === "none"
+      ) {
+        setPresence({
+          online: event.data.online,
+          lastSeenAt: event.data.lastSeenAt ?? presence?.lastSeenAt ?? null,
+        });
       }
       return;
     }
-    if (!("conversationId" in event.data) || event.data.conversationId !== conversation.id) return;
+    if (
+      !("conversationId" in event.data) ||
+      event.data.conversationId !== conversation.id
+    )
+      return;
     switch (event.type) {
       case "receipt.updated":
         if (event.data.userId !== me.id) {
@@ -140,7 +177,9 @@ export function ConversationProvider({ conversation, me, initialPage, children }
             type: "receipt",
             receipt: {
               userId: event.data.userId,
-              lastReadAt: conversation.receiptsEnabled ? event.data.lastReadAt : null,
+              lastReadAt: conversation.receiptsEnabled
+                ? event.data.lastReadAt
+                : null,
               lastDeliveredAt: event.data.lastDeliveredAt,
             },
           });
@@ -172,7 +211,10 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       startTransition(() => {
         if (result.ok) dispatch({ type: "upsert", message: result.data });
         else {
-          dispatch({ type: "failed", message: { ...draft, pending: "failed" } });
+          dispatch({
+            type: "failed",
+            message: { ...draft, pending: "failed" },
+          });
           show(result.error.message);
         }
       });
@@ -193,7 +235,12 @@ export function ConversationProvider({ conversation, me, initialPage, children }
       editedAt: null,
       deleted: false,
       replyTo: reply
-        ? { id: reply.id, author: reply.sender?.id === me.id ? "You" : (reply.sender?.name ?? ""), text: reply.body }
+        ? {
+            id: reply.id,
+            author:
+              reply.sender?.id === me.id ? "You" : (reply.sender?.name ?? ""),
+            text: reply.body,
+          }
         : null,
       pending: "sending",
     };
@@ -203,7 +250,10 @@ export function ConversationProvider({ conversation, me, initialPage, children }
 
   function retry(message: ThreadMessage) {
     dispatch({ type: "discard", clientId: message.clientId ?? "" });
-    deliver({ ...message, pending: "sending", createdAt: new Date().toISOString() }, message.replyTo?.id);
+    deliver(
+      { ...message, pending: "sending", createdAt: new Date().toISOString() },
+      message.replyTo?.id,
+    );
   }
 
   function saveEdit(messageId: string, body: string) {
@@ -257,6 +307,9 @@ export function ConversationProvider({ conversation, me, initialPage, children }
 
 export function useConversation() {
   const value = use(ConversationContext);
-  if (!value) throw new Error("useConversation must be used inside ConversationProvider.");
+  if (!value)
+    throw new Error(
+      "useConversation must be used inside ConversationProvider.",
+    );
   return value;
 }

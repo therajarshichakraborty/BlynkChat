@@ -21,10 +21,14 @@ export default async function JoinPage({ params }: JoinPageProps) {
   const user = await requireUser();
   const { code } = await params;
   const invite = await getInvite(user.id, code);
-  if (invite?.status === "member") redirect(`/chats/${invite.conversationId}` as Route);
+  if (invite?.status === "member")
+    redirect(`/chats/${invite.conversationId}` as Route);
 
   return (
-    <main id="main" className="grid flex-1 place-items-center overflow-y-auto bg-surface p-4">
+    <main
+      id="main"
+      className="grid flex-1 place-items-center overflow-y-auto bg-surface p-4"
+    >
       {invite ? (
         <JoinGroupCard code={code} invite={invite} />
       ) : (

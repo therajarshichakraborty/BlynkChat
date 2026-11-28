@@ -2,7 +2,8 @@ import type { Tone } from "./tone";
 
 export type MessageKindView = "text" | "system";
 
-export type DeliveryStatus = "sending" | "sent" | "delivered" | "read" | "failed";
+export type DeliveryStatus =
+  "sending" | "sent" | "delivered" | "read" | "failed";
 
 export type SenderView = {
   id: string;

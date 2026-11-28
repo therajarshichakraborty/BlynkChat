@@ -8,7 +8,12 @@ type ComposerBannerProps = {
   onCancel: () => void;
 };
 
-export function ComposerBanner({ icon, title, text, onCancel }: ComposerBannerProps) {
+export function ComposerBanner({
+  icon,
+  title,
+  text,
+  onCancel,
+}: ComposerBannerProps) {
   return (
     <div className="flex animate-fade-in items-center gap-3 rounded-t-2xl border-b border-line bg-surface/60 px-3 py-2">
       <span className="text-accent-text">{icon}</span>

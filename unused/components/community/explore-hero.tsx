@@ -26,16 +26,23 @@ export function ExploreHero({ featured, query }: ExploreHeroProps) {
           <CompassIcon size={15} />
           Explore
         </span>
-        <h1 id="explore-title" className="mt-5 text-4xl font-semibold md:text-5xl">
+        <h1
+          id="explore-title"
+          className="mt-5 text-4xl font-semibold md:text-5xl"
+        >
           Find your people.
           <br />
           <span className="text-accent-text">Build together.</span>
         </h1>
         <p className="mt-4 max-w-xl text-md text-muted md:text-lg">
-          Join communities with rooms for every topic, announcements that actually get read, and
-          groups that stay in sync.
+          Join communities with rooms for every topic, announcements that
+          actually get read, and groups that stay in sync.
         </p>
-        <form action="/communities" role="search" className="mt-6 flex w-full max-w-xl flex-wrap gap-3">
+        <form
+          action="/communities"
+          role="search"
+          className="mt-6 flex w-full max-w-xl flex-wrap gap-3"
+        >
           <SearchInput
             label="Search all communities"
             name="q"
@@ -49,7 +56,10 @@ export function ExploreHero({ featured, query }: ExploreHeroProps) {
           </Button>
         </form>
       </div>
-      <ul aria-label="Trending now" className="flex flex-col gap-3 max-xl:hidden">
+      <ul
+        aria-label="Trending now"
+        className="flex flex-col gap-3 max-xl:hidden"
+      >
         {featured.map((community, index) => (
           <li
             key={community.id}
@@ -58,10 +68,20 @@ export function ExploreHero({ featured, query }: ExploreHeroProps) {
               offsets[index % offsets.length],
             )}
           >
-            <Avatar initials={community.initials} tone={community.tone} image={community.image} size="lg" shape="square" />
+            <Avatar
+              initials={community.initials}
+              tone={community.tone}
+              image={community.image}
+              size="lg"
+              shape="square"
+            />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-md font-semibold">{community.name}</span>
-              <span className="truncate text-sm text-muted">{community.highlight}</span>
+              <span className="truncate text-md font-semibold">
+                {community.name}
+              </span>
+              <span className="truncate text-sm text-muted">
+                {community.highlight}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1 text-sm text-muted">
               <UsersIcon size={15} />

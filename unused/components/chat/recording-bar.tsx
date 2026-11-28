@@ -9,7 +9,11 @@ type RecordingBarProps = {
   onSend: () => void;
 };
 
-export function RecordingBar({ elapsedMs, onCancel, onSend }: RecordingBarProps) {
+export function RecordingBar({
+  elapsedMs,
+  onCancel,
+  onSend,
+}: RecordingBarProps) {
   return (
     <div
       role="status"
@@ -20,7 +24,10 @@ export function RecordingBar({ elapsedMs, onCancel, onSend }: RecordingBarProps)
         <TrashIcon size={19} />
       </IconButton>
       <span className="flex flex-1 items-center gap-2.5 px-2 text-md">
-        <span className="size-2.5 animate-pulse rounded-full bg-danger" aria-hidden="true" />
+        <span
+          className="size-2.5 animate-pulse rounded-full bg-danger"
+          aria-hidden="true"
+        />
         <span className="tabular-nums">{formatDuration(elapsedMs)}</span>
         <span className="text-sm text-muted">Recording voice message…</span>
       </span>

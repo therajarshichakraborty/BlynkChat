@@ -15,8 +15,15 @@ function downsample(levels: number[]) {
   const bucket = levels.length / barCount;
   const peak = Math.max(...levels, 0.01);
   return Array.from({ length: barCount }, (_, index) => {
-    const slice = levels.slice(Math.floor(index * bucket), Math.max(Math.floor((index + 1) * bucket), Math.floor(index * bucket) + 1));
-    const average = slice.reduce((sum, value) => sum + value, 0) / Math.max(1, slice.length);
+    const slice = levels.slice(
+      Math.floor(index * bucket),
+      Math.max(
+        Math.floor((index + 1) * bucket),
+        Math.floor(index * bucket) + 1,
+      ),
+    );
+    const average =
+      slice.reduce((sum, value) => sum + value, 0) / Math.max(1, slice.length);
     return Math.round(3 + (average / peak) * 19);
   });
 }
@@ -100,7 +107,15 @@ export function useVoiceRecorder() {
         const durationMs = Date.now() - startedRef.current;
         const waveform = downsample(levelsRef.current);
         cleanup();
-        resolve(chunks.length > 0 ? { blob: new Blob(chunks, { type: "audio/webm" }), durationMs, waveform } : null);
+        resolve(
+          chunks.length > 0
+            ? {
+                blob: new Blob(chunks, { type: "audio/webm" }),
+                durationMs,
+                waveform,
+              }
+            : null,
+        );
       };
       recorder.stop();
     });

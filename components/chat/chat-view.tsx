@@ -1,7 +1,15 @@
 import { notFound } from "next/navigation";
 import { GroupManage } from "@/components/group/group-manage";
-import { SidePanel, SidePanelProvider, SidePanelToggle } from "@/components/shell/side-panel";
-import { getConversation, getConversationInfo, getMessagePage } from "@/lib/data/chats";
+import {
+  SidePanel,
+  SidePanelProvider,
+  SidePanelToggle,
+} from "@/components/shell/side-panel";
+import {
+  getConversation,
+  getConversationInfo,
+  getMessagePage,
+} from "@/lib/data/chats";
 import { getProfile } from "@/lib/data/users";
 import { ChatHeader } from "./chat-header";
 import { Conversation } from "./conversation";
@@ -23,13 +31,22 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
     getConversationInfo(userId, conversationId),
     getProfile(userId),
   ]);
-  const panelLabel = conversation.kind === "direct" ? "contact info" : "group info";
+  const panelLabel =
+    conversation.kind === "direct" ? "contact info" : "group info";
 
   return (
     <SidePanelProvider>
-      <ConversationProvider key={conversation.id} conversation={conversation} me={me} initialPage={page}>
+      <ConversationProvider
+        key={conversation.id}
+        conversation={conversation}
+        me={me}
+        initialPage={page}
+      >
         <main id="main" className="flex min-w-0 flex-1">
-          <section aria-label={`Conversation with ${conversation.title}`} className="flex min-w-0 flex-1 flex-col">
+          <section
+            aria-label={`Conversation with ${conversation.title}`}
+            className="flex min-w-0 flex-1 flex-col"
+          >
             <ChatHeader conversation={conversation}>
               <SidePanelToggle label={panelLabel} />
             </ChatHeader>

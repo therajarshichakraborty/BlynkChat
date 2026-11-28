@@ -16,7 +16,14 @@ type IconLinkProps = {
   className?: string;
 };
 
-export function IconLink({ href, label, children, variant, size, className }: IconLinkProps) {
+export function IconLink({
+  href,
+  label,
+  children,
+  variant,
+  size,
+  className,
+}: IconLinkProps) {
   return (
     <Link
       href={href}

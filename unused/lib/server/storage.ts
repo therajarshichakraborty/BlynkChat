@@ -18,7 +18,10 @@ export function resolveStoragePath(relative: string) {
 
 export async function saveFile(contents: Buffer, extension: string) {
   const now = new Date();
-  const folder = path.posix.join(String(now.getUTCFullYear()), String(now.getUTCMonth() + 1).padStart(2, "0"));
+  const folder = path.posix.join(
+    String(now.getUTCFullYear()),
+    String(now.getUTCMonth() + 1).padStart(2, "0"),
+  );
   const name = `${randomBytes(16).toString("hex")}${extension ? `.${extension}` : ""}`;
   const relative = path.posix.join(folder, name);
   await mkdir(resolveStoragePath(folder), { recursive: true });
@@ -38,7 +41,10 @@ export async function fileSize(relative: string) {
   }
 }
 
-export function readStream(relative: string, range?: { start: number; end: number }) {
+export function readStream(
+  relative: string,
+  range?: { start: number; end: number },
+) {
   const stream = createReadStream(resolveStoragePath(relative), range);
   return Readable.toWeb(stream) as ReadableStream<Uint8Array>;
 }

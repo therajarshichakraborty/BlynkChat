@@ -19,7 +19,9 @@ type ProfileFormProps = {
 export function ProfileForm({ name, username, bio }: ProfileFormProps) {
   const [values, setValues] = useState({ name, username, bio });
   const [saved, setSaved] = useState(values);
-  const [errors, setErrors] = useState<{ name?: string; username?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; username?: string }>(
+    {},
+  );
   const [status, setStatus] = useState("");
   const [pending, startTransition] = useTransition();
   const dirty = JSON.stringify(values) !== JSON.stringify(saved);
@@ -42,10 +44,18 @@ export function ProfileForm({ name, username, bio }: ProfileFormProps) {
       const result = await saveProfile(parsed.data);
       if (!result.ok) {
         const fields = result.error.fields ?? {};
-        setErrors({ name: fields.name, username: fields.username ?? (fields.name ? undefined : result.error.message) });
+        setErrors({
+          name: fields.name,
+          username:
+            fields.username ?? (fields.name ? undefined : result.error.message),
+        });
         return;
       }
-      const next = { name: result.data.name, username: result.data.username, bio: result.data.bio };
+      const next = {
+        name: result.data.name,
+        username: result.data.username,
+        bio: result.data.bio,
+      };
       setValues(next);
       setSaved(next);
       setStatus("Profile saved");
@@ -53,7 +63,11 @@ export function ProfileForm({ name, username, bio }: ProfileFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5 py-4">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex flex-col gap-5 py-4"
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           id="profile-name"
@@ -82,12 +96,20 @@ export function ProfileForm({ name, username, bio }: ProfileFormProps) {
       />
       <div className="flex items-center justify-end gap-3">
         {status ? (
-          <p role="status" className="mr-auto inline-flex items-center gap-1.5 text-sm text-success-text">
+          <p
+            role="status"
+            className="mr-auto inline-flex items-center gap-1.5 text-sm text-success-text"
+          >
             <CheckIcon size={16} />
             {status}
           </p>
         ) : null}
-        <Button type="submit" shape="rounded" disabled={!dirty || pending} aria-busy={pending}>
+        <Button
+          type="submit"
+          shape="rounded"
+          disabled={!dirty || pending}
+          aria-busy={pending}
+        >
           {pending ? <Spinner /> : null}
           Save changes
         </Button>

@@ -16,7 +16,8 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-accent-solid text-on-accent shadow-accent inset-shadow-[0_1px_0_rgba(255,255,255,0.18)] hover:bg-accent hover:shadow-md disabled:shadow-none",
   dark: "bg-inverse text-on-inverse shadow-sm inset-shadow-[0_1px_0_rgba(255,255,255,0.12)] hover:bg-inverse/90 hover:shadow-md",
-  outline: "border border-line bg-card text-fg shadow-xs hover:border-line-strong hover:bg-surface",
+  outline:
+    "border border-line bg-card text-fg shadow-xs hover:border-line-strong hover:bg-surface",
   ghost: "text-fg hover:bg-raised",
   soft: "bg-accent-soft text-accent-text hover:bg-accent-line/60",
 };

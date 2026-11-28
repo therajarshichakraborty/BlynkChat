@@ -2,7 +2,12 @@ import { z } from "zod";
 
 export const maxUploadBytes = 10 * 1024 * 1024;
 
-export const imageMimes = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
+export const imageMimes = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+] as const;
 
 export const voiceMimes = ["audio/webm"] as const;
 
@@ -32,7 +37,12 @@ export const uploadMetaSchema = z.object({
   kind: uploadKindSchema,
   width: z.coerce.number().int().min(1).max(20000).optional(),
   height: z.coerce.number().int().min(1).max(20000).optional(),
-  durationMs: z.coerce.number().int().min(0).max(30 * 60 * 1000).optional(),
+  durationMs: z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(30 * 60 * 1000)
+    .optional(),
   waveform: z.array(z.number().min(0).max(32)).max(64).optional(),
 });
 

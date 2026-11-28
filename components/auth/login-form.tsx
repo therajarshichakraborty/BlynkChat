@@ -16,7 +16,10 @@ import { SubmitButton } from "./submit-button";
 function signInWith({ identifier, password }: LoginValues) {
   return identifier.includes("@")
     ? authClient.signIn.email({ email: identifier, password })
-    : authClient.signIn.username({ username: identifier.toLowerCase(), password });
+    : authClient.signIn.username({
+        username: identifier.toLowerCase(),
+        password,
+      });
 }
 
 type LoginFormProps = {
@@ -25,14 +28,18 @@ type LoginFormProps = {
 
 export function LoginForm({ redirectTo }: LoginFormProps) {
   const router = useRouter();
-  const [values, setValues] = useState<LoginValues>({ identifier: "", password: "" });
+  const [values, setValues] = useState<LoginValues>({
+    identifier: "",
+    password: "",
+  });
   const [errors, setErrors] = useState<FieldErrors<LoginValues>>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
 
   function update(field: keyof LoginValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+    if (errors[field])
+      setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -78,7 +85,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         autoComplete="current-password"
         placeholder="Your password"
         labelAction={
-          <Link href="/forgot-password" className="text-sm font-medium text-accent-text hover:underline">
+          <Link
+            href="/forgot-password"
+            className="text-sm font-medium text-accent-text hover:underline"
+          >
             Forgot password?
           </Link>
         }

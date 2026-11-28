@@ -20,7 +20,9 @@ export function SplitView({ list, children, listLabel, open }: SplitViewProps) {
       >
         {list}
       </aside>
-      <div className={cn("flex min-w-0 flex-1", !open && "max-md:hidden")}>{children}</div>
+      <div className={cn("flex min-w-0 flex-1", !open && "max-md:hidden")}>
+        {children}
+      </div>
     </>
   );
 }

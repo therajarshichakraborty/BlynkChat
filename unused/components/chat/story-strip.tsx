@@ -9,7 +9,10 @@ type StoryStripProps = {
 
 export function StoryStrip({ me, people }: StoryStripProps) {
   return (
-    <section aria-label="Stories" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:hidden">
+    <section
+      aria-label="Stories"
+      className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:hidden"
+    >
       <ul className="flex gap-4">
         <li className="flex w-16 shrink-0 flex-col items-center gap-1.5">
           <span className="relative rounded-full p-0.5 ring-2 ring-line">
@@ -21,11 +24,21 @@ export function StoryStrip({ me, people }: StoryStripProps) {
           <span className="text-xs">Your story</span>
         </li>
         {people.map((person) => (
-          <li key={person.id} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
+          <li
+            key={person.id}
+            className="flex w-16 shrink-0 flex-col items-center gap-1.5"
+          >
             <span className="rounded-full p-0.5 ring-2 ring-accent">
-              <Avatar initials={person.initials} tone={person.tone} size="xl" label={`${person.firstName}'s story`} />
+              <Avatar
+                initials={person.initials}
+                tone={person.tone}
+                size="xl"
+                label={`${person.firstName}'s story`}
+              />
             </span>
-            <span className="max-w-full truncate text-xs">{person.firstName}</span>
+            <span className="max-w-full truncate text-xs">
+              {person.firstName}
+            </span>
           </li>
         ))}
       </ul>

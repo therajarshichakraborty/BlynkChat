@@ -28,7 +28,8 @@ export function SignupForm() {
 
   function update(field: keyof SignupValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+    if (errors[field])
+      setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -42,7 +43,12 @@ export function SignupForm() {
     setErrors({});
     const { username, email, password } = parsed.data;
     startTransition(async () => {
-      const { error } = await authClient.signUp.email({ email, password, name: username, username });
+      const { error } = await authClient.signUp.email({
+        email,
+        password,
+        name: username,
+        username,
+      });
       if (error) {
         if (error.code === "USERNAME_IS_ALREADY_TAKEN") {
           setErrors({ username: signUpErrorMessage(error) });

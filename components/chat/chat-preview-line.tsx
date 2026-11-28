@@ -8,7 +8,11 @@ type ChatPreviewLineProps = {
 
 export function ChatPreviewLine({ chat, typingLabel }: ChatPreviewLineProps) {
   if (typingLabel) {
-    return <span className="truncate font-medium text-accent-text">{typingLabel}</span>;
+    return (
+      <span className="truncate font-medium text-accent-text">
+        {typingLabel}
+      </span>
+    );
   }
 
   const { preview } = chat;
@@ -17,7 +21,13 @@ export function ChatPreviewLine({ chat, typingLabel }: ChatPreviewLineProps) {
   }
 
   return (
-    <span className={cn("min-w-0 truncate text-muted", chat.unread > 0 && "text-fg", preview.kind === "deleted" && "italic")}>
+    <span
+      className={cn(
+        "min-w-0 truncate text-muted",
+        chat.unread > 0 && "text-fg",
+        preview.kind === "deleted" && "italic",
+      )}
+    >
       {preview.author ? `${preview.author}: ` : ""}
       {preview.text}
     </span>

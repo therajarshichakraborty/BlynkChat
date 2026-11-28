@@ -14,18 +14,24 @@ const options = [
   {
     value: "private",
     title: "Private group",
-    description: "Only people you invite can find and join. Best for teams and close friends.",
+    description:
+      "Only people you invite can find and join. Best for teams and close friends.",
     icon: LockIcon,
   },
   {
     value: "public",
     title: "Public group",
-    description: "Anyone with the link can request to join. Great for clubs and open projects.",
+    description:
+      "Anyone with the link can request to join. Great for clubs and open projects.",
     icon: GlobeIcon,
   },
 ] as const;
 
-export function GroupPrivacyStep({ visibility, onChange, summary }: GroupPrivacyStepProps) {
+export function GroupPrivacyStep({
+  visibility,
+  onChange,
+  summary,
+}: GroupPrivacyStepProps) {
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-3 text-md font-medium">Who can join?</legend>
@@ -36,7 +42,9 @@ export function GroupPrivacyStep({ visibility, onChange, summary }: GroupPrivacy
             key={value}
             className={cn(
               "flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors duration-150 has-focus-visible:ring-4 has-focus-visible:ring-ring",
-              checked ? "border-accent bg-accent-soft" : "border-line hover:bg-surface",
+              checked
+                ? "border-accent bg-accent-soft"
+                : "border-line hover:bg-surface",
             )}
           >
             <input
@@ -50,7 +58,9 @@ export function GroupPrivacyStep({ visibility, onChange, summary }: GroupPrivacy
             <span
               className={cn(
                 "inline-grid size-10 shrink-0 place-items-center rounded-md",
-                checked ? "bg-accent-solid text-on-accent" : "bg-raised text-muted",
+                checked
+                  ? "bg-accent-solid text-on-accent"
+                  : "bg-raised text-muted",
               )}
             >
               <OptionIcon size={18} />
@@ -62,7 +72,9 @@ export function GroupPrivacyStep({ visibility, onChange, summary }: GroupPrivacy
           </label>
         );
       })}
-      <p className="mt-2 rounded-md bg-surface px-4 py-3 text-sm text-muted">{summary}</p>
+      <p className="mt-2 rounded-md bg-surface px-4 py-3 text-sm text-muted">
+        {summary}
+      </p>
     </fieldset>
   );
 }

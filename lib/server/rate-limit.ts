@@ -3,7 +3,9 @@ import { ServiceError } from "./errors";
 
 type Bucket = { hits: number[] };
 
-const globalForLimits = globalThis as typeof globalThis & { relayRateLimits?: Map<string, Bucket> };
+const globalForLimits = globalThis as typeof globalThis & {
+  relayRateLimits?: Map<string, Bucket>;
+};
 const buckets = globalForLimits.relayRateLimits ?? new Map<string, Bucket>();
 globalForLimits.relayRateLimits = buckets;
 
@@ -29,9 +31,17 @@ export function consume(key: string, limit: number, windowMs: number) {
 }
 
 export const limits = {
-  send: { limit: 20, windowMs: 10_000, message: "You are sending messages too quickly. Wait a few seconds." },
+  send: {
+    limit: 20,
+    windowMs: 10_000,
+    message: "You are sending messages too quickly. Wait a few seconds.",
+  },
   typing: { limit: 1, windowMs: 3_000, message: "" },
-  action: { limit: 60, windowMs: 60_000, message: "Too many requests. Slow down a little." },
+  action: {
+    limit: 60,
+    windowMs: 60_000,
+    message: "Too many requests. Slow down a little.",
+  },
 } as const;
 
 export function assertWithinLimit(kind: keyof typeof limits, userId: string) {

@@ -1,6 +1,9 @@
 import { hub } from "@/lib/server/realtime/hub";
 import { markDisconnected, markOnline } from "@/lib/server/services/presence";
-import { markAllDelivered, noteDelivered } from "@/lib/server/services/receipts";
+import {
+  markAllDelivered,
+  noteDelivered,
+} from "@/lib/server/services/receipts";
 import { getSessionUser } from "@/lib/server/session";
 import type { RealtimeEvent } from "@/types/realtime";
 
@@ -19,7 +22,10 @@ export async function GET(request: Request) {
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const url = new URL(request.url);
-  const lastEventId = request.headers.get("last-event-id") || url.searchParams.get("lastEventId") || null;
+  const lastEventId =
+    request.headers.get("last-event-id") ||
+    url.searchParams.get("lastEventId") ||
+    null;
   const encoder = new TextEncoder();
   let close = () => undefined as void;
 
@@ -57,19 +63,31 @@ export async function GET(request: Request) {
         userId: user.id,
         send: (event) => {
           write(serialize(event));
-          if (event.type === "message.created" && event.data.senderId !== user.id) {
+          if (
+            event.type === "message.created" &&
+            event.data.senderId !== user.id
+          ) {
             noteDelivered(user.id, event.data.conversationId);
           }
         },
       });
-      void markAllDelivered(user.id).catch((error: unknown) => console.error("[relay:receipts]", error));
-      void markOnline(user.id, hub.connectionsFor(user.id) === 1).catch((error: unknown) =>
-        console.error("[relay:presence]", error),
+      void markAllDelivered(user.id).catch((error: unknown) =>
+        console.error("[relay:receipts]", error),
+      );
+      void markOnline(user.id, hub.connectionsFor(user.id) === 1).catch(
+        (error: unknown) => console.error("[relay:presence]", error),
       );
 
       if (lastEventId) {
         const missed = await hub.missedSince(user.id, lastEventId);
-        if (missed === null) write(serialize({ id: "", type: "resync", data: { reason: "Missed events expired." } }));
+        if (missed === null)
+          write(
+            serialize({
+              id: "",
+              type: "resync",
+              data: { reason: "Missed events expired." },
+            }),
+          );
         else for (const event of missed) write(serialize(event));
       }
 

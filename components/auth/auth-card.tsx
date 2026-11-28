@@ -8,7 +8,12 @@ type AuthCardProps = {
   footer: ReactNode;
 };
 
-export function AuthCard({ title, description, children, footer }: AuthCardProps) {
+export function AuthCard({
+  title,
+  description,
+  children,
+  footer,
+}: AuthCardProps) {
   return (
     <section
       aria-labelledby="auth-title"
@@ -20,7 +25,9 @@ export function AuthCard({ title, description, children, footer }: AuthCardProps
       </h1>
       <p className="mt-1.5 text-base text-muted">{description}</p>
       <div className="mt-7">{children}</div>
-      <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">{footer}</p>
+      <p className="mt-6 border-t border-line pt-5 text-center text-sm text-muted">
+        {footer}
+      </p>
     </section>
   );
 }

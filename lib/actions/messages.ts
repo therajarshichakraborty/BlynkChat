@@ -19,16 +19,25 @@ import {
   type SendMessageValues,
 } from "@/lib/validation/messages";
 
-export async function loadOlderMessages(input: { conversationId: string; cursor: string }) {
-  return runAction(loadOlderSchema, input, (userId, data) => listMessages(userId, data.conversationId, data.cursor));
+export async function loadOlderMessages(input: {
+  conversationId: string;
+  cursor: string;
+}) {
+  return runAction(loadOlderSchema, input, (userId, data) =>
+    listMessages(userId, data.conversationId, data.cursor),
+  );
 }
 
 export async function loadLatestMessages(input: { conversationId: string }) {
-  return runAction(conversationIdSchema, input, (userId, data) => listMessages(userId, data.conversationId));
+  return runAction(conversationIdSchema, input, (userId, data) =>
+    listMessages(userId, data.conversationId),
+  );
 }
 
 export async function fetchMessage(input: { messageId: string }) {
-  return runAction(messageIdSchema, input, (userId, data) => getMessageView(userId, data.messageId));
+  return runAction(messageIdSchema, input, (userId, data) =>
+    getMessageView(userId, data.messageId),
+  );
 }
 
 export async function sendMessage(input: SendMessageValues) {
@@ -45,7 +54,10 @@ export async function editMessage(input: { messageId: string; body: string }) {
   });
 }
 
-export async function deleteMessage(input: { messageId: string; scope: "me" | "everyone" }) {
+export async function deleteMessage(input: {
+  messageId: string;
+  scope: "me" | "everyone";
+}) {
   return runAction(deleteMessageSchema, input, async (userId, data) => {
     if (data.scope === "me") {
       await deleteMessageForMe(userId, data.messageId);

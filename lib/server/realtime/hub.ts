@@ -3,7 +3,13 @@ import { Client } from "pg";
 import type { RealtimeEvent } from "@/types/realtime";
 import { db } from "../db";
 import { env } from "../env";
-import { channel, isEnvelope, toClientEvent, type Audience, type Envelope } from "./envelope";
+import {
+  channel,
+  isEnvelope,
+  toClientEvent,
+  type Audience,
+  type Envelope,
+} from "./envelope";
 
 export type Subscriber = {
   userId: string;
@@ -25,7 +31,8 @@ class RealtimeHub {
   private queue: Promise<void> = Promise.resolve();
 
   ensureListening() {
-    if (this.client || this.connecting) return this.connecting ?? Promise.resolve();
+    if (this.client || this.connecting)
+      return this.connecting ?? Promise.resolve();
     this.connecting = this.connect().finally(() => {
       this.connecting = null;
     });
@@ -76,7 +83,8 @@ class RealtimeHub {
     if (!isEnvelope(parsed)) return;
     if (!ephemeralTypes.has(parsed.type)) {
       this.buffer.push(parsed);
-      if (this.buffer.length > bufferSize) this.buffer.splice(0, this.buffer.length - bufferSize);
+      if (this.buffer.length > bufferSize)
+        this.buffer.splice(0, this.buffer.length - bufferSize);
     }
     for (const listener of this.listeners) listener(parsed);
     const envelope = parsed;
@@ -89,19 +97,26 @@ class RealtimeHub {
     const recipients = await this.resolve(envelope.audience, connected);
     const event = toClientEvent(envelope);
     for (const userId of recipients) {
-      for (const subscriber of this.subscribers.get(userId) ?? []) subscriber.send(event);
+      for (const subscriber of this.subscribers.get(userId) ?? [])
+        subscriber.send(event);
     }
   }
 
-  private async resolve(audience: Audience, connected: string[]): Promise<string[]> {
+  private async resolve(
+    audience: Audience,
+    connected: string[],
+  ): Promise<string[]> {
     try {
-      if (audience.kind === "users") return audience.userIds.filter((id) => this.subscribers.has(id));
+      if (audience.kind === "users")
+        return audience.userIds.filter((id) => this.subscribers.has(id));
       if (audience.kind === "conversation") {
         const members = await db.conversationMember.findMany({
           where: {
             conversationId: audience.conversationId,
             leftAt: null,
-            userId: { in: connected.filter((id) => !audience.except?.includes(id)) },
+            userId: {
+              in: connected.filter((id) => !audience.except?.includes(id)),
+            },
           },
           select: { userId: true },
         });
@@ -132,7 +147,8 @@ class RealtimeHub {
 
   private broadcastResync(reason: string) {
     const event: RealtimeEvent = { id: "", type: "resync", data: { reason } };
-    for (const set of this.subscribers.values()) for (const subscriber of set) subscriber.send(event);
+    for (const set of this.subscribers.values())
+      for (const subscriber of set) subscriber.send(event);
   }
 
   private subscriberCount() {
@@ -147,7 +163,8 @@ class RealtimeHub {
 
   subscribe(subscriber: Subscriber) {
     void this.ensureListening();
-    const set = this.subscribers.get(subscriber.userId) ?? new Set<Subscriber>();
+    const set =
+      this.subscribers.get(subscriber.userId) ?? new Set<Subscriber>();
     set.add(subscriber);
     this.subscribers.set(subscriber.userId, set);
     return () => {
@@ -163,8 +180,13 @@ class RealtimeHub {
     };
   }
 
-  async missedSince(userId: string, lastEventId: string): Promise<RealtimeEvent[] | null> {
-    const index = this.buffer.findIndex((envelope) => envelope.id === lastEventId);
+  async missedSince(
+    userId: string,
+    lastEventId: string,
+  ): Promise<RealtimeEvent[] | null> {
+    const index = this.buffer.findIndex(
+      (envelope) => envelope.id === lastEventId,
+    );
     if (index === -1) return null;
     const pending = this.buffer.slice(index + 1);
     if (pending.length === 0) return [];
@@ -172,12 +194,17 @@ class RealtimeHub {
       where: { userId, leftAt: null },
       select: { conversationId: true },
     });
-    const conversations = new Set(memberships.map((member) => member.conversationId));
+    const conversations = new Set(
+      memberships.map((member) => member.conversationId),
+    );
     return pending
       .filter(({ audience }) => {
         if (audience.kind === "users") return audience.userIds.includes(userId);
         if (audience.kind === "conversation") {
-          return conversations.has(audience.conversationId) && !audience.except?.includes(userId);
+          return (
+            conversations.has(audience.conversationId) &&
+            !audience.except?.includes(userId)
+          );
         }
         return false;
       })
@@ -185,7 +212,9 @@ class RealtimeHub {
   }
 }
 
-const globalForHub = globalThis as typeof globalThis & { relayHub?: RealtimeHub };
+const globalForHub = globalThis as typeof globalThis & {
+  relayHub?: RealtimeHub;
+};
 
 export const hub = globalForHub.relayHub ?? new RealtimeHub();
 globalForHub.relayHub = hub;

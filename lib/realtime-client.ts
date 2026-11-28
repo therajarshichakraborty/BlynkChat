@@ -15,7 +15,12 @@ function emit(event: RealtimeEvent) {
 }
 
 function isRealtimeEvent(value: unknown): value is RealtimeEvent {
-  return typeof value === "object" && value !== null && "type" in value && "data" in value;
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    "data" in value
+  );
 }
 
 function scheduleReconnect() {
@@ -30,7 +35,9 @@ function scheduleReconnect() {
 
 function open() {
   if (source || users === 0) return;
-  const url = lastEventId ? `/api/realtime?lastEventId=${encodeURIComponent(lastEventId)}` : "/api/realtime";
+  const url = lastEventId
+    ? `/api/realtime?lastEventId=${encodeURIComponent(lastEventId)}`
+    : "/api/realtime";
   const next = new EventSource(url);
   source = next;
   next.onopen = () => {

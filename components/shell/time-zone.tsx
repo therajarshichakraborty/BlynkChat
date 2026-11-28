@@ -9,7 +9,10 @@ type TimeZoneProviderProps = {
   children: ReactNode;
 };
 
-export function TimeZoneProvider({ timeZone, children }: TimeZoneProviderProps) {
+export function TimeZoneProvider({
+  timeZone,
+  children,
+}: TimeZoneProviderProps) {
   return <TimeZoneContext value={timeZone}>{children}</TimeZoneContext>;
 }
 

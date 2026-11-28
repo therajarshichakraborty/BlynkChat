@@ -22,7 +22,14 @@ const statusLabel: Record<DeliveryStatus, string> = {
   failed: "Not sent",
 };
 
-export function MessageMeta({ time, dateTime, status, edited = false, outgoing, className }: MessageMetaProps) {
+export function MessageMeta({
+  time,
+  dateTime,
+  status,
+  edited = false,
+  outgoing,
+  className,
+}: MessageMetaProps) {
   return (
     <span
       className={cn(
@@ -34,8 +41,14 @@ export function MessageMeta({ time, dateTime, status, edited = false, outgoing, 
       {edited ? <span>edited</span> : null}
       <time dateTime={dateTime}>{time}</time>
       {outgoing && status ? (
-        <span aria-label={statusLabel[status]} role="img" className={cn(status === "delivered" && "opacity-70")}>
-          {status === "read" || status === "delivered" ? <CheckCheckIcon size={14} /> : null}
+        <span
+          aria-label={statusLabel[status]}
+          role="img"
+          className={cn(status === "delivered" && "opacity-70")}
+        >
+          {status === "read" || status === "delivered" ? (
+            <CheckCheckIcon size={14} />
+          ) : null}
           {status === "sent" ? <CheckIcon size={14} /> : null}
           {status === "sending" ? <ClockIcon size={12} /> : null}
           {status === "failed" ? <AlertCircleIcon size={13} /> : null}

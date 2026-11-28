@@ -19,7 +19,10 @@ export function useTypingMap() {
     const all = Object.values(map).flat();
     if (all.length === 0) return;
     const next = Math.min(...all.map((typist) => typist.until)) - Date.now();
-    const timer = setTimeout(() => setMap((current) => prune(current)), Math.max(50, next));
+    const timer = setTimeout(
+      () => setMap((current) => prune(current)),
+      Math.max(50, next),
+    );
     return () => clearTimeout(timer);
   }, [map]);
 
@@ -27,14 +30,19 @@ export function useTypingMap() {
     setMap((current) => ({
       ...current,
       [key]: [
-        ...activeTypists(current[key] ?? []).filter((item) => item.userId !== typist.userId),
+        ...activeTypists(current[key] ?? []).filter(
+          (item) => item.userId !== typist.userId,
+        ),
         { ...typist, until: Date.now() + typingTtlMs },
       ],
     }));
   }
 
   function remove(key: string, userId: string) {
-    setMap((current) => ({ ...current, [key]: (current[key] ?? []).filter((item) => item.userId !== userId) }));
+    setMap((current) => ({
+      ...current,
+      [key]: (current[key] ?? []).filter((item) => item.userId !== userId),
+    }));
   }
 
   return { map, add, remove };

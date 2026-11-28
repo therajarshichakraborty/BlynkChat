@@ -7,7 +7,11 @@ type SectionEyebrowProps = {
   className?: string;
 };
 
-export function SectionEyebrow({ icon, children, className }: SectionEyebrowProps) {
+export function SectionEyebrow({
+  icon,
+  children,
+  className,
+}: SectionEyebrowProps) {
   return (
     <span
       className={cn(

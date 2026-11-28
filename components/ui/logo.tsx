@@ -40,7 +40,10 @@ export function Logo({ className }: LogoProps) {
     <Link
       href="/"
       aria-label={`${siteName} home`}
-      className={cn("group/logo inline-flex items-center gap-2.5 rounded-md", className)}
+      className={cn(
+        "group/logo inline-flex items-center gap-2.5 rounded-md",
+        className,
+      )}
     >
       <LogoMark size="sm" />
       <span className="text-lg font-semibold tracking-tight">

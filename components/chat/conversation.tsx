@@ -14,10 +14,17 @@ import { SystemMessage } from "./system-message";
 import { TypingIndicator } from "./typing-indicator";
 import type { ThreadMessage } from "./thread-state";
 
-function firstUnread(messages: ThreadMessage[], lastReadAt: string | null, meId: string) {
+function firstUnread(
+  messages: ThreadMessage[],
+  lastReadAt: string | null,
+  meId: string,
+) {
   if (!lastReadAt) return { id: null, count: 0 };
   const unread = messages.filter(
-    (message) => message.createdAt > lastReadAt && message.sender?.id !== meId && message.kind !== "system",
+    (message) =>
+      message.createdAt > lastReadAt &&
+      message.sender?.id !== meId &&
+      message.kind !== "system",
   );
   return { id: unread[0]?.id ?? null, count: unread.length };
 }
@@ -37,7 +44,9 @@ export function Conversation() {
   const topRef = useRef<HTMLDivElement>(null);
   const unreadRef = useRef<HTMLLIElement>(null);
   const heightBeforeLoad = useRef<number | null>(null);
-  const [unread] = useState(() => firstUnread(messages, conversation.lastReadAt, me.id));
+  const [unread] = useState(() =>
+    firstUnread(messages, conversation.lastReadAt, me.id),
+  );
   const [highlighted, setHighlighted] = useState<string | null>(null);
   const firstId = messages[0]?.id;
   const last = messages.at(-1);
@@ -47,7 +56,8 @@ export function Conversation() {
   useLayoutEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
-    if (unreadRef.current) unreadRef.current.scrollIntoView({ block: "center" });
+    if (unreadRef.current)
+      unreadRef.current.scrollIntoView({ block: "center" });
     else container.scrollTop = container.scrollHeight;
   }, []);
 
@@ -61,8 +71,11 @@ export function Conversation() {
   useLayoutEffect(() => {
     const container = scrollRef.current;
     if (!container || !lastKey) return;
-    const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 240;
-    if (nearBottom || last?.sender?.id === me.id) container.scrollTop = container.scrollHeight;
+    const nearBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight <
+      240;
+    if (nearBottom || last?.sender?.id === me.id)
+      container.scrollTop = container.scrollHeight;
   }, [lastKey, last?.sender?.id, me.id, typists.length]);
 
   useEffect(() => {
@@ -82,7 +95,9 @@ export function Conversation() {
     return () => observer.disconnect();
   }, [loadOlder, loadingOlder, state.nextCursor]);
 
-  const lastReadable = [...messages].reverse().find((message) => !message.pending);
+  const lastReadable = [...messages]
+    .reverse()
+    .find((message) => !message.pending);
   const lastReadableId = lastReadable?.id;
   const lastMarked = useRef<string | null>(null);
 
@@ -90,12 +105,23 @@ export function Conversation() {
     const container = scrollRef.current;
     if (!container || !lastReadableId) return;
     function attempt() {
-      if (!container || !lastReadableId || lastMarked.current === lastReadableId) return;
-      if (document.visibilityState !== "visible" || !document.hasFocus()) return;
-      const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 160;
+      if (
+        !container ||
+        !lastReadableId ||
+        lastMarked.current === lastReadableId
+      )
+        return;
+      if (document.visibilityState !== "visible" || !document.hasFocus())
+        return;
+      const nearBottom =
+        container.scrollHeight - container.scrollTop - container.clientHeight <
+        160;
       if (!nearBottom) return;
       lastMarked.current = lastReadableId;
-      void markRead({ conversationId: conversation.id, messageId: lastReadableId });
+      void markRead({
+        conversationId: conversation.id,
+        messageId: lastReadableId,
+      });
     }
     const timer = setTimeout(attempt, 400);
     container.addEventListener("scroll", attempt, { passive: true });
@@ -123,7 +149,8 @@ export function Conversation() {
   }
 
   function renderMessage(message: ThreadMessage) {
-    if (message.kind === "system") return <SystemMessage key={message.id} text={message.body} />;
+    if (message.kind === "system")
+      return <SystemMessage key={message.id} text={message.body} />;
     const outgoing = message.sender?.id === me.id;
     return (
       <MessageBubble
@@ -132,7 +159,11 @@ export function Conversation() {
         showAuthor={group && !outgoing}
         timeZone={timeZone}
         highlighted={highlighted === message.id}
-        status={outgoing ? (message.pending ?? deliveryStatus(message, state.receipts)) : undefined}
+        status={
+          outgoing
+            ? (message.pending ?? deliveryStatus(message, state.receipts))
+            : undefined
+        }
         onReplyClick={jumpTo}
         actions={<MessageActions message={message} outgoing={outgoing} />}
       />
@@ -153,7 +184,9 @@ export function Conversation() {
           </p>
         ) : null}
         {messages.length === 0 ? (
-          <p className="px-6 py-16 text-center text-sm text-muted">No messages yet. Say hello.</p>
+          <p className="px-6 py-16 text-center text-sm text-muted">
+            No messages yet. Say hello.
+          </p>
         ) : (
           <MessageList
             messages={messages}
@@ -164,7 +197,11 @@ export function Conversation() {
             className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-3 py-5 md:px-6"
           >
             {typists[0] ? (
-              <TypingIndicator name={typists[0].name} initials={typists[0].initials} tone={typists[0].tone} />
+              <TypingIndicator
+                name={typists[0].name}
+                initials={typists[0].initials}
+                tone={typists[0].tone}
+              />
             ) : null}
           </MessageList>
         )}

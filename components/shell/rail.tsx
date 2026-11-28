@@ -18,22 +18,52 @@ export function Rail({ me: user }: RailProps) {
       aria-label="App"
       className="flex w-18 shrink-0 flex-col items-center gap-1.5 border-r border-line bg-surface py-4 max-md:hidden"
     >
-      <Link href="/" aria-label="BlynkChat home" className="group/logo mb-5 rounded-lg">
+      <Link
+        href="/"
+        aria-label="BlynkChat home"
+        className="group/logo mb-5 rounded-lg"
+      >
         <LogoMark />
       </Link>
-      <NavLink href="/chats" match="/chats" label="Chats" variant="rail" liveUnread>
+      <NavLink
+        href="/chats"
+        match="/chats"
+        label="Chats"
+        variant="rail"
+        liveUnread
+      >
         <MessageCircleIcon size={22} />
       </NavLink>
-      <NavLink href="/groups/new" match="/groups" label="New group" variant="rail">
+      <NavLink
+        href="/groups/new"
+        match="/groups"
+        label="New group"
+        variant="rail"
+      >
         <UsersIcon size={22} />
       </NavLink>
       <div className="mt-auto flex flex-col items-center gap-2">
         <ThemeToggle className="size-11" />
-        <NavLink href="/settings" match="/settings" label="Settings" variant="rail">
+        <NavLink
+          href="/settings"
+          match="/settings"
+          label="Settings"
+          variant="rail"
+        >
           <SettingsIcon size={22} />
         </NavLink>
-        <Link href="/settings" aria-label={`${user.name}, profile settings`} className="mt-1 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-surface transition-[box-shadow] duration-200 hover:ring-accent-line">
-          <Avatar initials={user.initials} tone={user.tone} image={user.image} size="md" online />
+        <Link
+          href="/settings"
+          aria-label={`${user.name}, profile settings`}
+          className="mt-1 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-surface transition-[box-shadow] duration-200 hover:ring-accent-line"
+        >
+          <Avatar
+            initials={user.initials}
+            tone={user.tone}
+            image={user.image}
+            size="md"
+            online
+          />
         </Link>
       </div>
     </nav>

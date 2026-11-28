@@ -27,7 +27,8 @@ export function SiteFooter() {
         <div className="flex max-w-xs flex-col gap-3">
           <Logo />
           <p className="text-sm text-muted">
-            Real-time chats, groups and communities. Private by default, fast everywhere.
+            Real-time chats, groups and communities. Private by default, fast
+            everywhere.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-10 sm:gap-16">

@@ -31,17 +31,17 @@ The seed creates `arjun`, `ananya`, `kabir`, `meera`, `rohan`, `isha`, `dev`, `a
 
 ## Scripts
 
-| Script | Purpose |
-| --- | --- |
-| `pnpm dev` | Start the development server |
-| `pnpm build` | Generate the Prisma client and build for production |
-| `pnpm typecheck` | Type check the project |
-| `pnpm lint` | Lint with zero warnings allowed |
-| `pnpm check` | Run typecheck, lint and build |
-| `pnpm db:up` | Start Postgres with Docker Compose |
-| `pnpm db:migrate` | Apply Prisma migrations |
-| `pnpm db:seed` | Seed the demo data |
-| `pnpm db:studio` | Open Prisma Studio |
+| Script            | Purpose                                             |
+| ----------------- | --------------------------------------------------- |
+| `pnpm dev`        | Start the development server                        |
+| `pnpm build`      | Generate the Prisma client and build for production |
+| `pnpm typecheck`  | Type check the project                              |
+| `pnpm lint`       | Lint with zero warnings allowed                     |
+| `pnpm check`      | Run typecheck, lint and build                       |
+| `pnpm db:up`      | Start Postgres with Docker Compose                  |
+| `pnpm db:migrate` | Apply Prisma migrations                             |
+| `pnpm db:seed`    | Seed the demo data                                  |
+| `pnpm db:studio`  | Open Prisma Studio                                  |
 
 ## Project layout
 

@@ -13,11 +13,19 @@ type GroupMembersStepProps = {
   onToggle: (id: string) => void;
 };
 
-export function GroupMembersStep({ people, selected, error, onToggle }: GroupMembersStepProps) {
+export function GroupMembersStep({
+  people,
+  selected,
+  error,
+  onToggle,
+}: GroupMembersStepProps) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const visible = people.filter(
-    (user) => !needle || user.name.toLowerCase().includes(needle) || user.username.includes(needle),
+    (user) =>
+      !needle ||
+      user.name.toLowerCase().includes(needle) ||
+      user.username.includes(needle),
   );
   const chosen = people.filter((user) => selected.includes(user.id));
 
@@ -30,7 +38,11 @@ export function GroupMembersStep({ people, selected, error, onToggle }: GroupMem
       {chosen.length > 0 ? (
         <ul aria-label="Selected members" className="flex flex-wrap gap-2">
           {chosen.map((user) => (
-            <MemberChip key={user.id} user={user} onRemove={() => onToggle(user.id)} />
+            <MemberChip
+              key={user.id}
+              user={user}
+              onRemove={() => onToggle(user.id)}
+            />
           ))}
         </ul>
       ) : null}
@@ -45,22 +57,39 @@ export function GroupMembersStep({ people, selected, error, onToggle }: GroupMem
           {error}
         </p>
       ) : null}
-      <ul aria-label="People" className="-mx-2 flex max-h-80 flex-col overflow-y-auto">
+      <ul
+        aria-label="People"
+        className="-mx-2 flex max-h-80 flex-col overflow-y-auto"
+      >
         {visible.map((user) => (
           <li key={user.id}>
             <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface">
-              <Avatar initials={user.initials} tone={user.tone} image={user.image} size="lg" />
+              <Avatar
+                initials={user.initials}
+                tone={user.tone}
+                image={user.image}
+                size="lg"
+              />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-md font-medium">{user.name}</span>
-                <span className="truncate text-sm text-muted">{user.title || `@${user.username}`}</span>
+                <span className="truncate text-md font-medium">
+                  {user.name}
+                </span>
+                <span className="truncate text-sm text-muted">
+                  {user.title || `@${user.username}`}
+                </span>
               </span>
-              <Checkbox checked={selected.includes(user.id)} onChange={() => onToggle(user.id)} />
+              <Checkbox
+                checked={selected.includes(user.id)}
+                onChange={() => onToggle(user.id)}
+              />
             </label>
           </li>
         ))}
         {visible.length === 0 ? (
           <li className="px-2 py-6 text-center text-sm text-muted">
-            {people.length === 0 ? "No other accounts exist yet." : `No people match “${query}”.`}
+            {people.length === 0
+              ? "No other accounts exist yet."
+              : `No people match “${query}”.`}
           </li>
         ) : null}
       </ul>

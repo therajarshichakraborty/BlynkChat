@@ -3,7 +3,12 @@ import { idSchema } from "./common";
 
 export const messageBodyLimit = 4000;
 
-const bodySchema = z.string().max(messageBodyLimit, `Messages can be up to ${messageBodyLimit} characters.`);
+const bodySchema = z
+  .string()
+  .max(
+    messageBodyLimit,
+    `Messages can be up to ${messageBodyLimit} characters.`,
+  );
 
 export const loadOlderSchema = z.object({
   conversationId: idSchema,
@@ -12,13 +17,20 @@ export const loadOlderSchema = z.object({
 
 export const conversationIdSchema = z.object({ conversationId: idSchema });
 
-export const markReadSchema = z.object({ conversationId: idSchema, messageId: idSchema });
+export const markReadSchema = z.object({
+  conversationId: idSchema,
+  messageId: idSchema,
+});
 
 export const messageIdSchema = z.object({ messageId: idSchema });
 
 export const sendMessageSchema = z.object({
   conversationId: idSchema,
-  clientId: z.string().trim().min(8, "Invalid message id.").max(64, "Invalid message id."),
+  clientId: z
+    .string()
+    .trim()
+    .min(8, "Invalid message id.")
+    .max(64, "Invalid message id."),
   body: bodySchema,
   replyToId: idSchema.optional(),
 });

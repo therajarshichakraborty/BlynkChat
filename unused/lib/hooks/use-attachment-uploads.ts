@@ -17,7 +17,11 @@ export function useAttachmentUploads(onError: (message: string) => void) {
   }, []);
 
   function update(localId: string, patch: Partial<PendingUpload>) {
-    setUploads((current) => current.map((upload) => (upload.localId === localId ? { ...upload, ...patch } : upload)));
+    setUploads((current) =>
+      current.map((upload) =>
+        upload.localId === localId ? { ...upload, ...patch } : upload,
+      ),
+    );
   }
 
   async function addOne(file: File, kind: UploadKind) {
@@ -31,11 +35,23 @@ export function useAttachmentUploads(onError: (message: string) => void) {
     if (previewUrl) previews.current.add(previewUrl);
     setUploads((current) => [
       ...current,
-      { localId, name: file.name, size: file.size, previewUrl, status: "uploading", attachment: null },
+      {
+        localId,
+        name: file.name,
+        size: file.size,
+        previewUrl,
+        status: "uploading",
+        attachment: null,
+      },
     ]);
     const meta = image ? await imageSize(file) : {};
-    const result = await uploadFile(file, image && kind === "file" ? "image" : kind, meta);
-    if (result.ok) update(localId, { status: "ready", attachment: result.data });
+    const result = await uploadFile(
+      file,
+      image && kind === "file" ? "image" : kind,
+      meta,
+    );
+    if (result.ok)
+      update(localId, { status: "ready", attachment: result.data });
     else {
       update(localId, { status: "error" });
       onError(result.error.message);
@@ -43,8 +59,12 @@ export function useAttachmentUploads(onError: (message: string) => void) {
   }
 
   function add(files: FileList | File[], kind: UploadKind) {
-    const list = [...files].slice(0, Math.max(0, maxAttachments - uploads.length));
-    if (list.length < files.length) onError(`You can attach up to ${maxAttachments} files at a time.`);
+    const list = [...files].slice(
+      0,
+      Math.max(0, maxAttachments - uploads.length),
+    );
+    if (list.length < files.length)
+      onError(`You can attach up to ${maxAttachments} files at a time.`);
     for (const file of list) void addOne(file, kind);
   }
 
@@ -60,12 +80,15 @@ export function useAttachmentUploads(onError: (message: string) => void) {
   }
 
   function clear() {
-    for (const upload of uploads) if (upload.previewUrl) URL.revokeObjectURL(upload.previewUrl);
+    for (const upload of uploads)
+      if (upload.previewUrl) URL.revokeObjectURL(upload.previewUrl);
     previews.current.clear();
     setUploads([]);
   }
 
-  const ready = uploads.flatMap((upload) => (upload.status === "ready" && upload.attachment ? [upload.attachment] : []));
+  const ready = uploads.flatMap((upload) =>
+    upload.status === "ready" && upload.attachment ? [upload.attachment] : [],
+  );
   const uploading = uploads.some((upload) => upload.status === "uploading");
 
   return { uploads, ready, uploading, add, remove, clear };

@@ -9,7 +9,13 @@ type EmptyStateProps = {
   className?: string;
 };
 
-export function EmptyState({ icon, title, description, children, className }: EmptyStateProps) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  children,
+  className,
+}: EmptyStateProps) {
   return (
     <div
       className={cn(

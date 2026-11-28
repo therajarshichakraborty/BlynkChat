@@ -24,7 +24,10 @@ type PendingUploadsProps = {
 export function PendingUploads({ uploads, onRemove }: PendingUploadsProps) {
   if (uploads.length === 0) return null;
   return (
-    <ul aria-label="Attachments" className="flex flex-wrap gap-2 border-b border-line px-3 py-2.5">
+    <ul
+      aria-label="Attachments"
+      className="flex flex-wrap gap-2 border-b border-line px-3 py-2.5"
+    >
       {uploads.map((upload) => (
         <li
           key={upload.localId}
@@ -49,10 +52,21 @@ export function PendingUploads({ uploads, onRemove }: PendingUploadsProps) {
           )}
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-medium">{upload.name}</span>
-            <span className={cn("flex items-center gap-1 text-xs", upload.status === "error" ? "text-danger-text" : "text-muted")}>
-              {upload.status === "uploading" ? <Spinner className="size-3" /> : null}
+            <span
+              className={cn(
+                "flex items-center gap-1 text-xs",
+                upload.status === "error" ? "text-danger-text" : "text-muted",
+              )}
+            >
+              {upload.status === "uploading" ? (
+                <Spinner className="size-3" />
+              ) : null}
               {upload.status === "error" ? <AlertCircleIcon size={12} /> : null}
-              {upload.status === "uploading" ? "Uploading…" : upload.status === "error" ? "Upload failed" : formatBytes(upload.size)}
+              {upload.status === "uploading"
+                ? "Uploading…"
+                : upload.status === "error"
+                  ? "Upload failed"
+                  : formatBytes(upload.size)}
             </span>
           </span>
           <button

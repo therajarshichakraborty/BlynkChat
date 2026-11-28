@@ -27,7 +27,10 @@ export function RoomList({ communitySlug, activeRoom, rooms }: RoomListProps) {
   return (
     <nav aria-label="Rooms" className="flex flex-col gap-6 px-3 py-5">
       <section aria-labelledby="text-rooms">
-        <h3 id="text-rooms" className="px-3 pb-2 text-2xs font-semibold tracking-wider text-muted uppercase">
+        <h3
+          id="text-rooms"
+          className="px-3 pb-2 text-2xs font-semibold tracking-wider text-muted uppercase"
+        >
           Text rooms
         </h3>
         <ul className="flex flex-col gap-0.5">
@@ -49,7 +52,13 @@ export function RoomList({ communitySlug, activeRoom, rooms }: RoomListProps) {
                 >
                   <RoomGlyph size={17} className="shrink-0 text-muted" />
                   <span className="truncate">{room.name}</span>
-                  {room.unread > 0 && !active ? <Badge count={room.unread} label="unread" className="ml-auto" /> : null}
+                  {room.unread > 0 && !active ? (
+                    <Badge
+                      count={room.unread}
+                      label="unread"
+                      className="ml-auto"
+                    />
+                  ) : null}
                 </Link>
               </li>
             );
@@ -57,11 +66,17 @@ export function RoomList({ communitySlug, activeRoom, rooms }: RoomListProps) {
         </ul>
       </section>
       <section aria-labelledby="voice-rooms">
-        <h3 id="voice-rooms" className="px-3 pb-2 text-2xs font-semibold tracking-wider text-muted uppercase">
+        <h3
+          id="voice-rooms"
+          className="px-3 pb-2 text-2xs font-semibold tracking-wider text-muted uppercase"
+        >
           Voice rooms
         </h3>
         <ul className="flex flex-col gap-1">
-          <li className="flex items-center gap-2.5 rounded-md px-3 py-2 text-md text-muted" title="Voice rooms are coming soon">
+          <li
+            className="flex items-center gap-2.5 rounded-md px-3 py-2 text-md text-muted"
+            title="Voice rooms are coming soon"
+          >
             <VolumeIcon size={17} className="shrink-0" />
             <span className="truncate">Lounge</span>
             <Tag className="ml-auto">Soon</Tag>

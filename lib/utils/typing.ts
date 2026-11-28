@@ -4,7 +4,13 @@ import { firstName } from "./messages";
 export const typingTtlMs = 5000;
 export const typingThrottleMs = 3000;
 
-export type Typist = { userId: string; name: string; initials: string; tone: Tone; until: number };
+export type Typist = {
+  userId: string;
+  name: string;
+  initials: string;
+  tone: Tone;
+  until: number;
+};
 
 export function activeTypists(typists: Typist[], now = Date.now()) {
   return typists.filter((typist) => typist.until > now);
@@ -15,7 +21,8 @@ export function typingLabel(typists: Typist[], direct: boolean) {
   if (!first) return "";
   if (direct) return "typing…";
   if (!second) return `${firstName(first.name)} is typing…`;
-  if (typists.length === 2) return `${firstName(first.name)} and ${firstName(second.name)} are typing…`;
+  if (typists.length === 2)
+    return `${firstName(first.name)} and ${firstName(second.name)} are typing…`;
   return `${firstName(first.name)} and ${typists.length - 1} others are typing…`;
 }
 

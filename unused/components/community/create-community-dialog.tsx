@@ -2,7 +2,13 @@
 
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { FormAlert } from "@/components/auth/form-alert";
 import { SparklesIcon } from "@/components/icons/sparkles-icon";
 import { XIcon } from "@/components/icons/x-icon";
@@ -44,7 +50,12 @@ export function CreateCommunityDialog({ onClose }: CreateCommunityDialogProps) {
     setErrors({});
     setFormError("");
     startTransition(async () => {
-      const result = await createCommunity({ name: name.trim(), description: description.trim(), category, visibility });
+      const result = await createCommunity({
+        name: name.trim(),
+        description: description.trim(),
+        category,
+        visibility,
+      });
       if (!result.ok) {
         setErrors(result.error.fields ?? {});
         setFormError(result.error.message);
@@ -68,16 +79,25 @@ export function CreateCommunityDialog({ onClose }: CreateCommunityDialogProps) {
       }}
       className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-lg overflow-hidden rounded-[24px] border border-line bg-card p-0 text-fg shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-sm"
     >
-      <form onSubmit={submit} noValidate className="flex max-h-[calc(100dvh-32px)] flex-col">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="flex max-h-[calc(100dvh-32px)] flex-col"
+      >
         <header className="flex items-start gap-4 border-b border-line px-5 py-5 md:px-6">
           <span className="inline-grid size-12 shrink-0 place-items-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
             <SparklesIcon size={22} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="create-community-title" className="text-xl font-semibold tracking-tight">
+            <h2
+              id="create-community-title"
+              className="text-xl font-semibold tracking-tight"
+            >
               Start a community
             </h2>
-            <p className="text-sm text-muted">You get an announcements room and a general room to start.</p>
+            <p className="text-sm text-muted">
+              You get an announcements room and a general room to start.
+            </p>
           </div>
           <IconButton label="Close" onClick={onClose}>
             <XIcon size={20} />
@@ -109,7 +129,9 @@ export function CreateCommunityDialog({ onClose }: CreateCommunityDialogProps) {
                   key={option.value}
                   className={cn(
                     "inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-sm font-medium transition-colors duration-150 has-focus-visible:ring-4 has-focus-visible:ring-ring",
-                    category === option.value ? "bg-inverse text-on-inverse" : "border border-line text-muted hover:bg-surface hover:text-fg",
+                    category === option.value
+                      ? "bg-inverse text-on-inverse"
+                      : "border border-line text-muted hover:bg-surface hover:text-fg",
                   )}
                 >
                   <input
@@ -133,7 +155,9 @@ export function CreateCommunityDialog({ onClose }: CreateCommunityDialogProps) {
                   key={value}
                   className={cn(
                     "flex cursor-pointer flex-col rounded-lg border p-3 transition-colors duration-150 has-focus-visible:ring-4 has-focus-visible:ring-ring",
-                    visibility === value ? "border-accent bg-accent-soft" : "border-line hover:bg-surface",
+                    visibility === value
+                      ? "border-accent bg-accent-soft"
+                      : "border-line hover:bg-surface",
                   )}
                 >
                   <input
@@ -144,9 +168,13 @@ export function CreateCommunityDialog({ onClose }: CreateCommunityDialogProps) {
                     onChange={() => setVisibility(value)}
                     className="sr-only"
                   />
-                  <span className="text-md font-medium">{value === "public" ? "Public" : "Private"}</span>
+                  <span className="text-md font-medium">
+                    {value === "public" ? "Public" : "Private"}
+                  </span>
                   <span className="text-xs text-muted">
-                    {value === "public" ? "Anyone can find and join." : "Hidden from explore."}
+                    {value === "public"
+                      ? "Anyone can find and join."
+                      : "Hidden from explore."}
                   </span>
                 </label>
               ))}
@@ -154,10 +182,20 @@ export function CreateCommunityDialog({ onClose }: CreateCommunityDialogProps) {
           </fieldset>
         </div>
         <footer className="flex justify-end gap-3 border-t border-line px-5 py-4 md:px-6">
-          <Button variant="outline" shape="rounded" onClick={onClose} disabled={pending}>
+          <Button
+            variant="outline"
+            shape="rounded"
+            onClick={onClose}
+            disabled={pending}
+          >
             Cancel
           </Button>
-          <Button type="submit" shape="rounded" disabled={pending} aria-busy={pending}>
+          <Button
+            type="submit"
+            shape="rounded"
+            disabled={pending}
+            aria-busy={pending}
+          >
             {pending ? <Spinner /> : null}
             Create community
           </Button>

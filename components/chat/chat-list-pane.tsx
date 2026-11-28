@@ -10,7 +10,12 @@ type ChatListPaneProps = {
   activeId: string | null;
 };
 
-export async function ChatListPane({ userId, filter: rawFilter, query = "", activeId }: ChatListPaneProps) {
+export async function ChatListPane({
+  userId,
+  filter: rawFilter,
+  query = "",
+  activeId,
+}: ChatListPaneProps) {
   const filter = parseChatFilter(rawFilter);
   const [chats, unreadCount, people] = await Promise.all([
     getChatList(userId, filter, query),

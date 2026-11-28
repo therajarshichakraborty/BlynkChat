@@ -8,7 +8,10 @@ export const usernameSchema = z
   .toLowerCase()
   .min(usernameRules.min, "Use 3 to 20 characters.")
   .max(usernameRules.max, "Use 3 to 20 characters.")
-  .regex(usernameRules.pattern, "Use lowercase letters, numbers and underscores only.");
+  .regex(
+    usernameRules.pattern,
+    "Use lowercase letters, numbers and underscores only.",
+  );
 
 export const emailSchema = z
   .string()

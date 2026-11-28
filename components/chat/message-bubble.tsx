@@ -50,7 +50,13 @@ export function MessageBubble({
       )}
     >
       {!outgoing && author ? (
-        <Avatar initials={author.initials} tone={author.tone} image={author.image} size="md" className="mt-0.5" />
+        <Avatar
+          initials={author.initials}
+          tone={author.tone}
+          image={author.image}
+          size="md"
+          className="mt-0.5"
+        />
       ) : null}
       {outgoing ? actions : null}
       <div
@@ -64,24 +70,39 @@ export function MessageBubble({
         )}
       >
         {showAuthor && author ? (
-          <span className="text-sm font-semibold text-accent-text">{firstName(author.name)}</span>
+          <span className="text-sm font-semibold text-accent-text">
+            {firstName(author.name)}
+          </span>
         ) : null}
         {message.replyTo && !message.deleted ? (
           <ReplyQuote
             reply={message.replyTo}
             outgoing={outgoing}
-            onClick={onReplyClick ? () => onReplyClick(message.replyTo?.id ?? "") : undefined}
+            onClick={
+              onReplyClick
+                ? () => onReplyClick(message.replyTo?.id ?? "")
+                : undefined
+            }
           />
         ) : null}
         {message.deleted ? (
-          <p className={cn("italic", outgoing ? "text-on-accent/85" : "text-muted")}>
+          <p
+            className={cn(
+              "italic",
+              outgoing ? "text-on-accent/85" : "text-muted",
+            )}
+          >
             {outgoing ? "You deleted this message" : "This message was deleted"}
-            <span className="float-right mt-1.5 ml-3 translate-y-1">{meta}</span>
+            <span className="float-right mt-1.5 ml-3 translate-y-1">
+              {meta}
+            </span>
           </p>
         ) : message.body ? (
           <p className="break-words whitespace-pre-wrap">
             {message.body}
-            <span className="float-right mt-1.5 ml-3 translate-y-1">{meta}</span>
+            <span className="float-right mt-1.5 ml-3 translate-y-1">
+              {meta}
+            </span>
           </p>
         ) : (
           <span className="self-end px-1">{meta}</span>

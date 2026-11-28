@@ -2,7 +2,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CommunitiesLoading() {
   return (
-    <div className="flex min-w-0 flex-1" aria-busy="true" aria-label="Loading communities">
+    <div
+      className="flex min-w-0 flex-1"
+      aria-busy="true"
+      aria-label="Loading communities"
+    >
       <div className="flex w-80 shrink-0 flex-col gap-4 border-r border-line bg-surface p-4 max-lg:hidden xl:w-96">
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-10 w-full rounded-lg" />

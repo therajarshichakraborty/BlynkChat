@@ -19,7 +19,14 @@ type JoinButtonProps = {
   size?: "sm" | "lg";
 };
 
-export function JoinButton({ communityId, slug, name, initiallyJoined, openAfterJoin = false, size = "sm" }: JoinButtonProps) {
+export function JoinButton({
+  communityId,
+  slug,
+  name,
+  initiallyJoined,
+  openAfterJoin = false,
+  size = "sm",
+}: JoinButtonProps) {
   const router = useRouter();
   const { show } = useToast();
   const [joined, setJoined] = useState(initiallyJoined);

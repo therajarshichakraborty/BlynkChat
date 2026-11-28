@@ -9,28 +9,45 @@ const deliveryDebounceMs = 1000;
 const globalForReceipts = globalThis as typeof globalThis & {
   relayDeliveries?: Map<string, ReturnType<typeof setTimeout>>;
 };
-const pendingDeliveries = globalForReceipts.relayDeliveries ?? new Map<string, ReturnType<typeof setTimeout>>();
+const pendingDeliveries =
+  globalForReceipts.relayDeliveries ??
+  new Map<string, ReturnType<typeof setTimeout>>();
 globalForReceipts.relayDeliveries = pendingDeliveries;
 
 async function readReceiptsOn(userId: string) {
-  const settings = await db.userSettings.findUnique({ where: { userId }, select: { readReceipts: true } });
+  const settings = await db.userSettings.findUnique({
+    where: { userId },
+    select: { readReceipts: true },
+  });
   return settings?.readReceipts ?? true;
 }
 
-export async function markRead(userId: string, conversationId: string, messageId: string) {
+export async function markRead(
+  userId: string,
+  conversationId: string,
+  messageId: string,
+) {
   const member = await requireMembership(userId, conversationId);
   const message = await db.message.findUnique({
     where: { id: messageId },
     select: { conversationId: true, createdAt: true },
   });
-  if (!message || message.conversationId !== conversationId) throw notFound("That message could not be found.");
-  if (member.lastReadAt && member.lastReadAt >= message.createdAt) return { changed: false };
+  if (!message || message.conversationId !== conversationId)
+    throw notFound("That message could not be found.");
+  if (member.lastReadAt && member.lastReadAt >= message.createdAt)
+    return { changed: false };
 
   const lastDeliveredAt =
-    member.lastDeliveredAt && member.lastDeliveredAt > message.createdAt ? member.lastDeliveredAt : message.createdAt;
+    member.lastDeliveredAt && member.lastDeliveredAt > message.createdAt
+      ? member.lastDeliveredAt
+      : message.createdAt;
   await db.conversationMember.update({
     where: { id: member.id },
-    data: { lastReadMessageId: messageId, lastReadAt: message.createdAt, lastDeliveredAt },
+    data: {
+      lastReadMessageId: messageId,
+      lastReadAt: message.createdAt,
+      lastDeliveredAt,
+    },
   });
 
   const data = {
@@ -41,16 +58,29 @@ export async function markRead(userId: string, conversationId: string, messageId
   };
   await publish("receipt.updated", data, toUsers([userId]));
   if (await readReceiptsOn(userId)) {
-    await publish("receipt.updated", data, toConversation(conversationId, [userId]));
+    await publish(
+      "receipt.updated",
+      data,
+      toConversation(conversationId, [userId]),
+    );
   }
   return { changed: true };
 }
 
-async function publishDelivered(userId: string, conversationIds: string[], at: Date) {
+async function publishDelivered(
+  userId: string,
+  conversationIds: string[],
+  at: Date,
+) {
   for (const conversationId of conversationIds) {
     await publish(
       "receipt.updated",
-      { conversationId, userId, lastReadAt: null, lastDeliveredAt: at.toISOString() },
+      {
+        conversationId,
+        userId,
+        lastReadAt: null,
+        lastDeliveredAt: at.toISOString(),
+      },
       toConversation(conversationId, [userId]),
     );
   }
@@ -58,7 +88,9 @@ async function publishDelivered(userId: string, conversationIds: string[], at: D
 
 export async function markAllDelivered(userId: string) {
   const now = new Date();
-  const candidates = await db.$queryRaw<{ id: string; conversationId: string }[]>`
+  const candidates = await db.$queryRaw<
+    { id: string; conversationId: string }[]
+  >`
     select m.id, m."conversationId"
     from conversation_member m
     join conversation c on c.id = m."conversationId"
@@ -89,10 +121,16 @@ export function noteDelivered(userId: string, conversationId: string) {
       void (async () => {
         const now = new Date();
         const updated = await db.conversationMember.updateMany({
-          where: { userId, conversationId, leftAt: null, conversation: { type: { in: ["DIRECT", "GROUP"] } } },
+          where: {
+            userId,
+            conversationId,
+            leftAt: null,
+            conversation: { type: { in: ["DIRECT", "GROUP"] } },
+          },
           data: { lastDeliveredAt: now },
         });
-        if (updated.count > 0) await publishDelivered(userId, [conversationId], now);
+        if (updated.count > 0)
+          await publishDelivered(userId, [conversationId], now);
       })().catch((error: unknown) => console.error("[relay:receipts]", error));
     }, deliveryDebounceMs),
   );

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { FormAlert } from "@/components/auth/form-alert";
 import { ChartColumnIcon } from "@/components/icons/chart-column-icon";
 import { PlusIcon } from "@/components/icons/plus-icon";
@@ -20,7 +26,11 @@ type PollDialogProps = {
   onCreated: (message: MessageView) => void;
 };
 
-export function PollDialog({ conversationId, onClose, onCreated }: PollDialogProps) {
+export function PollDialog({
+  conversationId,
+  onClose,
+  onCreated,
+}: PollDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
@@ -39,7 +49,12 @@ export function PollDialog({ conversationId, onClose, onCreated }: PollDialogPro
     if (filled.length < 2) return setError("Add at least two options.");
     setError("");
     startTransition(async () => {
-      const result = await createPoll({ conversationId, question: question.trim(), options: filled, multipleChoice });
+      const result = await createPoll({
+        conversationId,
+        question: question.trim(),
+        options: filled,
+        multipleChoice,
+      });
       if (!result.ok) {
         setError(result.error.message);
         return;
@@ -62,12 +77,19 @@ export function PollDialog({ conversationId, onClose, onCreated }: PollDialogPro
       }}
       className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-md overflow-hidden rounded-[24px] border border-line bg-card p-0 text-fg shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-sm"
     >
-      <form onSubmit={submit} noValidate className="flex max-h-[calc(100dvh-32px)] flex-col">
+      <form
+        onSubmit={submit}
+        noValidate
+        className="flex max-h-[calc(100dvh-32px)] flex-col"
+      >
         <header className="flex items-center gap-3 border-b border-line px-5 py-4">
           <span className="inline-grid size-10 place-items-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
             <ChartColumnIcon size={18} />
           </span>
-          <h2 id="poll-title" className="flex-1 text-lg font-semibold tracking-tight">
+          <h2
+            id="poll-title"
+            className="flex-1 text-lg font-semibold tracking-tight"
+          >
             Create poll
           </h2>
           <IconButton label="Close" onClick={onClose}>
@@ -96,14 +118,22 @@ export function PollDialog({ conversationId, onClose, onCreated }: PollDialogPro
                   maxLength={80}
                   value={option}
                   onChange={(event) =>
-                    setOptions((current) => current.map((item, position) => (position === index ? event.target.value : item)))
+                    setOptions((current) =>
+                      current.map((item, position) =>
+                        position === index ? event.target.value : item,
+                      ),
+                    )
                   }
                 />
                 {options.length > 2 ? (
                   <IconButton
                     label={`Remove option ${index + 1}`}
                     className="mb-0.5"
-                    onClick={() => setOptions((current) => current.filter((_, position) => position !== index))}
+                    onClick={() =>
+                      setOptions((current) =>
+                        current.filter((_, position) => position !== index),
+                      )
+                    }
                   >
                     <XIcon size={18} />
                   </IconButton>
@@ -124,14 +154,27 @@ export function PollDialog({ conversationId, onClose, onCreated }: PollDialogPro
           </fieldset>
           <label className="flex min-h-11 items-center gap-3 text-md">
             <span className="flex-1">Allow multiple answers</span>
-            <Toggle checked={multipleChoice} onChange={(event) => setMultipleChoice(event.target.checked)} />
+            <Toggle
+              checked={multipleChoice}
+              onChange={(event) => setMultipleChoice(event.target.checked)}
+            />
           </label>
         </div>
         <footer className="flex justify-end gap-3 border-t border-line px-5 py-4">
-          <Button variant="outline" shape="rounded" onClick={onClose} disabled={pending}>
+          <Button
+            variant="outline"
+            shape="rounded"
+            onClick={onClose}
+            disabled={pending}
+          >
             Cancel
           </Button>
-          <Button type="submit" shape="rounded" disabled={pending} aria-busy={pending}>
+          <Button
+            type="submit"
+            shape="rounded"
+            disabled={pending}
+            aria-busy={pending}
+          >
             {pending ? <Spinner /> : null}
             Send poll
           </Button>

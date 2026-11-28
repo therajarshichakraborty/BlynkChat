@@ -20,7 +20,12 @@ type AddMembersDialogProps = {
   onDone: (message: string, tone: "error" | "success") => void;
 };
 
-export function AddMembersDialog({ conversationId, existingIds, onClose, onDone }: AddMembersDialogProps) {
+export function AddMembersDialog({
+  conversationId,
+  existingIds,
+  onClose,
+  onDone,
+}: AddMembersDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [people, setPeople] = useState<PersonView[] | null>(null);
   const [query, setQuery] = useState("");
@@ -40,7 +45,9 @@ export function AddMembersDialog({ conversationId, existingIds, onClose, onDone 
   const visible = (people ?? []).filter(
     (person) =>
       !existingIds.includes(person.id) &&
-      (!needle || person.name.toLowerCase().includes(needle) || person.username.includes(needle)),
+      (!needle ||
+        person.name.toLowerCase().includes(needle) ||
+        person.username.includes(needle)),
   );
 
   function submit() {
@@ -50,7 +57,12 @@ export function AddMembersDialog({ conversationId, existingIds, onClose, onDone 
         setError(result.error.message);
         return;
       }
-      onDone(result.data.added === 1 ? "Member added" : `${result.data.added} members added`, "success");
+      onDone(
+        result.data.added === 1
+          ? "Member added"
+          : `${result.data.added} members added`,
+        "success",
+      );
       onClose();
     });
   }
@@ -73,7 +85,10 @@ export function AddMembersDialog({ conversationId, existingIds, onClose, onDone 
           <span className="inline-grid size-10 place-items-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
             <UserPlusIcon size={18} />
           </span>
-          <h2 id="add-members-title" className="flex-1 text-lg font-semibold tracking-tight">
+          <h2
+            id="add-members-title"
+            className="flex-1 text-lg font-semibold tracking-tight"
+          >
             Add members
           </h2>
           <IconButton label="Close" onClick={onClose}>
@@ -88,27 +103,43 @@ export function AddMembersDialog({ conversationId, existingIds, onClose, onDone 
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        <ul aria-label="People" className="mt-2 min-h-40 flex-1 overflow-y-auto px-3 pb-2">
+        <ul
+          aria-label="People"
+          className="mt-2 min-h-40 flex-1 overflow-y-auto px-3 pb-2"
+        >
           {people === null ? (
             <li className="flex justify-center py-8 text-muted">
               <Spinner />
             </li>
           ) : visible.length === 0 ? (
-            <li className="px-2 py-8 text-center text-sm text-muted">Everyone you chat with is already here.</li>
+            <li className="px-2 py-8 text-center text-sm text-muted">
+              Everyone you chat with is already here.
+            </li>
           ) : (
             visible.map((person) => (
               <li key={person.id}>
                 <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface">
-                  <Avatar initials={person.initials} tone={person.tone} image={person.image} size="md" />
+                  <Avatar
+                    initials={person.initials}
+                    tone={person.tone}
+                    image={person.image}
+                    size="md"
+                  />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-md font-medium">{person.name}</span>
-                    <span className="truncate text-xs text-muted">@{person.username}</span>
+                    <span className="truncate text-md font-medium">
+                      {person.name}
+                    </span>
+                    <span className="truncate text-xs text-muted">
+                      @{person.username}
+                    </span>
                   </span>
                   <Checkbox
                     checked={selected.includes(person.id)}
                     onChange={() =>
                       setSelected((current) =>
-                        current.includes(person.id) ? current.filter((id) => id !== person.id) : [...current, person.id],
+                        current.includes(person.id)
+                          ? current.filter((id) => id !== person.id)
+                          : [...current, person.id],
                       )
                     }
                   />
@@ -124,11 +155,23 @@ export function AddMembersDialog({ conversationId, existingIds, onClose, onDone 
             </p>
           ) : null}
           <div className="flex items-center gap-3">
-            <p className="mr-auto text-sm text-muted">{selected.length} selected</p>
-            <Button variant="outline" shape="rounded" onClick={onClose} disabled={pending}>
+            <p className="mr-auto text-sm text-muted">
+              {selected.length} selected
+            </p>
+            <Button
+              variant="outline"
+              shape="rounded"
+              onClick={onClose}
+              disabled={pending}
+            >
               Cancel
             </Button>
-            <Button shape="rounded" onClick={submit} disabled={pending || selected.length === 0} aria-busy={pending}>
+            <Button
+              shape="rounded"
+              onClick={submit}
+              disabled={pending || selected.length === 0}
+              aria-busy={pending}
+            >
               {pending ? <Spinner /> : null}
               Add
             </Button>

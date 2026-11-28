@@ -15,7 +15,10 @@ type CommunityPreviewProps = {
 
 export function CommunityPreview({ community }: CommunityPreviewProps) {
   return (
-    <main id="main" className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface">
+    <main
+      id="main"
+      className="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface"
+    >
       <div className="px-2 pt-3 md:px-6 md:pt-5">
         <IconLink href="/communities" label="Back to communities">
           <ChevronLeftIcon size={22} />
@@ -23,7 +26,10 @@ export function CommunityPreview({ community }: CommunityPreviewProps) {
       </div>
       <div className="mx-auto flex w-full max-w-lg flex-1 items-center px-4 pb-10">
         <section className="w-full overflow-hidden rounded-[24px] border border-line bg-card shadow-lg">
-          <div aria-hidden="true" className={cn("h-32", toneBanner(community.tone))} />
+          <div
+            aria-hidden="true"
+            className={cn("h-32", toneBanner(community.tone))}
+          />
           <div className="flex flex-col items-center px-6 pb-8 text-center">
             <Avatar
               initials={community.initials}
@@ -36,7 +42,13 @@ export function CommunityPreview({ community }: CommunityPreviewProps) {
             <h1 className="mt-4 flex items-center gap-1.5 text-2xl font-semibold tracking-tight">
               {community.name}
               {community.verified ? (
-                <BadgeCheckIcon size={20} className="text-accent-text" aria-hidden={false} role="img" aria-label="Verified" />
+                <BadgeCheckIcon
+                  size={20}
+                  className="text-accent-text"
+                  aria-hidden={false}
+                  role="img"
+                  aria-label="Verified"
+                />
               ) : null}
             </h1>
             <p className="mt-2 text-base text-muted">{community.description}</p>

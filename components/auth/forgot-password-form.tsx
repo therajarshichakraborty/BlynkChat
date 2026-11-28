@@ -20,7 +20,9 @@ export function ForgotPasswordForm() {
     setFormError("");
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Enter a valid email address.");
+      setError(
+        parsed.error.issues[0]?.message ?? "Enter a valid email address.",
+      );
       return;
     }
     setError("");
@@ -39,9 +41,13 @@ export function ForgotPasswordForm() {
 
   if (sent) {
     return (
-      <p role="status" className="flex items-start gap-2.5 rounded-md bg-success-soft px-3 py-3 text-sm text-success-text">
+      <p
+        role="status"
+        className="flex items-start gap-2.5 rounded-md bg-success-soft px-3 py-3 text-sm text-success-text"
+      >
         <CheckIcon size={18} className="mt-0.5 shrink-0" />
-        If an account exists for that email, a reset link is on its way. In development the link is printed in the server console.
+        If an account exists for that email, a reset link is on its way. In
+        development the link is printed in the server console.
       </p>
     );
   }

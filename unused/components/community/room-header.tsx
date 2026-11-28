@@ -18,10 +18,21 @@ type RoomHeaderProps = {
   children?: ReactNode;
 };
 
-export function RoomHeader({ name, topic, onlineLabel, sample, extra, children }: RoomHeaderProps) {
+export function RoomHeader({
+  name,
+  topic,
+  onlineLabel,
+  sample,
+  extra,
+  children,
+}: RoomHeaderProps) {
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 border-b border-line bg-bg/80 px-2 backdrop-blur-xl md:h-18 md:gap-3 md:px-6">
-      <IconLink href="/communities" label="Back to communities" className="md:hidden">
+      <IconLink
+        href="/communities"
+        label="Back to communities"
+        className="md:hidden"
+      >
         <ChevronLeftIcon size={22} />
       </IconLink>
       <span className="inline-grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-surface max-sm:hidden">
@@ -36,7 +47,12 @@ export function RoomHeader({ name, topic, onlineLabel, sample, extra, children }
           {topic} · {onlineLabel}
         </p>
       </div>
-      <AvatarStack people={sample} size="sm" extra={extra} className="max-lg:hidden" />
+      <AvatarStack
+        people={sample}
+        size="sm"
+        extra={extra}
+        className="max-lg:hidden"
+      />
       <IconButton label="Pinned messages" className="max-md:hidden">
         <PinIcon size={20} />
       </IconButton>

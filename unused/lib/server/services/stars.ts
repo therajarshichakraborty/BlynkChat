@@ -8,8 +8,12 @@ import { toTone } from "../views/people";
 import { requireMembership } from "./conversations";
 
 export async function toggleStar(userId: string, messageId: string) {
-  const message = await db.message.findUnique({ where: { id: messageId }, select: { conversationId: true, deletedAt: true } });
-  if (!message || message.deletedAt) throw notFound("That message could not be found.");
+  const message = await db.message.findUnique({
+    where: { id: messageId },
+    select: { conversationId: true, deletedAt: true },
+  });
+  if (!message || message.deletedAt)
+    throw notFound("That message could not be found.");
   await requireMembership(userId, message.conversationId);
   const existing = await db.starredMessage.findUnique({
     where: { messageId_userId: { messageId, userId } },
@@ -60,10 +64,15 @@ export async function listStarred(userId: string): Promise<StarredItem[]> {
   });
   return rows.map(({ message }) => {
     const conversation = message.conversation;
-    const peer = conversation.type === "DIRECT" ? conversation.members[0]?.user : undefined;
+    const peer =
+      conversation.type === "DIRECT"
+        ? conversation.members[0]?.user
+        : undefined;
     const title = peer?.name ?? conversation.title ?? "Conversation";
     const href =
-      conversation.type === "ROOM" && conversation.community && conversation.slug
+      conversation.type === "ROOM" &&
+      conversation.community &&
+      conversation.slug
         ? `/communities/${conversation.community.slug}/${conversation.slug}`
         : `/chats/${conversation.id}`;
     return {
