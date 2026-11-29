@@ -1,16 +1,15 @@
-import { CodeIcon } from "@/components/icons/code-icon";
 import { DevicesIcon } from "@/components/icons/devices-icon";
-import { GlobeIcon } from "@/components/icons/globe-icon";
 import { HeartIcon } from "@/components/icons/heart-icon";
 import { MessageCircleIcon } from "@/components/icons/message-circle-icon";
 import { ShieldIcon } from "@/components/icons/shield-icon";
+import { UsersIcon } from "@/components/icons/users-icon";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionEyebrow } from "./section-eyebrow";
 import { StatCard } from "./stat-card";
 
 const stats = [
-  { icon: MessageCircleIcon, value: "2M+", label: "Messages every day" },
-  { icon: GlobeIcon, value: "40k", label: "Active communities" },
+  { icon: MessageCircleIcon, value: "1:1", label: "Direct messages" },
+  { icon: UsersIcon, value: "Groups", label: "With admins and roles" },
   { icon: DevicesIcon, value: "3", label: "Platforms, one account" },
   { icon: ShieldIcon, value: "0", label: "Ads. Ever." },
 ];
@@ -36,17 +35,16 @@ export function AboutSection() {
           </h2>
           <p className="mt-5 max-w-xl text-md text-muted">
             BlynkChat started as a weekend project between friends tired of
-            juggling five chat apps. Today it is one calm, fast place for DMs,
-            groups and communities, designed with the same care as the tools you
+            juggling five chat apps. Today it is one calm, fast place for direct
+            messages and groups, designed with the same care as the tools you
             love.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/#features" variant="dark">
-              Read our story
+            <ButtonLink href="/signup" variant="dark">
+              Create your account
             </ButtonLink>
             <ButtonLink href="/#features" variant="outline">
-              <CodeIcon size={16} />
-              Open source SDK
+              See what it does
             </ButtonLink>
           </div>
         </div>
