@@ -11,7 +11,6 @@ import { DevicesPreview } from "./devices-preview";
 import { FeatureCard } from "./feature-card";
 import { RealtimePreview } from "./realtime-preview";
 import { RoomsPreview } from "./rooms-preview";
-import { SectionEyebrow } from "./section-eyebrow";
 import { VideoSoonCard } from "./video-soon-card";
 import { VoicePreview } from "./voice-preview";
 
@@ -32,12 +31,9 @@ export function FeaturesSection() {
       className="mx-auto max-w-page scroll-mt-20 px-4 py-20 md:px-8 md:py-24"
     >
       <div className="flex flex-col items-center text-center">
-        <SectionEyebrow icon={<ZapIcon size={14} />}>
-          Everything you need
-        </SectionEyebrow>
         <h2
           id="features-title"
-          className="mt-5 text-3xl font-semibold md:text-5xl"
+          className="text-3xl font-semibold md:text-5xl"
         >
           One app for every
           <br />
