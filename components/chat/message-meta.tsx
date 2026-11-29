@@ -44,7 +44,10 @@ export function MessageMeta({
         <span
           aria-label={statusLabel[status]}
           role="img"
-          className={cn(status === "delivered" && "opacity-70")}
+          className={cn(
+            status === "delivered" && "opacity-70",
+            status === "read" && "text-read",
+          )}
         >
           {status === "read" || status === "delivered" ? (
             <CheckCheckIcon size={14} />
