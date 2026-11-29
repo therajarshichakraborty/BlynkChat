@@ -38,6 +38,7 @@ const refreshEvents = new Set([
   "message.created",
   "message.deleted",
   "member.changed",
+  "conversation.updated",
 ]);
 
 export function ChatList({

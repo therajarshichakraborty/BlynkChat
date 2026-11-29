@@ -23,6 +23,7 @@ export type RealtimeEventMap = {
   };
   presence: { userId: string; online: boolean; lastSeenAt: string | null };
   "member.changed": { conversationId: string; userId: string };
+  "conversation.updated": { conversationId: string };
   resync: { reason: string };
 };
 
