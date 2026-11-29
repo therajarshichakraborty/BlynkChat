@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 import { roadmap } from "@/lib/roadmap";
+import { FooterWordmark } from "./footer-wordmark";
 
 type FooterLink = { href: string; label: string; soon?: boolean };
 
@@ -119,6 +120,7 @@ export function SiteFooter() {
           </span>
         </a>
       </div>
+      <FooterWordmark />
     </footer>
   );
 }

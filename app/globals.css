@@ -189,6 +189,7 @@
   --animate-pop: pop 220ms var(--ease-spring) both;
   --animate-sheet: sheet 320ms var(--ease-smooth) both;
   --animate-typing: typing 1.2s ease-in-out infinite;
+  --animate-pan: pan 14s ease-in-out infinite alternate;
 
   @keyframes shimmer {
     from {
@@ -229,6 +230,15 @@
     30% {
       opacity: 1;
       transform: translateY(-3px);
+    }
+  }
+
+  @keyframes pan {
+    from {
+      background-position: 0% 50%;
+    }
+    to {
+      background-position: 100% 50%;
     }
   }
 
