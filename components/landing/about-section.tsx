@@ -1,10 +1,9 @@
 import { DevicesIcon } from "@/components/icons/devices-icon";
-import { HeartIcon } from "@/components/icons/heart-icon";
 import { MessageCircleIcon } from "@/components/icons/message-circle-icon";
 import { ShieldIcon } from "@/components/icons/shield-icon";
 import { UsersIcon } from "@/components/icons/users-icon";
 import { ButtonLink } from "@/components/ui/button-link";
-import { SectionEyebrow } from "./section-eyebrow";
+import { Eyebrow } from "./eyebrow";
 import { StatCard } from "./stat-card";
 
 const stats = [
@@ -21,11 +20,9 @@ export function AboutSection() {
       aria-labelledby="about-title"
       className="mx-auto max-w-page scroll-mt-20 px-4 pb-20 md:px-8 md:pb-28"
     >
-      <div className="grid gap-10 rounded-xl border border-line bg-card p-6 shadow-sm md:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <div className="reveal grid gap-10 rounded-xl border border-line bg-card p-6 shadow-xs md:p-12 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div className="flex flex-col items-start">
-          <SectionEyebrow icon={<HeartIcon size={14} />}>
-            About BlynkChat
-          </SectionEyebrow>
+          <Eyebrow>About BlynkChat</Eyebrow>
           <h2
             id="about-title"
             className="mt-5 text-3xl font-semibold md:text-4xl"
