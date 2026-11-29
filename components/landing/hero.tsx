@@ -6,6 +6,7 @@ import { PlayIcon } from "@/components/icons/play-icon";
 import { ZapIcon } from "@/components/icons/zap-icon";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Tag } from "@/components/ui/tag";
+import { RevealHeadline } from "./reveal-headline";
 
 const trust = [
   { icon: ZapIcon, label: "Sub-100ms delivery" },
@@ -32,19 +33,19 @@ export function Hero() {
         </span>
         <ChevronRightIcon size={16} className="text-muted" />
       </Link>
-      <h1
+      <RevealHeadline
         id="hero-title"
-        className="mt-8 max-w-[15ch] text-4xl font-semibold sm:text-5xl lg:max-w-none lg:text-[72px] lg:leading-[1.05] lg:tracking-[-1.8px]"
-      >
-        Conversations that
-        <br className="max-lg:hidden" />{" "}
-        <span className="bg-linear-to-b from-fg to-muted bg-clip-text text-transparent">
-          move at the
-        </span>{" "}
-        <span className="bg-linear-to-b from-muted to-faint bg-clip-text text-transparent">
-          speed of thought
-        </span>
-      </h1>
+        className="mt-8 text-4xl font-semibold sm:text-5xl lg:text-[76px] lg:leading-[1.02] lg:tracking-[-2.2px]"
+        lines={[
+          { text: "Conversations that" },
+          { text: "move at the" },
+          {
+            text: "speed of thought",
+            className:
+              "bg-linear-to-b from-muted to-faint bg-clip-text text-transparent",
+          },
+        ]}
+      />
       <p className="mt-6 max-w-2xl text-md text-muted md:text-lg">
         Real-time direct messages and group chats in one fast app.
         <br className="max-md:hidden" /> Synced across mobile, iPad and desktop.
