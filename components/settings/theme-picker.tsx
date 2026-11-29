@@ -1,14 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { DevicesIcon } from "@/components/icons/devices-icon";
 import { MoonIcon } from "@/components/icons/moon-icon";
 import { SunIcon } from "@/components/icons/sun-icon";
 import {
-  applyThemePreference,
-  readThemePreference,
-  type ThemePreference,
-} from "@/lib/theme";
+  chooseTheme,
+  useThemePreference,
+} from "@/lib/hooks/use-theme-preference";
+import type { ThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils/cn";
 
 const options: {
@@ -21,32 +20,8 @@ const options: {
   { value: "system", label: "System", icon: DevicesIcon },
 ];
 
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  const observer = new MutationObserver(listener);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
-  return () => {
-    listeners.delete(listener);
-    observer.disconnect();
-  };
-}
-
-function choose(preference: ThemePreference) {
-  applyThemePreference(preference);
-  listeners.forEach((listener) => listener());
-}
-
 export function ThemePicker() {
-  const current = useSyncExternalStore<ThemePreference>(
-    subscribe,
-    readThemePreference,
-    () => "system",
-  );
+  const current = useThemePreference();
 
   return (
     <fieldset className="py-4">
@@ -69,7 +44,7 @@ export function ThemePicker() {
                 name="theme"
                 value={value}
                 checked={checked}
-                onChange={() => choose(value)}
+                onChange={() => chooseTheme(value)}
                 className="sr-only"
               />
               <OptionIcon size={22} />
