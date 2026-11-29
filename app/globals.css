@@ -190,6 +190,7 @@
   --animate-sheet: sheet 320ms var(--ease-smooth) both;
   --animate-typing: typing 1.2s ease-in-out infinite;
   --animate-pan: pan 14s ease-in-out infinite alternate;
+  --animate-settle: settle 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes shimmer {
     from {
@@ -230,6 +231,13 @@
     30% {
       opacity: 1;
       transform: translateY(-3px);
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: scale(1.1);
+      filter: saturate(0.85) brightness(0.9);
     }
   }
 
