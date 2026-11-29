@@ -1,11 +1,8 @@
-import Link from "next/link";
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
-import { ChevronRightIcon } from "@/components/icons/chevron-right-icon";
 import { DevicesIcon } from "@/components/icons/devices-icon";
 import { PlayIcon } from "@/components/icons/play-icon";
 import { ZapIcon } from "@/components/icons/zap-icon";
 import { ButtonLink } from "@/components/ui/button-link";
-import { Tag } from "@/components/ui/tag";
 import { RevealHeadline } from "./reveal-headline";
 
 const trust = [
@@ -19,23 +16,9 @@ export function Hero() {
       aria-labelledby="hero-title"
       className="mx-auto flex max-w-page flex-col items-center px-4 pt-16 pb-20 text-center md:px-8 md:pt-24 md:pb-28"
     >
-      <Link
-        href="/#video"
-        className="inline-flex items-center gap-2.5 rounded-full border border-line bg-card/80 py-1 pr-3 pl-1 text-sm shadow-xs transition-colors duration-150 hover:bg-surface"
-      >
-        <Tag variant="solid" className="h-6 px-2.5">
-          New
-        </Tag>
-        <span className="text-fg">
-          Video calls are coming
-          <span className="max-sm:hidden"> to BlynkChat</span>. Join the
-          waitlist
-        </span>
-        <ChevronRightIcon size={16} className="text-muted" />
-      </Link>
       <RevealHeadline
         id="hero-title"
-        className="mt-8 text-4xl font-semibold sm:text-5xl lg:text-[76px] lg:leading-[1.02] lg:tracking-[-2.2px]"
+        className="text-4xl font-semibold sm:text-5xl lg:text-[76px] lg:leading-[1.02] lg:tracking-[-2.2px]"
         lines={[
           { text: "Conversations that" },
           { text: "move at the" },
