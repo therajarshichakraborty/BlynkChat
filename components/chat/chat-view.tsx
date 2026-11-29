@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { GroupHero } from "@/components/group/group-hero";
 import { GroupManage } from "@/components/group/group-manage";
 import {
   SidePanel,
@@ -47,27 +48,26 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
             aria-label={`Conversation with ${conversation.title}`}
             className="flex min-w-0 flex-1 flex-col"
           >
-            <ChatHeader conversation={conversation}>
+            <ChatHeader conversation={conversation} panelLabel={panelLabel}>
               <SidePanelToggle label={panelLabel} />
             </ChatHeader>
             <Conversation />
           </section>
           <SidePanel label={panelLabel}>
-            <ProfilePanel
-              conversation={conversation}
-              details={details}
-              footer={
-                group ? (
-                  <GroupManage
-                    conversationId={conversation.id}
-                    meId={me.id}
-                    myRole={conversation.myRole}
-                    members={details.members}
-                    memberCount={conversation.memberCount}
-                  />
-                ) : null
-              }
-            />
+            {group ? (
+              <div className="flex flex-col">
+                <GroupHero conversation={conversation} />
+                <GroupManage
+                  conversationId={conversation.id}
+                  meId={me.id}
+                  myRole={conversation.myRole}
+                  members={details.members}
+                  memberCount={conversation.memberCount}
+                />
+              </div>
+            ) : (
+              <ProfilePanel conversation={conversation} details={details} />
+            )}
           </SidePanel>
         </main>
       </ConversationProvider>

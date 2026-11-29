@@ -60,6 +60,20 @@ export function SidePanelToggle({ label, children }: SidePanelToggleProps) {
   );
 }
 
+export function SidePanelTrigger({ label }: { label: string }) {
+  const { toggle } = use(PanelContext);
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-controls="side-panel"
+      aria-label={`Open ${label}`}
+      title={`Open ${label}`}
+      className="peer absolute inset-0 rounded-xl"
+    />
+  );
+}
+
 type SidePanelProps = {
   label: string;
   children: ReactNode;
