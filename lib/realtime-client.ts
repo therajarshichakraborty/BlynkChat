@@ -40,14 +40,44 @@ function scheduleReconnect() {
   }, delay);
 }
 
+const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
+
+async function fetchToken() {
+  const response = await fetch("/api/realtime/token", { cache: "no-store" });
+  if (!response.ok) return null;
+  const body: unknown = await response.json();
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    "data" in body &&
+    typeof body.data === "object" &&
+    body.data !== null &&
+    "token" in body.data &&
+    typeof body.data.token === "string"
+  )
+    return body.data.token;
+  return null;
+}
+
+function authenticate(send: (data: object) => void) {
+  void fetchToken()
+    .catch(() => null)
+    .then((token) =>
+      send({
+        ...(token ? { token } : {}),
+        ...(lastEventId ? { lastEventId } : {}),
+      }),
+    );
+}
+
 function open() {
   if (socket || users === 0) return;
-  const next: ClientSocket = io({
+  const options = {
     path: socketPath,
     transports: ["websocket", "polling"],
-    withCredentials: true,
-    auth: (send) => send(lastEventId ? { lastEventId } : {}),
-  });
+    auth: authenticate,
+  };
+  const next: ClientSocket = socketUrl ? io(socketUrl, options) : io(options);
   socket = next;
   next.on("connect", () => {
     attempts = 0;

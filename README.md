@@ -177,32 +177,36 @@ The seed creates `arjun`, `ananya`, `kabir`, `meera`, `rohan`, `isha`, `dev`, `a
 
 ## Environment variables
 
-| Variable                                            | Required   | Description                                                     |
-| --------------------------------------------------- | ---------- | --------------------------------------------------------------- |
-| `DATABASE_URL`                                      | Yes        | PostgreSQL connection string                                    |
-| `BETTER_AUTH_SECRET`                                | Yes        | Random string of at least 32 characters used to sign sessions   |
-| `BETTER_AUTH_URL`                                   | Yes        | Public URL of the app, for example `http://localhost:4040`      |
-| `STORAGE_DIR`                                       | No         | Folder for uploaded media in development. Defaults to `storage` |
-| `BLOB_READ_WRITE_TOKEN`                             | No         | Vercel Blob token. When set, uploads go to Blob instead of disk |
-| `PORT`                                              | No         | Port for the custom server. Defaults to `4040`                  |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Local only | Credentials for the Docker Compose database                     |
+| Variable                                            | Required   | Description                                                         |
+| --------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
+| `DATABASE_URL`                                      | Yes        | PostgreSQL connection string                                        |
+| `BETTER_AUTH_SECRET`                                | Yes        | Random string of at least 32 characters used to sign sessions       |
+| `BETTER_AUTH_URL`                                   | Yes        | Public URL of the app, for example `http://localhost:4040`          |
+| `STORAGE_DIR`                                       | No         | Folder for uploaded media in development. Defaults to `storage`     |
+| `BLOB_READ_WRITE_TOKEN`                             | No         | Vercel Blob token. When set, uploads go to Blob instead of disk     |
+| `PORT`                                              | No         | Port for the custom server. Defaults to `4040`                      |
+| `NEXT_PUBLIC_SOCKET_URL`                            | No         | URL of a separate socket server. Leave empty to use the same origin |
+| `SOCKET_ALLOWED_ORIGINS`                            | No         | Comma separated origins the standalone socket server accepts        |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Local only | Credentials for the Docker Compose database                         |
 
 Server variables are parsed once with Zod in `lib/server/env.ts`, so the app fails fast on a bad configuration.
 
 ## Scripts
 
-| Script            | Purpose                                                 |
-| ----------------- | ------------------------------------------------------- |
-| `pnpm dev`        | Start Next.js and Socket.IO in development on port 4040 |
-| `pnpm build`      | Generate the Prisma client and build for production     |
-| `pnpm start`      | Start the production server                             |
-| `pnpm typecheck`  | Generate types and run the TypeScript compiler          |
-| `pnpm lint`       | Run ESLint with zero warnings allowed                   |
-| `pnpm check`      | Run typecheck, lint and build in sequence               |
-| `pnpm db:up`      | Start PostgreSQL with Docker Compose                    |
-| `pnpm db:migrate` | Apply Prisma migrations                                 |
-| `pnpm db:seed`    | Load the demo data                                      |
-| `pnpm db:studio`  | Open Prisma Studio                                      |
+| Script              | Purpose                                                 |
+| ------------------- | ------------------------------------------------------- |
+| `pnpm dev`          | Start Next.js and Socket.IO in development on port 4040 |
+| `pnpm build`        | Generate the Prisma client and build for production     |
+| `pnpm start`        | Start the production server                             |
+| `pnpm socket:dev`   | Run the standalone socket server with reload            |
+| `pnpm socket:start` | Run the standalone socket server, used on Render        |
+| `pnpm typecheck`    | Generate types and run the TypeScript compiler          |
+| `pnpm lint`         | Run ESLint with zero warnings allowed                   |
+| `pnpm check`        | Run typecheck, lint and build in sequence               |
+| `pnpm db:up`        | Start PostgreSQL with Docker Compose                    |
+| `pnpm db:migrate`   | Apply Prisma migrations                                 |
+| `pnpm db:seed`      | Load the demo data                                      |
+| `pnpm db:studio`    | Open Prisma Studio                                      |
 
 ## Project structure
 
@@ -229,6 +233,8 @@ prisma/
   migrations/               committed migrations
   seed.ts                   demo data
 server.ts                   custom server that runs Next.js and Socket.IO together
+socket-server.ts            standalone Socket.IO server for Render
+render.yaml                 Render blueprint for the socket server
 instrumentation.ts          installs the socket gateway inside the Next.js server
 proxy.ts                    fast redirect to login for signed out visitors
 types/                      shared TypeScript types, including socket event contracts
@@ -238,7 +244,7 @@ types/                      shared TypeScript types, including socket event cont
 
 - Every page, action and route handler resolves the session on the server. The proxy is only a fast redirect.
 - Authorization lives in services. Conversation and user ids sent by the client are never trusted.
-- Socket connections are authenticated with the Better Auth session cookie and cross origin handshakes are rejected.
+- Socket connections authenticate with a signed token that expires after 60 seconds, issued only to signed in users, and handshakes from unknown origins are rejected.
 - All input is validated with Zod on the server, even when the client already validated it.
 - Sending, uploads and actions are rate limited per user. Better Auth rate limits the auth endpoints.
 - Uploaded media is served only to signed in users, through an authenticated route.
@@ -246,21 +252,69 @@ types/                      shared TypeScript types, including socket event cont
 
 ## Deployment
 
-BlynkChat needs a long running Node.js process for its WebSocket server, so serverless platforms such as Vercel cannot host it. Railway, Render, Fly.io or any VPS work well.
+The web app runs on Vercel and the Socket.IO server runs on Render. Both share one PostgreSQL database, which also carries real-time events between them through `LISTEN/NOTIFY`.
 
-```bash
-pnpm install --frozen-lockfile
-pnpm build
-pnpm prisma migrate deploy
-pnpm start
+```mermaid
+flowchart LR
+    Browser["Browser"] -- "pages, actions, socket token" --> Vercel["Vercel: Next.js"]
+    Browser <-- "WebSocket" --> Render["Render: socket server"]
+    Vercel -- "writes and pg_notify" --> DB[("PostgreSQL")]
+    DB -- "LISTEN" --> Render
 ```
 
-Checklist for production:
+The browser cannot send the Vercel session cookie to Render, so it first asks `GET /api/realtime/token` for a signed token that is valid for 60 seconds. The socket server verifies it with the shared `BETTER_AUTH_SECRET`.
 
-- Set `BETTER_AUTH_URL` to the public HTTPS URL and generate a fresh `BETTER_AUTH_SECRET`.
-- Set `BLOB_READ_WRITE_TOKEN`, or mount persistent storage for `STORAGE_DIR`.
-- Make sure your proxy or load balancer allows WebSocket upgrades on `/socket.io`.
-- To run several instances, point them all at the same database. `LISTEN/NOTIFY` keeps them in sync.
+### 1. Database
+
+Create a PostgreSQL database on Neon, Supabase or Render. Copy two connection strings:
+
+- A **pooled** URL for Vercel
+- A **direct**, non-pooled URL for Render and for migrations, because `LISTEN` does not work through a transaction pooler
+
+Apply the migrations once from your machine:
+
+```bash
+DATABASE_URL="<direct url>" pnpm prisma migrate deploy
+DATABASE_URL="<direct url>" pnpm db:seed
+```
+
+### 2. Socket server on Render
+
+1. Push the repository to GitHub.
+2. In Render, choose **New**, then **Blueprint**, and select the repository. `render.yaml` creates the `blynkchat-socket` web service.
+3. Fill in the environment variables:
+
+| Variable                 | Value                                                       |
+| ------------------------ | ----------------------------------------------------------- |
+| `DATABASE_URL`           | The direct connection string                                |
+| `BETTER_AUTH_SECRET`     | The same secret you will give Vercel                        |
+| `BETTER_AUTH_URL`        | Your Vercel URL, for example `https://blynkchat.vercel.app` |
+| `SOCKET_ALLOWED_ORIGINS` | Your Vercel URL. Separate several with commas               |
+
+4. Deploy and check that `https://<service>.onrender.com/health` returns `{"ok":true}`.
+
+### 3. Web app on Vercel
+
+1. Import the repository in Vercel. It detects Next.js and runs `pnpm build`.
+2. Under **Storage**, create a Blob store and connect it to the project. This sets `BLOB_READ_WRITE_TOKEN`, so uploads work without a disk.
+3. Add the environment variables:
+
+| Variable                       | Value                                                                |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `DATABASE_URL`                 | The pooled connection string                                         |
+| `BETTER_AUTH_SECRET`           | The same secret as Render                                            |
+| `BETTER_AUTH_URL`              | Your Vercel URL                                                      |
+| `NEXT_PUBLIC_SOCKET_URL`       | Your Render URL, for example `https://blynkchat-socket.onrender.com` |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`, so Vercel uses the pnpm version pinned in `package.json`        |
+
+4. Deploy. `NEXT_PUBLIC_SOCKET_URL` is read at build time, so redeploy after changing it.
+
+### Production notes
+
+- Use a paid Render instance. Free instances sleep when idle, and a sleeping socket server means no live updates until it wakes.
+- Run a single Render instance. Presence is tracked in memory on the socket server.
+- Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32` and never reuse the development value.
+- Locally, `pnpm dev` still runs everything on one port. To try the split setup locally, run `pnpm socket:dev` with `PORT=4050` and set `NEXT_PUBLIC_SOCKET_URL=http://localhost:4050`.
 
 ## Roadmap
 

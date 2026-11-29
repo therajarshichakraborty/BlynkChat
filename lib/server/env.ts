@@ -7,6 +7,7 @@ const envSchema = z.object({
   BETTER_AUTH_URL: z.url(),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   STORAGE_DIR: z.string().min(1).default("storage"),
+  SOCKET_ALLOWED_ORIGINS: z.string().optional(),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),

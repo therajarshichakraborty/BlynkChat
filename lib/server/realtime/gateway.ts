@@ -3,46 +3,43 @@ import { z } from "zod";
 import { idSchema } from "@/lib/validation/common";
 import type { RealtimeEvent } from "@/types/realtime";
 import type { RelayGateway, RelaySocket } from "@/types/socket";
-import { auth } from "../auth";
 import {
   markDisconnected,
   markOnline,
+  onlinePeersOf,
   signalTyping,
 } from "../services/presence";
 import { markAllDelivered, noteDelivered } from "../services/receipts";
 import { hub } from "./hub";
+import { verifySocketToken } from "./token";
 
 const typingSchema = z.object({ conversationId: idSchema });
 const handshakeSchema = z.object({
+  token: z.string().min(1).max(512).optional(),
   lastEventId: z.string().min(1).max(64).optional(),
 });
 
-function headersOf(socket: RelaySocket) {
-  const headers = new Headers();
-  for (const [key, value] of Object.entries(socket.handshake.headers)) {
-    if (typeof value === "string") headers.set(key, value);
-    else if (Array.isArray(value))
-      for (const item of value) headers.append(key, item);
-  }
-  return headers;
+function handshakeOf(socket: RelaySocket) {
+  const parsed = handshakeSchema.safeParse(socket.handshake.auth);
+  return parsed.success ? parsed.data : {};
 }
 
 async function authenticate(socket: RelaySocket) {
+  const { token } = handshakeOf(socket);
+  const userId = token ? verifySocketToken(token) : null;
+  if (!userId) return "UNAUTHORIZED";
+  socket.data.userId = userId;
   try {
-    const session = await auth.api.getSession({ headers: headersOf(socket) });
-    if (!session) return "UNAUTHORIZED";
-    socket.data.userId = session.user.id;
     await hub.ensureListening();
     return null;
   } catch (error) {
-    console.error("[relay:socket] could not authenticate", error);
+    console.error("[relay:socket] could not start listening", error);
     return "UNAVAILABLE";
   }
 }
 
 async function replayMissed(socket: RelaySocket, userId: string) {
-  const handshake = handshakeSchema.safeParse(socket.handshake.auth);
-  const lastEventId = handshake.success ? handshake.data.lastEventId : null;
+  const { lastEventId } = handshakeOf(socket);
   if (!lastEventId) return;
   const missed = await hub.missedSince(userId, lastEventId);
   if (missed === null) {
@@ -56,12 +53,27 @@ async function replayMissed(socket: RelaySocket, userId: string) {
   for (const event of missed) socket.emit("event", event);
 }
 
+async function sendPresenceSnapshot(socket: RelaySocket, userId: string) {
+  const online = await onlinePeersOf(userId, hub.connectedUserIds());
+  for (const peerId of online) {
+    socket.emit("event", {
+      id: "",
+      type: "presence",
+      data: { userId: peerId, online: true, lastSeenAt: null },
+    });
+  }
+}
+
 function deliver(socket: RelaySocket, userId: string, event: RealtimeEvent) {
   if (event.type === "typing" || event.type === "presence")
     socket.volatile.emit("event", event);
   else socket.emit("event", event);
   if (event.type === "message.created" && event.data.senderId !== userId)
     noteDelivered(userId, event.data.conversationId);
+}
+
+function logFailure(scope: string) {
+  return (error: unknown) => console.error(`[relay:${scope}]`, error);
 }
 
 function connect(socket: RelaySocket) {
@@ -84,15 +96,12 @@ function connect(socket: RelaySocket) {
     if (hub.connectionsFor(userId) === 0) markDisconnected(userId);
   });
 
-  void markAllDelivered(userId).catch((error: unknown) =>
-    console.error("[relay:receipts]", error),
-  );
+  void markAllDelivered(userId).catch(logFailure("receipts"));
   void markOnline(userId, hub.connectionsFor(userId) === 1).catch(
-    (error: unknown) => console.error("[relay:presence]", error),
+    logFailure("presence"),
   );
-  void replayMissed(socket, userId).catch((error: unknown) =>
-    console.error("[relay:socket] could not replay events", error),
-  );
+  void replayMissed(socket, userId).catch(logFailure("socket"));
+  void sendPresenceSnapshot(socket, userId).catch(logFailure("presence"));
 }
 
 const globalForGateway = globalThis as typeof globalThis & {
