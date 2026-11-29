@@ -11,12 +11,15 @@ import {
   setMemberRole,
   transferOwnership as transferOwnershipService,
 } from "@/lib/server/services/groups";
+import { updateGroupDetails } from "@/lib/server/services/group-details";
 import {
   createGroupSchema,
+  groupDetailsSchema,
   memberSchema,
   membersSchema,
   roleSchema,
   type CreateGroupValues,
+  type GroupDetailsValues,
 } from "@/lib/validation/groups";
 
 function refreshChats() {
@@ -89,5 +92,16 @@ export async function leaveGroup(input: { conversationId: string }) {
     await leaveGroupService(userId, data.conversationId);
     refreshChats();
     return null;
+  });
+}
+
+export async function saveGroupDetails(input: GroupDetailsValues) {
+  return runAction(groupDetailsSchema, input, async (userId, data) => {
+    const result = await updateGroupDetails(userId, data.conversationId, {
+      name: data.name,
+      description: data.description,
+    });
+    refreshChats();
+    return result;
   });
 }
