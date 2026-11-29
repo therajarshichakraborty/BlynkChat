@@ -13,7 +13,7 @@ export default async function CreateGroupModal() {
   const user = await requireUser();
   const accounts = await getAccounts(user.id);
   return (
-    <Modal labelledBy="create-group-title">
+    <Modal labelledBy="create-group-title" className="max-w-120">
       <CreateGroupWizard people={accounts} mode="modal" />
     </Modal>
   );

@@ -18,7 +18,7 @@ export default async function CreateGroupPage() {
     >
       <section
         aria-labelledby="create-group-title"
-        className="w-full max-w-200 overflow-hidden border-line bg-card md:rounded-[24px] md:border md:shadow-lg"
+        className="w-full max-w-120 overflow-hidden border-line bg-card md:rounded-[24px] md:border md:shadow-lg"
       >
         <CreateGroupWizard people={accounts} mode="page" />
       </section>
