@@ -30,7 +30,6 @@ export function GroupHero({ conversation }: GroupHeroProps) {
         tone={conversation.tone}
         image={conversation.image}
         size="2xl"
-        className="shadow-md"
       />
       <h2 className="mt-4 text-xl font-semibold tracking-tight text-balance">
         {conversation.title}
