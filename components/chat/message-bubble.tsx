@@ -64,7 +64,7 @@ export function MessageBubble({
           "relative flex max-w-[min(85%,560px)] flex-col gap-1.5 rounded-2xl px-4 py-2.5 text-md leading-relaxed transition-opacity duration-300",
           outgoing
             ? "rounded-br-md bg-accent-solid text-on-accent shadow-accent"
-            : "rounded-tl-md border border-line bg-card text-fg shadow-xs",
+            : "rounded-tl-md bg-bubble text-fg",
           message.pending === "sending" && "animate-rise opacity-75",
           message.pending === "failed" && "ring-2 ring-danger",
         )}

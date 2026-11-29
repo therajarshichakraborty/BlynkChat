@@ -11,8 +11,8 @@ export function ReplyQuote({ reply, outgoing, onClick }: ReplyQuoteProps) {
   const classes = cn(
     "flex flex-col rounded-lg border-l-2 px-3 py-1.5 text-left text-sm transition-colors duration-200",
     outgoing
-      ? "border-white/60 bg-black/10 hover:bg-black/15"
-      : "border-accent bg-accent-soft hover:bg-accent-line/40",
+      ? "border-on-accent/50 bg-on-accent/10 hover:bg-on-accent/15"
+      : "border-fg/40 bg-card/70 hover:bg-card",
   );
   const content = (
     <>
