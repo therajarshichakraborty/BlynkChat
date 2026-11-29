@@ -190,6 +190,7 @@
   --animate-sheet: sheet 320ms var(--ease-smooth) both;
   --animate-typing: typing 1.2s ease-in-out infinite;
   --animate-pan: pan 14s ease-in-out infinite alternate;
+  --animate-step: step-in 380ms var(--ease-smooth) both;
   --animate-settle: settle 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes shimmer {
@@ -231,6 +232,13 @@
     30% {
       opacity: 1;
       transform: translateY(-3px);
+    }
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
     }
   }
 
@@ -340,6 +348,63 @@
     .reveal {
       animation: none;
     }
+  }
+
+  .range {
+    height: 20px;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--fg) var(--range-fill, 0%),
+      var(--line-strong) var(--range-fill, 0%)
+    );
+  }
+
+  .range::-moz-range-track {
+    height: 3px;
+    border-radius: 999px;
+    background: var(--line-strong);
+  }
+
+  .range::-moz-range-progress {
+    height: 3px;
+    border-radius: 999px;
+    background: var(--fg);
+  }
+
+  .range::-webkit-slider-thumb {
+    margin-top: -7.5px;
+    width: 18px;
+    height: 18px;
+    appearance: none;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      0 2px 6px rgba(0, 0, 0, 0.18);
+    transition: transform 200ms var(--ease-spring);
+  }
+
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+
+  .range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      0 2px 6px rgba(0, 0, 0, 0.18);
   }
 
   .reveal-word {
