@@ -25,7 +25,7 @@ export function LogoMark({ size = "md", className }: LogoMarkProps) {
           strokeWidth="1.8"
           strokeLinejoin="round"
         />
-        <circle cx="12" cy="11.5" r="2.1" className="fill-accent" />
+        <circle cx="12" cy="11.5" r="2.1" className="fill-current" />
       </svg>
     </span>
   );
@@ -47,7 +47,7 @@ export function Logo({ className }: LogoProps) {
     >
       <LogoMark size="sm" />
       <span className="text-lg font-semibold tracking-tight">
-        Blynk<span className="text-accent-text">Chat</span>
+        Blynk<span className="text-muted">Chat</span>
       </span>
     </Link>
   );

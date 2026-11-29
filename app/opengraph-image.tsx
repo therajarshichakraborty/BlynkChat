@@ -16,8 +16,8 @@ export default function OpenGraphImage() {
         justifyContent: "center",
         padding: 80,
         background:
-          "radial-gradient(ellipse 70% 80% at 50% 0%, #0f2a6b, #0a0a0b 70%)",
-        color: "#f5f5f5",
+          "radial-gradient(ellipse 70% 80% at 50% 0%, #f1f2f6, #ffffff 70%)",
+        color: "#0a0a0b",
         fontFamily: "sans-serif",
       }}
     >
@@ -27,14 +27,21 @@ export default function OpenGraphImage() {
             width: 64,
             height: 64,
             borderRadius: 16,
-            background: "linear-gradient(#4d8bff, #2463eb)",
+            background: "#111113",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: 36,
           }}
         >
-          ⚡
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M4.5 11.5c0-4.14 3.36-7 7.5-7s7.5 2.86 7.5 7-3.36 7-7.5 7c-1.03 0-2-.17-2.88-.5L5 19.5l1.15-3.45A6.6 6.6 0 0 1 4.5 11.5Z"
+              stroke="#ffffff"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <circle cx="12" cy="11.5" r="2.1" fill="#ffffff" />
+          </svg>
         </div>
         <div style={{ fontSize: 40, fontWeight: 600 }}>{siteName}</div>
       </div>
@@ -54,12 +61,12 @@ export default function OpenGraphImage() {
           fontSize: 76,
           fontWeight: 600,
           letterSpacing: -2,
-          color: "#4c8dff",
+          color: "#8a8a93",
         }}
       >
         speed of thought
       </div>
-      <div style={{ marginTop: 32, fontSize: 28, color: "#9e9e9e" }}>
+      <div style={{ marginTop: 32, fontSize: 28, color: "#6b6b73" }}>
         Real-time direct messages and group chats.
       </div>
     </div>,
