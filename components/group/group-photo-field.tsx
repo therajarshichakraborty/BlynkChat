@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { CameraIcon } from "@/components/icons/camera-icon";
+import { PhotoBadge } from "@/components/ui/photo-badge";
 import { PhotoCropper } from "@/components/ui/photo-cropper";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils/cn";
@@ -58,47 +59,49 @@ export function GroupPhotoField({
           event.target.value = "";
         }}
       />
-      <button
-        type="button"
-        onClick={() => input.current?.click()}
-        disabled={disabled || pending}
-        aria-label={image ? "Change group photo" : "Add group photo"}
-        style={{ width: pixels, height: pixels }}
-        className={cn(
-          "group/photo relative shrink-0 overflow-hidden rounded-full transition-[scale,box-shadow] duration-300 ease-spring hover:scale-[1.03] active:scale-[0.97] disabled:pointer-events-none",
-          image
-            ? "shadow-md ring-1 ring-line"
-            : "border border-dashed border-line-strong bg-surface text-muted hover:border-fg/30 hover:text-fg",
-        )}
-      >
-        {image ? (
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes={`${pixels}px`}
-            unoptimized
-            className="object-cover"
-          />
-        ) : (
-          <span className="flex size-full flex-col items-center justify-center gap-1">
-            <CameraIcon size={size === "lg" ? 22 : 20} />
-            <span className="text-2xs font-medium">Add photo</span>
-          </span>
-        )}
-        {image || pending ? (
-          <span
-            className={cn(
-              "absolute inset-0 grid place-items-center bg-black/45 text-white transition-opacity duration-200",
-              pending
-                ? "opacity-100"
-                : "opacity-0 group-hover/photo:opacity-100 group-focus-visible/photo:opacity-100",
-            )}
-          >
-            {pending ? <Spinner /> : <CameraIcon size={20} />}
-          </span>
-        ) : null}
-      </button>
+      <span className="group/photo relative inline-flex shrink-0">
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          disabled={disabled || pending}
+          aria-label={image ? "Change group photo" : "Add group photo"}
+          style={{ width: pixels, height: pixels }}
+          className={cn(
+            "relative shrink-0 overflow-hidden rounded-full transition-[scale,box-shadow] duration-300 ease-spring hover:scale-[1.03] active:scale-[0.97] disabled:pointer-events-none",
+            image
+              ? "shadow-md ring-1 ring-line"
+              : "border border-line bg-[radial-gradient(circle_at_30%_25%,var(--card),var(--raised))] text-muted shadow-xs hover:text-fg",
+          )}
+        >
+          {image ? (
+            <Image
+              src={image}
+              alt=""
+              fill
+              sizes={`${pixels}px`}
+              unoptimized
+              className="object-cover"
+            />
+          ) : (
+            <span className="flex size-full items-center justify-center">
+              <CameraIcon size={size === "lg" ? 26 : 22} />
+            </span>
+          )}
+          {image || pending ? (
+            <span
+              className={cn(
+                "absolute inset-0 grid place-items-center bg-black/45 text-white transition-opacity duration-200",
+                pending
+                  ? "opacity-100"
+                  : "opacity-0 group-hover/photo:opacity-100 group-has-focus-visible/photo:opacity-100",
+              )}
+            >
+              {pending ? <Spinner /> : <CameraIcon size={20} />}
+            </span>
+          ) : null}
+        </button>
+        <PhotoBadge empty={!image} />
+      </span>
       {cropping ? (
         <PhotoCropper
           file={cropping}

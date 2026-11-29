@@ -164,11 +164,15 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
         {steps.map((item, index) => (
           <span
             key={item.title}
-            className={cn(
-              "h-1 flex-1 rounded-full transition-colors duration-300",
-              index <= step ? "bg-fg" : "bg-line",
-            )}
-          />
+            className="h-1 flex-1 overflow-hidden rounded-full bg-line"
+          >
+            <span
+              className={cn(
+                "block h-full origin-left rounded-full bg-fg transition-transform duration-500 ease-smooth",
+                index <= step ? "scale-x-100" : "scale-x-0",
+              )}
+            />
+          </span>
         ))}
       </div>
       {errors.form ? (
@@ -176,31 +180,33 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
           <FormAlert message={errors.form} />
         </div>
       ) : null}
-      {step === 0 ? (
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-          <GroupDetailsStep
-            name={name}
-            description={description}
-            photo={preview}
-            nameError={errors.name}
-            descriptionError={errors.description}
-            onName={(value) => {
-              setName(value);
-              setErrors((current) => ({ ...current, name: undefined }));
-            }}
-            onDescription={setDescription}
-            onPhoto={choosePhoto}
-            onPhotoError={(message) => show(message)}
+      <div key={step} className="flex min-h-0 flex-1 animate-step flex-col">
+        {step === 0 ? (
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+            <GroupDetailsStep
+              name={name}
+              description={description}
+              photo={preview}
+              nameError={errors.name}
+              descriptionError={errors.description}
+              onName={(value) => {
+                setName(value);
+                setErrors((current) => ({ ...current, name: undefined }));
+              }}
+              onDescription={setDescription}
+              onPhoto={choosePhoto}
+              onPhotoError={(message) => show(message)}
+            />
+          </div>
+        ) : (
+          <GroupMembersStep
+            people={people}
+            selected={selected}
+            error={errors.members}
+            onToggle={toggleMember}
           />
-        </div>
-      ) : (
-        <GroupMembersStep
-          people={people}
-          selected={selected}
-          error={errors.members}
-          onToggle={toggleMember}
-        />
-      )}
+        )}
+      </div>
       <footer className="flex items-center gap-3 border-t border-line px-6 py-4">
         <p className="mr-auto text-sm text-muted tabular-nums">
           {last

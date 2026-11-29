@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CameraIcon } from "@/components/icons/camera-icon";
 import { Button } from "@/components/ui/button";
+import { PhotoBadge } from "@/components/ui/photo-badge";
 import { PhotoCropper } from "@/components/ui/photo-cropper";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
@@ -99,43 +100,46 @@ export function AvatarPicker({
           event.target.value = "";
         }}
       />
-      <button
-        type="button"
-        onClick={() => input.current?.click()}
-        disabled={pending}
-        aria-label="Change profile photo"
-        className="group/avatar relative size-20 shrink-0 overflow-hidden rounded-full shadow-md ring-4 ring-card transition-transform duration-300 ease-spring hover:scale-[1.03] active:scale-[0.97]"
-      >
-        {shown ? (
-          <Image
-            src={shown}
-            alt=""
-            fill
-            sizes="80px"
-            unoptimized
-            className="object-cover"
-          />
-        ) : (
+      <div className="group/photo relative shrink-0">
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          disabled={pending}
+          aria-label="Change profile photo"
+          className="group/avatar relative block size-22 overflow-hidden rounded-full shadow-md ring-1 ring-line transition-transform duration-300 ease-spring hover:scale-[1.03] active:scale-[0.97]"
+        >
+          {shown ? (
+            <Image
+              src={shown}
+              alt=""
+              fill
+              sizes="88px"
+              unoptimized
+              className="object-cover"
+            />
+          ) : (
+            <span
+              className={cn(
+                "inline-grid size-full place-items-center text-2xl font-semibold text-white",
+                toneGradient(tone),
+              )}
+            >
+              {initials}
+            </span>
+          )}
           <span
             className={cn(
-              "inline-grid size-full place-items-center text-2xl font-semibold text-white",
-              toneGradient(tone),
+              "absolute inset-0 grid place-items-center bg-black/45 text-white backdrop-blur-[2px] transition-opacity duration-200",
+              pending
+                ? "opacity-100"
+                : "opacity-0 group-hover/avatar:opacity-100 group-focus-visible/avatar:opacity-100",
             )}
           >
-            {initials}
+            {pending ? <Spinner /> : <CameraIcon size={22} />}
           </span>
-        )}
-        <span
-          className={cn(
-            "absolute inset-0 grid place-items-center bg-black/45 text-white backdrop-blur-[2px] transition-opacity duration-200",
-            pending
-              ? "opacity-100"
-              : "opacity-0 group-hover/avatar:opacity-100 group-focus-visible/avatar:opacity-100",
-          )}
-        >
-          {pending ? <Spinner /> : <CameraIcon size={22} />}
-        </span>
-      </button>
+        </button>
+        <PhotoBadge empty={!shown} />
+      </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-lg font-semibold tracking-tight">{name}</p>
         <p className="truncate text-sm text-muted">@{username}</p>
