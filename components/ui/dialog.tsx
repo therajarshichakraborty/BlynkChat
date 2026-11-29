@@ -43,7 +43,9 @@ export function Dialog({
         className,
       )}
     >
-      <div className="flex max-h-[calc(100dvh-32px)] flex-col">{children}</div>
+      <div className="flex h-full max-h-[calc(100dvh-32px)] flex-col">
+        {children}
+      </div>
     </dialog>
   );
 }
