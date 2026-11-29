@@ -39,7 +39,7 @@ export function Dialog({
         if (dismissible && event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        "m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-md animate-sheet overflow-hidden rounded-[20px] border border-line bg-card p-0 text-fg shadow-lg backdrop:animate-fade-in backdrop:bg-overlay backdrop:backdrop-blur-sm",
+        "m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-md animate-sheet text-left overflow-hidden rounded-[20px] border border-line bg-card p-0 text-fg shadow-lg backdrop:animate-fade-in backdrop:bg-overlay backdrop:backdrop-blur-sm",
         className,
       )}
     >
