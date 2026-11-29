@@ -1,13 +1,8 @@
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
-import { DevicesIcon } from "@/components/icons/devices-icon";
-import { ZapIcon } from "@/components/icons/zap-icon";
 import { ButtonLink } from "@/components/ui/button-link";
 import { RevealHeadline } from "./reveal-headline";
 
-const trust = [
-  { icon: ZapIcon, label: "Sub-100ms delivery" },
-  { icon: DevicesIcon, label: "Mobile, iPad & desktop" },
-];
+const trust = ["Sub-100ms delivery", "Mobile, iPad & desktop"];
 
 export function Hero() {
   return (
@@ -39,11 +34,8 @@ export function Hero() {
         </ButtonLink>
       </div>
       <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted">
-        {trust.map(({ icon: TrustIcon, label }) => (
-          <li key={label} className="inline-flex items-center gap-2">
-            <TrustIcon size={16} />
-            {label}
-          </li>
+        {trust.map((label) => (
+          <li key={label}>{label}</li>
         ))}
       </ul>
     </section>
