@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PhotoCropper } from "@/components/ui/photo-cropper";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
+import { sendPhoto } from "@/lib/photo-upload";
 import { cn } from "@/lib/utils/cn";
 import { toneGradient } from "@/lib/utils/tone";
 import {
@@ -24,25 +25,6 @@ type AvatarPickerProps = {
   tone: Tone;
   image: string | null;
 };
-
-type AvatarResponse =
-  | { ok: true; data: { image: string | null } }
-  | { ok: false; error: { message: string } };
-
-async function sendAvatar(
-  method: "POST" | "DELETE",
-  body?: FormData,
-): Promise<AvatarResponse> {
-  try {
-    const response = await fetch("/api/avatar", { method, body });
-    return (await response.json()) as AvatarResponse;
-  } catch {
-    return {
-      ok: false,
-      error: { message: "Check your connection and try again." },
-    };
-  }
-}
 
 export function AvatarPicker({
   name,
@@ -79,10 +61,8 @@ export function AvatarPicker({
   function upload(file: File) {
     setCropping(null);
     setPreview(URL.createObjectURL(file));
-    const form = new FormData();
-    form.set("file", file);
     startTransition(async () => {
-      const result = await sendAvatar("POST", form);
+      const result = await sendPhoto("/api/avatar", file);
       if (!result.ok) {
         setPreview(null);
         show(result.error.message);
@@ -95,7 +75,7 @@ export function AvatarPicker({
 
   function remove() {
     startTransition(async () => {
-      const result = await sendAvatar("DELETE");
+      const result = await sendPhoto("/api/avatar", null);
       if (!result.ok) {
         show(result.error.message);
         return;
