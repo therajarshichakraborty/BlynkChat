@@ -41,7 +41,7 @@ export function Hero() {
         <span className="bg-linear-to-b from-fg to-muted bg-clip-text text-transparent">
           move at the
         </span>{" "}
-        <span className="bg-linear-to-r from-accent-solid to-[#7aa6ff] bg-clip-text text-transparent">
+        <span className="bg-linear-to-b from-muted to-faint bg-clip-text text-transparent">
           speed of thought
         </span>
       </h1>

@@ -2,7 +2,6 @@ import { DevicesIcon } from "@/components/icons/devices-icon";
 import { GlobeIcon } from "@/components/icons/globe-icon";
 import { LockIcon } from "@/components/icons/lock-icon";
 import { MicIcon } from "@/components/icons/mic-icon";
-import { SparklesIcon } from "@/components/icons/sparkles-icon";
 import { UsersIcon } from "@/components/icons/users-icon";
 import { ZapIcon } from "@/components/icons/zap-icon";
 import { AvatarStack } from "@/components/ui/avatar-stack";
@@ -33,7 +32,7 @@ export function FeaturesSection() {
       className="mx-auto max-w-page scroll-mt-20 px-4 py-20 md:px-8 md:py-24"
     >
       <div className="flex flex-col items-center text-center">
-        <SectionEyebrow icon={<SparklesIcon size={14} />}>
+        <SectionEyebrow icon={<ZapIcon size={14} />}>
           Everything you need
         </SectionEyebrow>
         <h2
