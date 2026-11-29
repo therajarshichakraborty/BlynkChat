@@ -25,7 +25,7 @@ export function FeaturesSection() {
       aria-labelledby="features-title"
       className="mx-auto max-w-page scroll-mt-20 px-4 py-20 md:px-8 md:py-24"
     >
-      <div className="flex flex-col items-center text-center">
+      <div className="reveal flex flex-col items-center text-center">
         <h2 id="features-title" className="text-3xl font-semibold md:text-5xl">
           One app for every
           <br />

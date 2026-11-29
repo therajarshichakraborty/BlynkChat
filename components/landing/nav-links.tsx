@@ -14,7 +14,7 @@ export function NavLinks() {
           <li key={link.href}>
             <Link
               href={link.href}
-              className="rounded-full px-3 py-2 text-base font-medium text-muted transition-colors duration-150 hover:text-fg"
+              className="relative rounded-full px-3 py-2 text-base font-medium text-muted transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-fg after:transition-transform after:duration-300 after:ease-smooth hover:text-fg hover:after:scale-x-100"
             >
               {link.label}
             </Link>

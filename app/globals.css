@@ -250,6 +250,14 @@
     }
   }
 
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+      filter: blur(6px);
+    }
+  }
+
   @keyframes word-in {
     from {
       opacity: 0;
@@ -322,6 +330,18 @@
 }
 
 @layer components {
+  .reveal {
+    animation: reveal-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+
+  @supports not (animation-timeline: view()) {
+    .reveal {
+      animation: none;
+    }
+  }
+
   .reveal-word {
     display: inline-block;
     padding-bottom: 0.08em;
@@ -355,6 +375,10 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .reveal {
+    animation: none;
   }
 
   *,
