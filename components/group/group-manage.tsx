@@ -11,7 +11,6 @@ import { ShieldIcon } from "@/components/icons/shield-icon";
 import { TrashIcon } from "@/components/icons/trash-icon";
 import { UserPlusIcon } from "@/components/icons/user-plus-icon";
 import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { useToast } from "@/components/ui/toast";
 import { startDirectChat } from "@/lib/actions/chats";
@@ -132,26 +131,36 @@ export function GroupManage({
     <>
       <section
         aria-labelledby="members-heading"
-        className="border-t border-line px-6 py-6"
+        className="border-t border-line px-4 py-5"
       >
-        <div className="flex items-center justify-between">
-          <h3 id="members-heading" className="text-md font-semibold">
-            {memberCount} {memberCount === 1 ? "member" : "members"}
-          </h3>
+        <h3
+          id="members-heading"
+          className="px-2 text-sm font-medium text-muted"
+        >
+          {memberCount.toLocaleString("en-US")}{" "}
+          {memberCount === 1 ? "member" : "members"}
+        </h3>
+        <ul className="mt-2 flex flex-col">
           {admin ? (
-            <Button size="sm" variant="soft" onClick={() => setAdding(true)}>
-              <UserPlusIcon size={15} />
-              Add
-            </Button>
+            <li>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors duration-150 hover:bg-raised/70"
+              >
+                <span className="inline-grid size-9 place-items-center rounded-full bg-fg text-bg">
+                  <UserPlusIcon size={16} />
+                </span>
+                <span className="text-base font-medium">Add members</span>
+              </button>
+            </li>
           ) : null}
-        </div>
-        <ul className="mt-3 flex flex-col gap-1">
           {members.map((member) => {
             const items = itemsFor(member);
             return (
               <li
                 key={member.person.id}
-                className="flex items-center gap-3 py-1.5"
+                className="flex items-center gap-3 rounded-xl px-2 py-2"
               >
                 <Avatar
                   initials={member.person.initials}
@@ -168,7 +177,11 @@ export function GroupManage({
                     @{member.person.username}
                   </span>
                 </span>
-                {member.role !== "member" ? <Tag>{member.role}</Tag> : null}
+                {member.role !== "member" ? (
+                  <Tag variant="neutral">
+                    {member.role === "owner" ? "Owner" : "Admin"}
+                  </Tag>
+                ) : null}
                 {items.length > 0 ? (
                   <ActionMenu
                     label={`Options for ${member.person.name}`}
@@ -181,12 +194,10 @@ export function GroupManage({
           })}
         </ul>
       </section>
-      <section className="border-t border-line px-6 py-6">
-        <Button
-          variant="outline"
-          block
+      <section className="border-t border-line px-4 py-4">
+        <button
+          type="button"
           disabled={pending}
-          className="text-danger-text"
           onClick={() =>
             run(
               () => leaveGroup({ conversationId }),
@@ -194,18 +205,25 @@ export function GroupManage({
               () => router.replace("/chats"),
             )
           }
+          className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left text-base font-medium text-danger-text transition-colors duration-150 hover:bg-danger/8 disabled:opacity-50"
         >
-          <LogOutIcon size={16} />
+          <span className="inline-grid size-9 place-items-center">
+            <LogOutIcon size={18} />
+          </span>
           Leave group
-        </Button>
+        </button>
       </section>
       {adding ? (
         <AddMembersDialog
           conversationId={conversationId}
           existingIds={members.map((member) => member.person.id)}
           onClose={() => setAdding(false)}
-          onDone={(message, tone) => {
-            show(message, tone);
+          onAdded={(count) => {
+            setAdding(false);
+            show(
+              count === 1 ? "Member added" : `${count} members added`,
+              "success",
+            );
             router.refresh();
           }}
         />

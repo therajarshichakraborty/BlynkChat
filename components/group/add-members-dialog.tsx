@@ -1,32 +1,48 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { UserPlusIcon } from "@/components/icons/user-plus-icon";
-import { XIcon } from "@/components/icons/x-icon";
-import { Avatar } from "@/components/ui/avatar";
+import { useEffect, useState, useTransition } from "react";
+import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { IconButton } from "@/components/ui/icon-button";
+import { Dialog, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { loadAccounts } from "@/lib/actions/chats";
 import { addMembers } from "@/lib/actions/groups";
 import type { PersonView } from "@/types/conversation";
+import { matchesPerson } from "./group-members-step";
+import { MemberChip } from "./member-chip";
+import { PersonOption } from "./person-option";
 
 type AddMembersDialogProps = {
   conversationId: string;
   existingIds: string[];
   onClose: () => void;
-  onDone: (message: string, tone: "error" | "success") => void;
+  onAdded: (count: number) => void;
 };
+
+function LoadingRows() {
+  return (
+    <ul aria-hidden="true" className="flex flex-col gap-1 px-3 py-2">
+      {[0, 1, 2, 3, 4].map((row) => (
+        <li key={row} className="flex items-center gap-3 px-3 py-2.5">
+          <Skeleton className="size-11 rounded-full" />
+          <span className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-3 w-32 rounded-full" />
+            <Skeleton className="h-2.5 w-20 rounded-full" />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function AddMembersDialog({
   conversationId,
   existingIds,
   onClose,
-  onDone,
+  onAdded,
 }: AddMembersDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [people, setPeople] = useState<PersonView[] | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -34,21 +50,34 @@ export function AddMembersDialog({
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    let active = true;
     void loadAccounts().then((result) => {
+      if (!active) return;
       if (result.ok) setPeople(result.data);
-      else setError(result.error.message);
+      else {
+        setPeople([]);
+        setError(result.error.message);
+      }
     });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const needle = query.trim().toLowerCase();
-  const visible = (people ?? []).filter(
-    (person) =>
-      !existingIds.includes(person.id) &&
-      (!needle ||
-        person.name.toLowerCase().includes(needle) ||
-        person.username.includes(needle)),
+  const candidates = (people ?? []).filter(
+    (person) => !existingIds.includes(person.id),
   );
+  const visible = candidates.filter((person) => matchesPerson(person, query));
+  const chosen = selected
+    .map((id) => candidates.find((person) => person.id === id))
+    .filter((person): person is PersonView => Boolean(person));
+
+  function toggle(id: string) {
+    setError("");
+    setSelected((value) =>
+      value.includes(id) ? value.filter((item) => item !== id) : [...value, id],
+    );
+  }
 
   function submit() {
     startTransition(async () => {
@@ -57,127 +86,99 @@ export function AddMembersDialog({
         setError(result.error.message);
         return;
       }
-      onDone(
-        result.data.added === 1
-          ? "Member added"
-          : `${result.data.added} members added`,
-        "success",
-      );
-      onClose();
+      onAdded(result.data.added);
     });
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="add-members-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-md overflow-hidden rounded-[24px] border border-line bg-card p-0 text-fg shadow-lg backdrop:bg-overlay backdrop:backdrop-blur-sm"
+    <Dialog
+      labelledBy="add-members-title"
+      onClose={onClose}
+      dismissible={!pending}
+      className="h-[min(620px,calc(100dvh-32px))]"
     >
-      <div className="flex max-h-[calc(100dvh-32px)] flex-col">
-        <header className="flex items-center gap-3 border-b border-line px-5 py-4">
-          <span className="inline-grid size-10 place-items-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
-            <UserPlusIcon size={18} />
-          </span>
-          <h2
-            id="add-members-title"
-            className="flex-1 text-lg font-semibold tracking-tight"
+      <DialogHeader
+        id="add-members-title"
+        title="Add members"
+        description="New members can see messages sent after they join."
+        onClose={onClose}
+        closeDisabled={pending}
+      />
+      <div className="flex flex-col gap-4 px-6 pb-3">
+        <SearchInput
+          label="Search people"
+          placeholder="Search by name or username"
+          value={query}
+          autoFocus
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {chosen.length > 0 ? (
+          <ul
+            aria-label="Selected people"
+            className="-mx-6 flex gap-2 overflow-x-auto px-6 pt-1"
           >
-            Add members
-          </h2>
-          <IconButton label="Close" onClick={onClose}>
-            <XIcon size={20} />
-          </IconButton>
-        </header>
-        <div className="px-5 pt-4">
-          <SearchInput
-            label="Search people"
-            placeholder="Search people"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <ul
-          aria-label="People"
-          className="mt-2 min-h-40 flex-1 overflow-y-auto px-3 pb-2"
-        >
-          {people === null ? (
-            <li className="flex justify-center py-8 text-muted">
-              <Spinner />
-            </li>
-          ) : visible.length === 0 ? (
-            <li className="px-2 py-8 text-center text-sm text-muted">
-              Everyone you chat with is already here.
-            </li>
-          ) : (
-            visible.map((person) => (
-              <li key={person.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface">
-                  <Avatar
-                    initials={person.initials}
-                    tone={person.tone}
-                    image={person.image}
-                    size="md"
-                  />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-md font-medium">
-                      {person.name}
-                    </span>
-                    <span className="truncate text-xs text-muted">
-                      @{person.username}
-                    </span>
-                  </span>
-                  <Checkbox
-                    checked={selected.includes(person.id)}
-                    onChange={() =>
-                      setSelected((current) =>
-                        current.includes(person.id)
-                          ? current.filter((id) => id !== person.id)
-                          : [...current, person.id],
-                      )
-                    }
-                  />
-                </label>
-              </li>
-            ))
-          )}
-        </ul>
-        <footer className="flex flex-col gap-2 border-t border-line px-5 py-4">
-          {error ? (
-            <p className="text-xs text-danger-text" aria-live="polite">
-              {error}
-            </p>
-          ) : null}
-          <div className="flex items-center gap-3">
-            <p className="mr-auto text-sm text-muted">
-              {selected.length} selected
-            </p>
-            <Button
-              variant="outline"
-              shape="rounded"
-              onClick={onClose}
-              disabled={pending}
-            >
-              Cancel
-            </Button>
-            <Button
-              shape="rounded"
-              onClick={submit}
-              disabled={pending || selected.length === 0}
-              aria-busy={pending}
-            >
-              {pending ? <Spinner /> : null}
-              Add
-            </Button>
-          </div>
-        </footer>
+            {chosen.map((person) => (
+              <MemberChip
+                key={person.id}
+                user={person}
+                onRemove={() => toggle(person.id)}
+              />
+            ))}
+          </ul>
+        ) : null}
+        {error ? <FormAlert message={error} /> : null}
       </div>
-    </dialog>
+      <div className="min-h-0 flex-1 overflow-y-auto border-t border-line px-3 py-2">
+        {people === null ? (
+          <LoadingRows />
+        ) : (
+          <>
+            <ul aria-label="People" className="flex flex-col">
+              {visible.map((person) => (
+                <PersonOption
+                  key={person.id}
+                  person={person}
+                  note={person.title || undefined}
+                  selected={selected.includes(person.id)}
+                  disabled={pending}
+                  onToggle={() => toggle(person.id)}
+                />
+              ))}
+            </ul>
+            {visible.length === 0 ? (
+              <p className="px-3 py-12 text-center text-sm text-muted">
+                {candidates.length === 0
+                  ? "Everyone with an account is already in this group."
+                  : `No one matches “${query.trim()}”.`}
+              </p>
+            ) : null}
+          </>
+        )}
+      </div>
+      <DialogFooter>
+        <p className="mr-auto text-sm text-muted tabular-nums">
+          {selected.length === 0
+            ? "No one selected"
+            : `${selected.length} selected`}
+        </p>
+        <Button
+          variant="outline"
+          shape="rounded"
+          onClick={onClose}
+          disabled={pending}
+        >
+          Cancel
+        </Button>
+        <Button
+          shape="rounded"
+          onClick={submit}
+          disabled={pending || selected.length === 0}
+          aria-busy={pending}
+        >
+          {pending ? <Spinner /> : null}
+          Add
+        </Button>
+      </DialogFooter>
+    </Dialog>
   );
 }
