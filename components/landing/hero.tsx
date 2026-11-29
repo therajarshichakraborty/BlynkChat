@@ -1,6 +1,5 @@
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
 import { DevicesIcon } from "@/components/icons/devices-icon";
-import { PlayIcon } from "@/components/icons/play-icon";
 import { ZapIcon } from "@/components/icons/zap-icon";
 import { ButtonLink } from "@/components/ui/button-link";
 import { RevealHeadline } from "./reveal-headline";
@@ -37,10 +36,6 @@ export function Hero() {
         <ButtonLink href="/signup" size="lg" className="px-7">
           Start chatting free
           <ArrowRightIcon size={18} />
-        </ButtonLink>
-        <ButtonLink href="/#video" variant="outline" size="lg" className="px-7">
-          <PlayIcon size={18} />
-          Watch demo
         </ButtonLink>
       </div>
       <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted">
