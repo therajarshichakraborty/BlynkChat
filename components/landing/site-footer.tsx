@@ -1,28 +1,17 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
-import { roadmap } from "@/lib/roadmap";
+import { roadmapByGroup, type RoadmapGroup } from "@/lib/roadmap";
 import { FooterWordmark } from "./footer-wordmark";
 
 type FooterLink = { href: string; label: string; soon?: boolean };
 
-const callSlugs = new Set([
-  "video",
-  "audio",
-  "voice-notes",
-  "media",
-  "screen-share",
-  "voice-rooms",
-]);
-
-function soonLinks(inCalls: boolean): FooterLink[] {
-  return roadmap
-    .filter((feature) => callSlugs.has(feature.slug) === inCalls)
-    .map((feature) => ({
-      href: `/${feature.slug}`,
-      label: feature.title,
-      soon: true,
-    }));
+function soonLinks(group: RoadmapGroup): FooterLink[] {
+  return roadmapByGroup(group).map((feature) => ({
+    href: `/${feature.slug}`,
+    label: feature.title,
+    soon: true,
+  }));
 }
 
 const columns: { title: string; links: FooterLink[] }[] = [
@@ -36,8 +25,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { href: "/#sync", label: "Every device" },
     ],
   },
-  { title: "Calls and media", links: soonLinks(true) },
-  { title: "Social", links: soonLinks(false) },
+  { title: "Calls and media", links: soonLinks("calls") },
+  { title: "Social", links: soonLinks("social") },
   {
     title: "Account",
     links: [

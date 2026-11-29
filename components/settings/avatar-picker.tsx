@@ -12,11 +12,7 @@ import { useToast } from "@/components/ui/toast";
 import { sendPhoto } from "@/lib/photo-upload";
 import { cn } from "@/lib/utils/cn";
 import { toneGradient } from "@/lib/utils/tone";
-import {
-  avatarAccept,
-  isAvatarType,
-  photoSourceMaxBytes,
-} from "@/lib/validation/avatar";
+import { avatarAccept, photoSourceError } from "@/lib/validation/avatar";
 import type { Tone } from "@/types/tone";
 
 type AvatarPickerProps = {
@@ -48,12 +44,9 @@ export function AvatarPicker({
   );
 
   function pick(file: File) {
-    if (!isAvatarType(file.type)) {
-      show("Use a JPG, PNG or WebP image.");
-      return;
-    }
-    if (file.size > photoSourceMaxBytes) {
-      show("Choose an image under 20 MB.");
+    const error = photoSourceError(file);
+    if (error) {
+      show(error);
       return;
     }
     setCropping(file);

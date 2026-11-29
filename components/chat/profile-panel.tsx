@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Route } from "next";
-import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import type {
   ConversationDetails,
@@ -10,14 +9,9 @@ import type {
 type ProfilePanelProps = {
   conversation: ConversationView;
   details: ConversationDetails;
-  footer?: ReactNode;
 };
 
-export function ProfilePanel({
-  conversation,
-  details,
-  footer,
-}: ProfilePanelProps) {
+export function ProfilePanel({ conversation, details }: ProfilePanelProps) {
   const { peer } = conversation;
   const subtitle = peer
     ? [peer.title, peer.location].filter(Boolean).join(" · ") ||
@@ -78,7 +72,6 @@ export function ProfilePanel({
           </ul>
         </section>
       ) : null}
-      {footer}
     </div>
   );
 }

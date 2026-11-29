@@ -1,5 +1,8 @@
+export type RoadmapGroup = "calls" | "social";
+
 export type RoadmapFeature = {
   slug: string;
+  group: RoadmapGroup;
   title: string;
   short: string;
   summary: string;
@@ -9,6 +12,7 @@ export type RoadmapFeature = {
 export const roadmap: RoadmapFeature[] = [
   {
     slug: "video",
+    group: "calls",
     title: "Video calls",
     short: "Face to face, one tap away",
     summary:
@@ -21,6 +25,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "audio",
+    group: "calls",
     title: "Voice calls",
     short: "Talk instead of type",
     summary:
@@ -33,6 +38,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "voice-notes",
+    group: "calls",
     title: "Voice notes",
     short: "Say it in your own voice",
     summary:
@@ -45,6 +51,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "media",
+    group: "calls",
     title: "Photos and files",
     short: "Share what you are looking at",
     summary:
@@ -57,6 +64,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "reactions",
+    group: "social",
     title: "Reactions",
     short: "Reply without replying",
     summary:
@@ -69,6 +77,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "polls",
+    group: "social",
     title: "Polls",
     short: "Decide together, quickly",
     summary:
@@ -81,6 +90,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "threads",
+    group: "social",
     title: "Threads",
     short: "Side conversations that stay tidy",
     summary:
@@ -93,6 +103,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "stories",
+    group: "social",
     title: "Stories",
     short: "Moments that disappear in a day",
     summary:
@@ -105,6 +116,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "channels",
+    group: "social",
     title: "Channels",
     short: "Broadcast to people who follow you",
     summary:
@@ -117,6 +129,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "communities",
+    group: "social",
     title: "Communities",
     short: "Many groups under one roof",
     summary:
@@ -129,6 +142,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "voice-rooms",
+    group: "calls",
     title: "Voice rooms",
     short: "Drop in, hang out, drop out",
     summary:
@@ -141,6 +155,7 @@ export const roadmap: RoadmapFeature[] = [
   },
   {
     slug: "screen-share",
+    group: "calls",
     title: "Screen sharing",
     short: "Show, do not describe",
     summary:
@@ -152,6 +167,10 @@ export const roadmap: RoadmapFeature[] = [
     ],
   },
 ];
+
+export function roadmapByGroup(group: RoadmapGroup) {
+  return roadmap.filter((feature) => feature.group === group);
+}
 
 export function findRoadmapFeature(slug: string) {
   return roadmap.find((feature) => feature.slug === slug);

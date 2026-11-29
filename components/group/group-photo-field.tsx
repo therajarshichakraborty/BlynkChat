@@ -7,11 +7,7 @@ import { PhotoBadge } from "@/components/ui/photo-badge";
 import { PhotoCropper } from "@/components/ui/photo-cropper";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils/cn";
-import {
-  avatarAccept,
-  isAvatarType,
-  photoSourceMaxBytes,
-} from "@/lib/validation/avatar";
+import { avatarAccept, photoSourceError } from "@/lib/validation/avatar";
 
 type GroupPhotoFieldProps = {
   image: string | null;
@@ -35,12 +31,9 @@ export function GroupPhotoField({
   const pixels = size === "lg" ? 96 : 80;
 
   function choose(file: File) {
-    if (!isAvatarType(file.type)) {
-      onError("Use a JPG, PNG or WebP image.");
-      return;
-    }
-    if (file.size > photoSourceMaxBytes) {
-      onError("Choose an image under 20 MB.");
+    const error = photoSourceError(file);
+    if (error) {
+      onError(error);
       return;
     }
     setCropping(file);
