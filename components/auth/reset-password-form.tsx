@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { LockIcon } from "@/components/icons/lock-icon";
 import { PasswordField } from "@/components/ui/password-field";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -61,6 +62,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       {formError ? <FormAlert message={formError} /> : null}
       <PasswordField
         id="reset-password"
+        tall
+        leading={<LockIcon size={18} />}
         name="password"
         label="New password"
         autoComplete="new-password"
@@ -73,6 +76,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       />
       <PasswordField
         id="reset-confirm"
+        tall
+        leading={<LockIcon size={18} />}
         name="confirmPassword"
         label="Confirm new password"
         autoComplete="new-password"

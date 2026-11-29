@@ -11,14 +11,17 @@ export const metadata: Metadata = {
 export default function SignupPage() {
   return (
     <AuthCard
+      eyebrow="Free forever · No card needed"
       title="Create your account"
-      description="Free forever for chats and groups."
+      description="Pick a username and you are ready to chat in under a minute."
+      panel="signup"
+      panelSide="end"
       footer={
         <>
           Already have an account?{" "}
           <Link
             href="/login"
-            className="font-medium text-accent-text hover:underline"
+            className="font-medium text-fg underline-offset-4 hover:underline"
           >
             Log in
           </Link>

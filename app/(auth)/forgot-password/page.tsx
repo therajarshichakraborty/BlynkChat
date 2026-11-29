@@ -11,14 +11,16 @@ export const metadata: Metadata = {
 export default function ForgotPasswordPage() {
   return (
     <AuthCard
+      eyebrow="Account recovery"
       title="Forgot your password?"
       description="Enter your email and we will send you a reset link."
+      panel="recover"
       footer={
         <>
           Remembered it?{" "}
           <Link
             href="/login"
-            className="font-medium text-accent-text hover:underline"
+            className="font-medium text-fg underline-offset-4 hover:underline"
           >
             Back to log in
           </Link>

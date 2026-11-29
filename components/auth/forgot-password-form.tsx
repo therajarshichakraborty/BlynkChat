@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type FormEvent } from "react";
 import { CheckIcon } from "@/components/icons/check-icon";
+import { MailIcon } from "@/components/icons/mail-icon";
 import { TextField } from "@/components/ui/text-field";
 import { authClient } from "@/lib/auth-client";
 import { emailSchema } from "@/lib/validation/auth";
@@ -57,6 +58,8 @@ export function ForgotPasswordForm() {
       {formError ? <FormAlert message={formError} /> : null}
       <TextField
         id="forgot-email"
+        tall
+        leading={<MailIcon size={18} />}
         name="email"
         type="email"
         label="Email"

@@ -22,14 +22,16 @@ export default async function ResetPasswordPage({
 
   return (
     <AuthCard
+      eyebrow="Account recovery"
       title="Set a new password"
       description="Pick something you have not used before."
+      panel="recover"
       footer={
         <>
           Back to{" "}
           <Link
             href="/login"
-            className="font-medium text-accent-text hover:underline"
+            className="font-medium text-fg underline-offset-4 hover:underline"
           >
             log in
           </Link>

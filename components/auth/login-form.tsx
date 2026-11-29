@@ -4,6 +4,8 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { AtSignIcon } from "@/components/icons/at-sign-icon";
+import { LockIcon } from "@/components/icons/lock-icon";
 import { PasswordField } from "@/components/ui/password-field";
 import { TextField } from "@/components/ui/text-field";
 import { authClient } from "@/lib/auth-client";
@@ -67,6 +69,8 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       {formError ? <FormAlert message={formError} /> : null}
       <TextField
         id="login-identifier"
+        tall
+        leading={<AtSignIcon size={18} />}
         name="identifier"
         label="Email or username"
         autoComplete="username"
@@ -80,6 +84,8 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       />
       <PasswordField
         id="login-password"
+        tall
+        leading={<LockIcon size={18} />}
         name="password"
         label="Password"
         autoComplete="current-password"
@@ -87,7 +93,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         labelAction={
           <Link
             href="/forgot-password"
-            className="text-sm font-medium text-accent-text hover:underline"
+            className="text-sm font-medium text-muted underline-offset-4 transition-colors duration-200 hover:text-fg hover:underline"
           >
             Forgot password?
           </Link>

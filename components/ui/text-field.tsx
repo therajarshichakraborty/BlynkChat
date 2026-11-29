@@ -7,12 +7,19 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   error?: string;
   hint?: string;
   trailing?: ReactNode;
+  leading?: ReactNode;
   labelAction?: ReactNode;
+  tall?: boolean;
 };
 
-export function fieldShellClasses(invalid: boolean, className?: string) {
+export function fieldShellClasses(
+  invalid: boolean,
+  className?: string,
+  tall = false,
+) {
   return cn(
-    "flex w-full items-center gap-2 rounded-lg border bg-card px-3.5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-smooth hover:border-line-strong focus-within:border-accent-line focus-within:ring-4 focus-within:ring-ring focus-within:hover:border-accent-line",
+    "group/field flex w-full items-center border bg-card shadow-xs transition-[border-color,box-shadow] duration-200 ease-smooth hover:border-line-strong focus-within:border-accent-line focus-within:ring-4 focus-within:ring-ring focus-within:hover:border-accent-line",
+    tall ? "gap-3 rounded-xl px-4" : "gap-2 rounded-lg px-3.5",
     invalid ? "border-danger/60 focus-within:border-danger" : "border-line",
     className,
   );
@@ -24,7 +31,9 @@ export function TextField({
   error,
   hint,
   trailing,
+  leading,
   labelAction,
+  tall = false,
   className,
   ...props
 }: TextFieldProps) {
@@ -39,12 +48,23 @@ export function TextField({
         </label>
         {labelAction}
       </div>
-      <div className={fieldShellClasses(Boolean(error))}>
+      <div className={fieldShellClasses(Boolean(error), undefined, tall)}>
+        {leading ? (
+          <span
+            aria-hidden="true"
+            className="shrink-0 text-faint transition-colors duration-200 group-focus-within/field:text-fg"
+          >
+            {leading}
+          </span>
+        ) : null}
         <input
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
-          className="h-11 min-w-0 flex-1 bg-transparent text-md outline-none disabled:opacity-60"
+          className={cn(
+            "min-w-0 flex-1 bg-transparent text-md outline-none disabled:opacity-60",
+            tall ? "h-12.5" : "h-11",
+          )}
           {...props}
         />
         {trailing}

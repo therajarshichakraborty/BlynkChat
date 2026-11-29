@@ -19,14 +19,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <AuthCard
+      eyebrow="Your chats are waiting"
       title="Welcome back"
-      description="Log in to pick up your conversations."
+      description="Log in with your email or username to pick up your conversations."
+      panel="login"
       footer={
         <>
           New to BlynkChat?{" "}
           <Link
             href="/signup"
-            className="font-medium text-accent-text hover:underline"
+            className="font-medium text-fg underline-offset-4 hover:underline"
           >
             Create an account
           </Link>

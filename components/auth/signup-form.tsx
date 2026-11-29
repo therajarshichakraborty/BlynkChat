@@ -2,6 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { AtSignIcon } from "@/components/icons/at-sign-icon";
+import { LockIcon } from "@/components/icons/lock-icon";
+import { MailIcon } from "@/components/icons/mail-icon";
 import { PasswordField } from "@/components/ui/password-field";
 import { TextField } from "@/components/ui/text-field";
 import { authClient } from "@/lib/auth-client";
@@ -67,6 +70,8 @@ export function SignupForm() {
       {formError ? <FormAlert message={formError} /> : null}
       <TextField
         id="signup-username"
+        tall
+        leading={<AtSignIcon size={18} />}
         name="username"
         label="Username"
         autoComplete="username"
@@ -81,6 +86,8 @@ export function SignupForm() {
       />
       <TextField
         id="signup-email"
+        tall
+        leading={<MailIcon size={18} />}
         name="email"
         type="email"
         label="Email"
@@ -93,6 +100,8 @@ export function SignupForm() {
       />
       <PasswordField
         id="signup-password"
+        tall
+        leading={<LockIcon size={18} />}
         name="password"
         label="Password"
         autoComplete="new-password"
@@ -105,6 +114,8 @@ export function SignupForm() {
       />
       <PasswordField
         id="signup-confirm"
+        tall
+        leading={<LockIcon size={18} />}
         name="confirmPassword"
         label="Confirm password"
         autoComplete="new-password"
