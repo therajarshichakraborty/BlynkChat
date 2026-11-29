@@ -1,12 +1,15 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
-import type { MemberRole, Prisma, Tone } from "@/prisma/generated/client";
-import { firstName } from "@/lib/utils/messages";
+import type { MemberRole, Tone } from "@/prisma/generated/client";
 import { db } from "../db";
 import { forbidden, invalid, notFound } from "../errors";
-import { publish, toConversation, toUsers } from "../realtime/publish";
 import { blockedUserIds } from "./blocks";
 import { requireAdmin, requireMembership } from "./conversations";
+import {
+  addSystemMessage,
+  announce,
+  joinNames,
+  names,
+} from "./system-messages";
 
 const tones: Tone[] = [
   "BLUE",
@@ -22,8 +25,6 @@ const tones: Tone[] = [
   "CYAN",
 ];
 
-type Tx = Prisma.TransactionClient;
-
 export type CreateGroupInput = {
   name: string;
   description: string;
@@ -34,72 +35,6 @@ function toneFor(seed: string) {
   let hash = 0;
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return tones[hash % tones.length] ?? "BLUE";
-}
-
-async function names(tx: Tx, userIds: string[]) {
-  const users = await tx.user.findMany({
-    where: { id: { in: userIds } },
-    select: { id: true, name: true },
-  });
-  const byId = new Map(users.map((user) => [user.id, firstName(user.name)]));
-  return userIds.map((id) => byId.get(id) ?? "Someone");
-}
-
-function joinNames(list: string[]) {
-  if (list.length <= 1) return list[0] ?? "";
-  return `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
-}
-
-async function addSystemMessage(
-  tx: Tx,
-  conversationId: string,
-  actorId: string | null,
-  body: string,
-  data: Prisma.InputJsonValue,
-) {
-  const now = new Date();
-  const message = await tx.message.create({
-    data: {
-      conversationId,
-      senderId: actorId,
-      clientId: `system-${now.getTime()}-${randomBytes(4).toString("hex")}`,
-      kind: "SYSTEM",
-      body,
-      systemData: data,
-      createdAt: now,
-    },
-    select: { id: true },
-  });
-  await tx.conversation.update({
-    where: { id: conversationId },
-    data: { lastMessageAt: now },
-  });
-  return message.id;
-}
-
-async function announce(
-  conversationId: string,
-  messageIds: string[],
-  extraUsers: string[] = [],
-) {
-  for (const messageId of messageIds) {
-    await publish(
-      "message.created",
-      { conversationId, messageId, senderId: null },
-      toConversation(conversationId),
-    );
-  }
-  await publish(
-    "member.changed",
-    { conversationId, userId: "" },
-    toConversation(conversationId),
-  );
-  if (extraUsers.length > 0)
-    await publish(
-      "member.changed",
-      { conversationId, userId: "" },
-      toUsers(extraUsers),
-    );
 }
 
 async function addableUsers(userId: string, candidateIds: string[]) {
@@ -199,7 +134,10 @@ export async function createGroup(userId: string, input: CreateGroupInput) {
   return { id: conversationId };
 }
 
-async function requireGroupAdmin(userId: string, conversationId: string) {
+export async function requireGroupAdmin(
+  userId: string,
+  conversationId: string,
+) {
   const member = await requireAdmin(userId, conversationId);
   if (member.conversation.type !== "GROUP")
     throw forbidden("That only works in groups.");
