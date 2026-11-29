@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CameraIcon } from "@/components/icons/camera-icon";
 import { Button } from "@/components/ui/button";
+import { PhotoCropper } from "@/components/ui/photo-cropper";
 import { Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
 import { toneGradient } from "@/lib/utils/tone";
 import {
   avatarAccept,
-  avatarMaxBytes,
   isAvatarType,
+  photoSourceMaxBytes,
 } from "@/lib/validation/avatar";
 import type { Tone } from "@/types/tone";
 
@@ -54,6 +55,7 @@ export function AvatarPicker({
   const { show } = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [cropping, setCropping] = useState<File | null>(null);
   const [pending, startTransition] = useTransition();
   const shown = preview ?? image;
 
@@ -62,15 +64,20 @@ export function AvatarPicker({
     [preview],
   );
 
-  function upload(file: File) {
+  function pick(file: File) {
     if (!isAvatarType(file.type)) {
       show("Use a JPG, PNG or WebP image.");
       return;
     }
-    if (file.size > avatarMaxBytes) {
-      show("Choose an image under 4 MB.");
+    if (file.size > photoSourceMaxBytes) {
+      show("Choose an image under 20 MB.");
       return;
     }
+    setCropping(file);
+  }
+
+  function upload(file: File) {
+    setCropping(null);
     setPreview(URL.createObjectURL(file));
     const form = new FormData();
     form.set("file", file);
@@ -108,7 +115,7 @@ export function AvatarPicker({
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) upload(file);
+          if (file) pick(file);
           event.target.value = "";
         }}
       />
@@ -152,7 +159,9 @@ export function AvatarPicker({
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="truncate text-lg font-semibold tracking-tight">{name}</p>
         <p className="truncate text-sm text-muted">@{username}</p>
-        <p className="mt-1 text-xs text-faint">JPG, PNG or WebP, up to 4 MB.</p>
+        <p className="mt-1 text-xs text-faint">
+          JPG, PNG or WebP. You can crop it before saving.
+        </p>
       </div>
       <div className="flex gap-2">
         <Button
@@ -176,6 +185,14 @@ export function AvatarPicker({
           </Button>
         ) : null}
       </div>
+      {cropping ? (
+        <PhotoCropper
+          file={cropping}
+          title="Profile photo"
+          onCancel={() => setCropping(null)}
+          onConfirm={upload}
+        />
+      ) : null}
     </div>
   );
 }
