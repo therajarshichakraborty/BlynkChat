@@ -174,7 +174,7 @@ export function Conversation() {
     <>
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[radial-gradient(var(--line)_1px,transparent_1px)] bg-size-[22px_22px]"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <div ref={topRef} aria-hidden="true" />
         {loadingOlder ? (
