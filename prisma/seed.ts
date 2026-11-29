@@ -276,7 +276,7 @@ async function main() {
       body: "Agreed. I can split it into two screens.",
       at: 88,
     },
-    { from: "arjun", body: "Perfect, send it over when it's ready 🙌", at: 12 },
+    { from: "arjun", body: "Perfect, send it over when it's ready", at: 12 },
   ]);
   await createDirect(ids, "arjun", "dev", [
     {
@@ -295,7 +295,7 @@ async function main() {
     { from: "arjun", body: "They feel great, thank you!", at: 390 },
   ]);
   await createDirect(ids, "arjun", "nikhil", [
-    { from: "nikhil", body: "Cache hit rate is up to 97% 🎉", at: 600 },
+    { from: "nikhil", body: "Cache hit rate is up to 97% now", at: 600 },
   ]);
   await createDirect(ids, "kabir", "ananya", [
     {
