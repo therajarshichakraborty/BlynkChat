@@ -157,6 +157,10 @@ class RealtimeHub {
     return count;
   }
 
+  connectedUserIds() {
+    return [...this.subscribers.keys()];
+  }
+
   connectionsFor(userId: string) {
     return this.subscribers.get(userId)?.size ?? 0;
   }

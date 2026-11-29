@@ -81,3 +81,36 @@ export async function signalTyping(userId: string, conversationId: string) {
   );
   return true;
 }
+
+export async function onlinePeersOf(userId: string, connected: string[]) {
+  const candidates = connected.filter((id) => id !== userId);
+  if (candidates.length === 0) return [];
+  const rows = await db.conversationMember.findMany({
+    where: {
+      userId: { in: candidates },
+      leftAt: null,
+      conversation: {
+        type: { in: ["DIRECT", "GROUP"] },
+        members: { some: { userId, leftAt: null } },
+      },
+      user: {
+        blocksMade: { none: { blockedId: userId } },
+        blocksReceived: { none: { blockerId: userId } },
+      },
+    },
+    select: {
+      userId: true,
+      conversation: { select: { type: true } },
+      user: { select: { settings: { select: { lastSeenVisibility: true } } } },
+    },
+  });
+  const visible = new Set<string>();
+  for (const row of rows) {
+    const visibility = row.user.settings?.lastSeenVisibility ?? "EVERYONE";
+    if (visibility === "NOBODY") continue;
+    if (visibility === "CONTACTS" && row.conversation.type !== "DIRECT")
+      continue;
+    visible.add(row.userId);
+  }
+  return [...visible];
+}

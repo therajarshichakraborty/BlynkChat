@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: blynkchat-socket
+    runtime: node
+    plan: starter
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false
+    startCommand: ./node_modules/.bin/tsx --conditions=react-server socket-server.ts
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: SOCKET_ALLOWED_ORIGINS
+        sync: false
