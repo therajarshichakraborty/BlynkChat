@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { Avatar } from "@/components/ui/avatar";
-import { Checkbox } from "@/components/ui/checkbox";
 import { SearchInput } from "@/components/ui/search-input";
-import { Tag } from "@/components/ui/tag";
 import type { PersonView } from "@/types/conversation";
 import { MemberChip } from "./member-chip";
+import { PersonOption } from "./person-option";
 
 type GroupMembersStepProps = {
   people: PersonView[];
@@ -13,6 +11,15 @@ type GroupMembersStepProps = {
   onToggle: (id: string) => void;
 };
 
+export function matchesPerson(person: PersonView, query: string) {
+  const needle = query.trim().toLowerCase();
+  return (
+    !needle ||
+    person.name.toLowerCase().includes(needle) ||
+    person.username.includes(needle)
+  );
+}
+
 export function GroupMembersStep({
   people,
   selected,
@@ -20,79 +27,64 @@ export function GroupMembersStep({
   onToggle,
 }: GroupMembersStepProps) {
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  const visible = people.filter(
-    (user) =>
-      !needle ||
-      user.name.toLowerCase().includes(needle) ||
-      user.username.includes(needle),
-  );
-  const chosen = people.filter((user) => selected.includes(user.id));
+  const visible = people.filter((person) => matchesPerson(person, query));
+  const chosen = selected
+    .map((id) => people.find((person) => person.id === id))
+    .filter((person): person is PersonView => Boolean(person));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-md font-medium">Add members</h3>
-        <Tag>{selected.length} selected</Tag>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-col gap-4 px-6 pb-3">
+        <SearchInput
+          label="Search people"
+          placeholder="Search by name or username"
+          value={query}
+          autoFocus
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        {chosen.length > 0 ? (
+          <ul
+            aria-label="Selected members"
+            className="-mx-6 flex gap-2 overflow-x-auto px-6 pt-1"
+          >
+            {chosen.map((person) => (
+              <MemberChip
+                key={person.id}
+                user={person}
+                onRemove={() => onToggle(person.id)}
+              />
+            ))}
+          </ul>
+        ) : null}
+        {error ? (
+          <p className="text-xs text-danger-text" aria-live="polite">
+            {error}
+          </p>
+        ) : null}
       </div>
-      {chosen.length > 0 ? (
-        <ul aria-label="Selected members" className="flex flex-wrap gap-2">
-          {chosen.map((user) => (
-            <MemberChip
-              key={user.id}
-              user={user}
-              onRemove={() => onToggle(user.id)}
+      <div className="min-h-0 flex-1 overflow-y-auto border-t border-line px-3 py-2">
+        <p className="px-3 pt-2 pb-1 text-2xs font-medium tracking-wide text-faint uppercase">
+          {query.trim() ? "Results" : "People on BlynkChat"}
+        </p>
+        <ul aria-label="People" className="flex flex-col">
+          {visible.map((person) => (
+            <PersonOption
+              key={person.id}
+              person={person}
+              note={person.title || undefined}
+              selected={selected.includes(person.id)}
+              onToggle={() => onToggle(person.id)}
             />
           ))}
         </ul>
-      ) : null}
-      <SearchInput
-        label="Search people"
-        placeholder="Search people"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {error ? (
-        <p className="text-xs text-danger-text" aria-live="polite">
-          {error}
-        </p>
-      ) : null}
-      <ul
-        aria-label="People"
-        className="-mx-2 flex max-h-80 flex-col overflow-y-auto"
-      >
-        {visible.map((user) => (
-          <li key={user.id}>
-            <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-surface">
-              <Avatar
-                initials={user.initials}
-                tone={user.tone}
-                image={user.image}
-                size="lg"
-              />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-md font-medium">
-                  {user.name}
-                </span>
-                <span className="truncate text-sm text-muted">
-                  {user.title || `@${user.username}`}
-                </span>
-              </span>
-              <Checkbox
-                checked={selected.includes(user.id)}
-                onChange={() => onToggle(user.id)}
-              />
-            </label>
-          </li>
-        ))}
         {visible.length === 0 ? (
-          <li className="px-2 py-6 text-center text-sm text-muted">
+          <p className="px-3 py-10 text-center text-sm text-muted">
             {people.length === 0
-              ? "No other accounts exist yet."
-              : `No people match “${query}”.`}
-          </li>
+              ? "No one else has an account yet."
+              : `No one matches “${query.trim()}”.`}
+          </p>
         ) : null}
-      </ul>
+      </div>
     </div>
   );
 }
