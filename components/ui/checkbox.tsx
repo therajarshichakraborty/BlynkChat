@@ -6,7 +6,12 @@ type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 
 export function Checkbox({ className, ...props }: CheckboxProps) {
   return (
-    <span className={cn("relative inline-grid size-5 shrink-0 place-items-center", className)}>
+    <span
+      className={cn(
+        "relative inline-grid size-5 shrink-0 place-items-center",
+        className,
+      )}
+    >
       <input
         type="checkbox"
         className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none opacity-0"

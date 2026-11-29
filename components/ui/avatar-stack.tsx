@@ -14,9 +14,17 @@ type AvatarStackProps = {
   className?: string;
 };
 
-export function AvatarStack({ people, size = "sm", extra, className }: AvatarStackProps) {
+export function AvatarStack({
+  people,
+  size = "sm",
+  extra,
+  className,
+}: AvatarStackProps) {
   return (
-    <span className={cn("inline-flex items-center", className)} aria-hidden="true">
+    <span
+      className={cn("inline-flex items-center", className)}
+      aria-hidden="true"
+    >
       {people.map((person, index) => (
         <Avatar
           key={`${person.initials}-${index}`}
@@ -27,7 +35,9 @@ export function AvatarStack({ people, size = "sm", extra, className }: AvatarSta
           className={index === 0 ? undefined : "-ml-2"}
         />
       ))}
-      {extra ? <span className="ml-1.5 text-xs font-medium text-muted">{extra}</span> : null}
+      {extra ? (
+        <span className="ml-1.5 text-xs font-medium text-muted">{extra}</span>
+      ) : null}
     </span>
   );
 }

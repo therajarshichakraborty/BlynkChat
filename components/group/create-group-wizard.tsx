@@ -1,155 +1,232 @@
 "use client";
 
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { FormAlert } from "@/components/auth/form-alert";
 import { ArrowRightIcon } from "@/components/icons/arrow-right-icon";
-import { LockIcon } from "@/components/icons/lock-icon";
-import { UsersIcon } from "@/components/icons/users-icon";
+import { ChevronLeftIcon } from "@/components/icons/chevron-left-icon";
 import { XIcon } from "@/components/icons/x-icon";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Spinner } from "@/components/ui/spinner";
-import { Stepper } from "@/components/ui/stepper";
-import { createGroup } from "@/lib/data/groups";
+import { useToast } from "@/components/ui/toast";
+import { createGroup } from "@/lib/actions/groups";
+import { sendPhoto } from "@/lib/photo-upload";
 import { cn } from "@/lib/utils/cn";
-import type { User } from "@/types/user";
-import { GroupDetailsStep, type GroupSettings } from "./group-details-step";
+import type { PersonView } from "@/types/conversation";
+import { GroupDetailsStep } from "./group-details-step";
 import { GroupMembersStep } from "./group-members-step";
-import { GroupPrivacyStep, type GroupVisibility } from "./group-privacy-step";
 
 type CreateGroupWizardProps = {
-  contacts: User[];
+  people: PersonView[];
   mode: "modal" | "page";
 };
 
-const steps = ["Details", "Members", "Privacy"];
+type WizardErrors = {
+  name?: string;
+  description?: string;
+  members?: string;
+  form?: string;
+};
 
-export function CreateGroupWizard({ contacts, mode }: CreateGroupWizardProps) {
+const steps: { title: string; hint: string }[] = [
+  { title: "New group", hint: "Name it and add a photo" },
+  { title: "Add members", hint: "Pick who joins" },
+];
+
+export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
   const router = useRouter();
+  const { show } = useToast();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [settings, setSettings] = useState<GroupSettings>({
-    approval: true,
-    disappearing: false,
-    adminsOnly: false,
-  });
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
-  const [visibility, setVisibility] = useState<GroupVisibility>("private");
-  const [errors, setErrors] = useState<{ name?: string; members?: string }>({});
+  const [errors, setErrors] = useState<WizardErrors>({});
   const [pending, startTransition] = useTransition();
+  const last = step === steps.length - 1;
+  const heading = steps[step] ?? { title: "New group", hint: "" };
+
+  useEffect(
+    () => () => (preview ? URL.revokeObjectURL(preview) : undefined),
+    [preview],
+  );
 
   function close() {
     if (mode === "modal") router.back();
     else router.push("/chats");
   }
 
+  function choosePhoto(file: File) {
+    setPhoto(file);
+    setPreview(URL.createObjectURL(file));
+  }
+
   function toggleMember(id: string) {
-    setErrors((current) => ({ ...current, members: undefined }));
-    setSelected((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    setErrors((value) => ({ ...value, members: undefined }));
+    setSelected((value) =>
+      value.includes(id) ? value.filter((item) => item !== id) : [...value, id],
     );
   }
 
-  function next() {
-    if (step === 0 && !name.trim()) {
-      setErrors({ name: "Give your group a name." });
-      return;
-    }
-    if (step === 1 && selected.length === 0) {
-      setErrors({ members: "Add at least one member." });
-      return;
-    }
-    setErrors({});
-    if (step < steps.length - 1) {
-      setStep(step + 1);
-      return;
-    }
+  function submit() {
     startTransition(async () => {
-      await createGroup({ name: name.trim(), description, memberIds: selected, visibility, ...settings });
-      close();
+      const result = await createGroup({
+        name: name.trim(),
+        description: description.trim(),
+        memberIds: selected,
+      });
+      if (!result.ok) {
+        const fields = result.error.fields ?? {};
+        if (fields.name || fields.description) setStep(0);
+        setErrors({
+          name: fields.name,
+          description: fields.description,
+          members: fields.memberIds ?? fields.members,
+          form: result.error.message,
+        });
+        return;
+      }
+      if (photo) {
+        const upload = await sendPhoto(
+          `/api/groups/${result.data.id}/photo`,
+          photo,
+        );
+        if (!upload.ok)
+          show(`Group created, but the photo failed: ${upload.error.message}`);
+      }
+      router.replace(`/chats/${result.data.id}` as Route);
     });
   }
 
-  const last = step === steps.length - 1;
+  function next() {
+    if (step === 0) {
+      if (!name.trim()) {
+        setErrors({ name: "Give your group a name." });
+        return;
+      }
+      setErrors({});
+      setStep(1);
+      return;
+    }
+    if (selected.length === 0) {
+      setErrors({ members: "Pick at least one person to start the group." });
+      return;
+    }
+    setErrors({});
+    submit();
+  }
 
   return (
-    <div className="flex max-h-[calc(100dvh-32px)] flex-col">
-      <header className="flex items-start gap-4 border-b border-line px-5 py-5 md:px-8 md:py-6">
-        <span className="inline-grid size-12 shrink-0 place-items-center rounded-lg border border-accent-line bg-accent-soft text-accent-text">
-          <UsersIcon size={22} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 id="create-group-title" className="text-xl font-semibold tracking-tight">
-            Create a new group
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!pending) next();
+      }}
+      className={cn(
+        "flex flex-col",
+        mode === "modal"
+          ? "max-h-[min(680px,calc(100dvh-32px))]"
+          : "max-md:min-h-dvh md:max-h-[min(680px,calc(100dvh-64px))]",
+      )}
+    >
+      <header className="flex items-center gap-2 px-4 pt-4 pb-3 md:px-5">
+        {step > 0 ? (
+          <IconButton
+            label="Back"
+            onClick={() => setStep(step - 1)}
+            disabled={pending}
+          >
+            <ChevronLeftIcon size={20} />
+          </IconButton>
+        ) : (
+          <span className="size-10" aria-hidden="true" />
+        )}
+        <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+          <h2
+            id="create-group-title"
+            className="text-md font-semibold tracking-tight"
+          >
+            {heading.title}
           </h2>
-          <p className="text-sm text-muted">Up to 1,024 members. Upgrade to a community anytime.</p>
+          <p className="text-xs text-muted">
+            Step {step + 1} of {steps.length} · {heading.hint}
+          </p>
         </div>
-        <IconButton label="Close" onClick={close}>
-          <XIcon size={20} />
+        <IconButton label="Close" onClick={close} disabled={pending}>
+          <XIcon size={18} />
         </IconButton>
       </header>
-      <div className="border-b border-line px-5 py-4 md:px-8">
-        <Stepper steps={steps} current={step} />
+      <div className="flex gap-1.5 px-6 pb-5" aria-hidden="true">
+        {steps.map((item, index) => (
+          <span
+            key={item.title}
+            className="h-1 flex-1 overflow-hidden rounded-full bg-line"
+          >
+            <span
+              className={cn(
+                "block h-full origin-left rounded-full bg-fg transition-transform duration-500 ease-smooth",
+                index <= step ? "scale-x-100" : "scale-x-0",
+              )}
+            />
+          </span>
+        ))}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {step === 2 ? (
-          <div className="px-5 py-6 md:px-8">
-            <GroupPrivacyStep
-              visibility={visibility}
-              onChange={setVisibility}
-              summary={`${name.trim() || "Your group"} will start with you and ${selected.length} ${selected.length === 1 ? "member" : "members"}.`}
+      {errors.form ? (
+        <div className="px-6 pb-4">
+          <FormAlert message={errors.form} />
+        </div>
+      ) : null}
+      <div key={step} className="flex min-h-0 flex-1 animate-step flex-col">
+        {step === 0 ? (
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+            <GroupDetailsStep
+              name={name}
+              description={description}
+              photo={preview}
+              nameError={errors.name}
+              descriptionError={errors.description}
+              onName={(value) => {
+                setName(value);
+                setErrors((current) => ({ ...current, name: undefined }));
+              }}
+              onDescription={setDescription}
+              onPhoto={choosePhoto}
+              onPhotoError={(message) => show(message)}
             />
           </div>
         ) : (
-          <div className={cn("grid", step === 1 && "md:grid-cols-2")}>
-            <div className={cn("px-5 py-6 md:px-8", step === 1 && "border-line max-md:hidden md:border-r")}>
-              <GroupDetailsStep
-                name={name}
-                description={description}
-                settings={settings}
-                nameError={errors.name}
-                onName={(value) => {
-                  setName(value);
-                  setErrors((current) => ({ ...current, name: undefined }));
-                }}
-                onDescription={setDescription}
-                onSetting={(key, value) => setSettings((current) => ({ ...current, [key]: value }))}
-              />
-            </div>
-            {step === 1 ? (
-              <div className="px-5 py-6 md:px-8">
-                <GroupMembersStep
-                  contacts={contacts}
-                  selected={selected}
-                  error={errors.members}
-                  onToggle={toggleMember}
-                />
-              </div>
-            ) : null}
-          </div>
+          <GroupMembersStep
+            people={people}
+            selected={selected}
+            error={errors.members}
+            onToggle={toggleMember}
+          />
         )}
       </div>
-      <footer className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4 md:px-8">
-        <p className="mr-auto flex items-center gap-2 text-sm text-muted max-sm:hidden">
-          <LockIcon size={16} />
-          Messages in this group are end-to-end encrypted
+      <footer className="flex items-center gap-3 border-t border-line px-6 py-4">
+        <p className="mr-auto text-sm text-muted tabular-nums">
+          {last
+            ? selected.length === 0
+              ? "No one selected"
+              : `${selected.length} selected`
+            : null}
         </p>
         <Button
-          variant="outline"
+          type="submit"
           shape="rounded"
-          onClick={() => (step === 0 ? close() : setStep(step - 1))}
           disabled={pending}
-          className="max-sm:flex-1"
+          aria-busy={pending}
+          className="min-w-32"
         >
-          {step === 0 ? "Cancel" : "Back"}
-        </Button>
-        <Button shape="rounded" onClick={next} disabled={pending} aria-busy={pending} className="max-sm:flex-1">
           {pending ? <Spinner /> : null}
-          {last ? "Create group" : `Next: ${steps[step + 1]}`}
-          {!pending ? <ArrowRightIcon size={17} /> : null}
+          {last ? "Create group" : "Continue"}
+          {!pending ? <ArrowRightIcon size={16} /> : null}
         </Button>
       </footer>
-    </div>
+    </form>
   );
 }

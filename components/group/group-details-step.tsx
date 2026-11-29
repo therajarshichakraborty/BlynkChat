@@ -1,118 +1,86 @@
-import type { ReactNode } from "react";
-import { CameraIcon } from "@/components/icons/camera-icon";
-import { MegaphoneIcon } from "@/components/icons/megaphone-icon";
-import { ShieldCheckIcon } from "@/components/icons/shield-check-icon";
-import { TimerIcon } from "@/components/icons/timer-icon";
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { TextField } from "@/components/ui/text-field";
-import { Toggle } from "@/components/ui/toggle";
-import { toneGradient } from "@/lib/utils/tone";
-import { cn } from "@/lib/utils/cn";
-
-export type GroupSettings = {
-  approval: boolean;
-  disappearing: boolean;
-  adminsOnly: boolean;
-};
+import { groupDescriptionLimit, groupNameLimit } from "@/lib/validation/groups";
+import { GroupPhotoField } from "./group-photo-field";
 
 type GroupDetailsStepProps = {
   name: string;
   description: string;
-  settings: GroupSettings;
+  photo: string | null;
   nameError?: string;
+  descriptionError?: string;
   onName: (value: string) => void;
   onDescription: (value: string) => void;
-  onSetting: (key: keyof GroupSettings, value: boolean) => void;
+  onPhoto: (file: File) => void;
+  onPhotoError: (message: string) => void;
 };
 
-const groupNameLimit = 48;
-
-const settingRows: { key: keyof GroupSettings; label: string; icon: ReactNode }[] = [
-  { key: "approval", label: "Admin approval to join", icon: <ShieldCheckIcon size={18} /> },
-  { key: "disappearing", label: "Disappearing messages", icon: <TimerIcon size={18} /> },
-  { key: "adminsOnly", label: "Only admins can post", icon: <MegaphoneIcon size={18} /> },
-];
-
-function initialsFor(name: string) {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
-    .join("");
-  return letters || "G";
+function Counter({ value, limit }: { value: string; limit: number }) {
+  return (
+    <span className="text-xs text-faint tabular-nums" aria-hidden="true">
+      {value.length}/{limit}
+    </span>
+  );
 }
 
 export function GroupDetailsStep({
   name,
   description,
-  settings,
+  photo,
   nameError,
+  descriptionError,
   onName,
   onDescription,
-  onSetting,
+  onPhoto,
+  onPhotoError,
 }: GroupDetailsStepProps) {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4">
-        <span className="relative">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "inline-grid size-18 place-items-center rounded-xl text-2xl font-semibold text-white shadow-accent",
-              toneGradient("blue"),
-            )}
-          >
-            {initialsFor(name)}
-          </span>
-          <button
-            type="button"
-            aria-label="Upload group icon"
-            className="absolute -right-1.5 -bottom-1.5 inline-grid size-8 place-items-center rounded-full border border-line bg-card text-fg shadow-sm hover:bg-surface"
-          >
-            <CameraIcon size={15} />
-          </button>
-        </span>
-        <div>
-          <p className="text-md font-medium">Group icon</p>
-          <p className="text-sm text-muted">PNG or JPG, at least 256px</p>
-        </div>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-2.5 pt-1">
+        <GroupPhotoField
+          image={photo}
+          onPick={onPhoto}
+          onError={onPhotoError}
+        />
+        <p className="text-xs text-muted">
+          {photo ? "Tap the photo to change it" : "Group photo is optional"}
+        </p>
       </div>
       <TextField
         id="group-name"
         label="Group name"
-        placeholder="e.g. Launch Squad"
+        placeholder="Weekend plans"
         value={name}
         maxLength={groupNameLimit}
+        autoComplete="off"
+        autoFocus
         onChange={(event) => onName(event.target.value)}
         error={nameError}
-        trailing={
-          <span className="text-xs text-muted tabular-nums" aria-hidden="true">
-            {name.length}/{groupNameLimit}
-          </span>
-        }
+        trailing={<Counter value={name} limit={groupNameLimit} />}
       />
-      <TextAreaField
-        id="group-description"
-        label="Description"
-        placeholder="What is this group about?"
-        value={description}
-        onChange={(event) => onDescription(event.target.value)}
-      />
-      <ul className="flex flex-col gap-1">
-        {settingRows.map((row) => (
-          <li key={row.key}>
-            <label className="flex min-h-11 items-center gap-3 text-md">
-              <span className="text-muted">{row.icon}</span>
-              <span className="flex-1">{row.label}</span>
-              <Toggle
-                checked={settings[row.key]}
-                onChange={(event) => onSetting(row.key, event.target.checked)}
-              />
-            </label>
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-1.5">
+        <TextAreaField
+          id="group-description"
+          label="Description"
+          placeholder="What is this group for?"
+          value={description}
+          maxLength={groupDescriptionLimit}
+          onChange={(event) => onDescription(event.target.value)}
+        />
+        <div className="flex justify-between gap-3">
+          <p
+            className={
+              descriptionError
+                ? "text-xs text-danger-text"
+                : "text-xs text-faint"
+            }
+            aria-live="polite"
+          >
+            {descriptionError ?? "Optional. Members see this in group info."}
+          </p>
+          <Counter value={description} limit={groupDescriptionLimit} />
+        </div>
+      </div>
     </div>
   );
 }

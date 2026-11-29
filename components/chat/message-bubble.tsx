@@ -1,71 +1,114 @@
+import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils/cn";
-import type { Message } from "@/types/chat";
-import type { User } from "@/types/user";
-import { FileAttachment } from "./file-attachment";
-import { ImageAttachment } from "./image-attachment";
+import { firstName } from "@/lib/utils/messages";
+import { clockLabel } from "@/lib/utils/time";
+import type { DeliveryStatus } from "@/types/message";
 import { MessageMeta } from "./message-meta";
-import { Reactions } from "./reactions";
 import { ReplyQuote } from "./reply-quote";
-import { VoiceNote } from "./voice-note";
+import type { ThreadMessage } from "./thread-state";
 
 type MessageBubbleProps = {
-  message: Message;
-  author?: User;
+  message: ThreadMessage;
   outgoing: boolean;
   showAuthor: boolean;
+  status?: DeliveryStatus;
+  timeZone: string;
+  highlighted?: boolean;
+  actions?: ReactNode;
+  onReplyClick?: (messageId: string) => void;
 };
 
-export function MessageBubble({ message, author, outgoing, showAuthor }: MessageBubbleProps) {
+export function MessageBubble({
+  message,
+  outgoing,
+  showAuthor,
+  status,
+  timeZone,
+  highlighted = false,
+  actions,
+  onReplyClick,
+}: MessageBubbleProps) {
+  const author = message.sender;
   const meta = (
-    <MessageMeta time={message.time} status={message.status} outgoing={outgoing} />
+    <MessageMeta
+      time={clockLabel(message.createdAt, timeZone)}
+      dateTime={message.createdAt}
+      status={status}
+      edited={message.editedAt !== null && !message.deleted}
+      outgoing={outgoing}
+    />
   );
-  const hasMedia = Boolean(message.file || message.image);
 
   return (
-    <li className={cn("flex items-start gap-2.5", outgoing && "justify-end", message.reactions && "pb-3")}>
+    <li
+      id={`message-${message.id}`}
+      className={cn(
+        "group/message flex scroll-mt-20 items-start gap-2.5 rounded-2xl transition-colors duration-700",
+        outgoing && "justify-end",
+        highlighted && "bg-accent-soft",
+      )}
+    >
       {!outgoing && author ? (
-        <Avatar initials={author.initials} tone={author.tone} size="md" className="mt-0.5" />
+        <Avatar
+          initials={author.initials}
+          tone={author.tone}
+          image={author.image}
+          size="md"
+          className="mt-0.5"
+        />
       ) : null}
+      {outgoing ? actions : null}
       <div
         className={cn(
-          "relative flex max-w-[min(85%,560px)] flex-col gap-2 rounded-xl text-md",
-          hasMedia ? "p-2 pb-2.5" : "px-4 py-2.5",
-          message.voice && "min-w-64 px-3",
+          "relative flex max-w-[min(85%,560px)] flex-col gap-1.5 rounded-2xl px-4 py-2.5 text-md leading-relaxed transition-opacity duration-300",
           outgoing
-            ? "rounded-br-xs bg-accent-solid text-on-accent shadow-xs"
-            : "rounded-tl-xs bg-bubble text-fg",
-          message.status === "sending" && "opacity-80",
+            ? "rounded-br-md bg-bubble-out text-on-bubble-out"
+            : "rounded-tl-md bg-bubble text-fg",
+          message.pending === "sending" && "animate-rise opacity-75",
+          message.pending === "failed" && "ring-2 ring-danger",
         )}
       >
         {showAuthor && author ? (
-          <span className={cn("text-sm font-semibold text-accent-text", hasMedia && "px-2")}>
-            {author.firstName}
+          <span className="text-sm font-semibold text-accent-text">
+            {firstName(author.name)}
           </span>
         ) : null}
-        {message.replyTo ? <ReplyQuote reply={message.replyTo} outgoing={outgoing} /> : null}
-        {message.file ? <FileAttachment file={message.file} /> : null}
-        {message.image ? <ImageAttachment image={message.image} /> : null}
-        {message.voice ? (
-          <>
-            <VoiceNote voice={message.voice} outgoing={outgoing} />
-            <span className="self-end">{meta}</span>
-          </>
+        {message.replyTo && !message.deleted ? (
+          <ReplyQuote
+            reply={message.replyTo}
+            outgoing={outgoing}
+            onClick={
+              onReplyClick
+                ? () => onReplyClick(message.replyTo?.id ?? "")
+                : undefined
+            }
+          />
+        ) : null}
+        {message.deleted ? (
+          <p
+            className={cn(
+              "italic",
+              outgoing ? "text-bubble-out-meta" : "text-muted",
+            )}
+          >
+            {outgoing ? "You deleted this message" : "This message was deleted"}
+            <span className="float-right mt-1.5 ml-3 translate-y-1">
+              {meta}
+            </span>
+          </p>
         ) : message.body ? (
-          <p className={cn("break-words whitespace-pre-wrap", hasMedia && "px-2")}>
+          <p className="break-words whitespace-pre-wrap">
             {message.body}
-            <span className="float-right mt-1.5 ml-3 translate-y-1">{meta}</span>
+            <span className="float-right mt-1.5 ml-3 translate-y-1">
+              {meta}
+            </span>
           </p>
         ) : (
           <span className="self-end px-1">{meta}</span>
         )}
-        {message.reactions ? (
-          <Reactions
-            reactions={message.reactions}
-            className={cn("absolute -bottom-4", outgoing ? "left-3" : "right-3")}
-          />
-        ) : null}
       </div>
+      {outgoing ? null : actions}
     </li>
   );
 }

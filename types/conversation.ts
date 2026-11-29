@@ -1,0 +1,88 @@
+import type { ReceiptView } from "./message";
+import type { Tone } from "./tone";
+
+export type ChatKind = "direct" | "group";
+
+export type ChatFilter = "all" | "unread" | "groups";
+
+export type MemberRoleView = "owner" | "admin" | "member";
+
+export type ChatPreview = {
+  kind: "text" | "system" | "deleted";
+  text: string;
+  author: string | null;
+  fromMe: boolean;
+};
+
+export type ChatSummary = {
+  id: string;
+  kind: ChatKind;
+  title: string;
+  initials: string;
+  tone: Tone;
+  image: string | null;
+  href: string;
+  peerId: string | null;
+  memberCount: number;
+  unread: number;
+  lastActivityAt: string;
+  preview: ChatPreview | null;
+  online: boolean;
+};
+
+export type PersonView = {
+  id: string;
+  name: string;
+  username: string;
+  initials: string;
+  tone: Tone;
+  image: string | null;
+  bio: string;
+  title: string;
+  location: string;
+};
+
+export type PresenceView = {
+  online: boolean;
+  lastSeenAt: string | null;
+};
+
+export type ConversationView = {
+  id: string;
+  kind: ChatKind;
+  title: string;
+  description: string;
+  initials: string;
+  tone: Tone;
+  image: string | null;
+  peer: PersonView | null;
+  presence: PresenceView | null;
+  memberCount: number;
+  myRole: MemberRoleView;
+  canPost: boolean;
+  blocked: "none" | "by-me" | "by-them";
+  receiptsEnabled: boolean;
+  receipts: ReceiptView[];
+  lastReadAt: string | null;
+};
+
+export type GroupLink = {
+  id: string;
+  title: string;
+  initials: string;
+  tone: Tone;
+  image: string | null;
+  memberCount: number;
+  href: string;
+};
+
+export type MemberView = {
+  person: PersonView;
+  role: MemberRoleView;
+  online: boolean;
+};
+
+export type ConversationDetails = {
+  commonGroups: GroupLink[];
+  members: MemberView[];
+};

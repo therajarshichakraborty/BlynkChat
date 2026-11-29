@@ -1,0 +1,256 @@
+import "server-only";
+import type { MessagePage, MessageView } from "@/types/message";
+import { db } from "../db";
+import { forbidden, invalid, notFound } from "../errors";
+import { assertWithinLimit } from "../rate-limit";
+import { publish, toConversation, toUsers } from "../realtime/publish";
+import { messageInclude, toMessageView } from "../views/messages";
+import { blockStatus } from "./blocks";
+import {
+  activeMemberIds,
+  isAdminRole,
+  requireMembership,
+  visibleMessagesWhere,
+} from "./conversations";
+
+export const pageSize = 40;
+const editWindowMs = 15 * 60 * 1000;
+const deleteWindowMs = 60 * 60 * 1000;
+
+export type SendMessageInput = {
+  conversationId: string;
+  clientId: string;
+  body: string;
+  replyToId?: string;
+};
+
+export type MessageResult = {
+  message: MessageView;
+  recipients: string[];
+};
+
+function historyStart(member: {
+  joinedAt: Date;
+  conversation: { type: string };
+}) {
+  return member.conversation.type === "GROUP" ? member.joinedAt : undefined;
+}
+
+export async function listMessages(
+  userId: string,
+  conversationId: string,
+  cursor?: string,
+): Promise<MessagePage> {
+  const member = await requireMembership(userId, conversationId);
+  const start = historyStart(member);
+  const rows = await db.message.findMany({
+    where: {
+      conversationId,
+      ...visibleMessagesWhere(userId),
+      ...(start ? { createdAt: { gte: start } } : {}),
+    },
+    include: messageInclude,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: pageSize + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+  });
+  const hasMore = rows.length > pageSize;
+  const page = rows.slice(0, pageSize);
+  return {
+    messages: page.reverse().map((row) => toMessageView(row, userId)),
+    nextCursor: hasMore ? (page[0]?.id ?? null) : null,
+  };
+}
+
+export async function getMessageView(
+  userId: string,
+  messageId: string,
+): Promise<MessageView> {
+  const row = await db.message.findFirst({
+    where: { id: messageId, hiddenFor: { none: { userId } } },
+    include: messageInclude,
+  });
+  if (!row) throw notFound("That message could not be found.");
+  await requireMembership(userId, row.conversationId);
+  return toMessageView(row, userId);
+}
+
+export async function assertCanPost(userId: string, conversationId: string) {
+  const member = await requireMembership(userId, conversationId);
+  if (member.conversation.type === "DIRECT") {
+    const peer = await db.conversationMember.findFirst({
+      where: { conversationId, userId: { not: userId } },
+      select: { userId: true },
+    });
+    if (peer && (await blockStatus(userId, peer.userId)) !== "none") {
+      throw forbidden("You cannot message this person.");
+    }
+  }
+  return member;
+}
+
+export async function sendMessage(
+  userId: string,
+  input: SendMessageInput,
+): Promise<MessageResult> {
+  const member = await assertCanPost(userId, input.conversationId);
+  const recipients = await activeMemberIds(input.conversationId);
+
+  const existing = await db.message.findUnique({
+    where: {
+      senderId_clientId: { senderId: userId, clientId: input.clientId },
+    },
+    include: messageInclude,
+  });
+  if (existing) return { message: toMessageView(existing, userId), recipients };
+  assertWithinLimit("send", userId);
+
+  if (input.replyToId) {
+    const reply = await db.message.findUnique({
+      where: { id: input.replyToId },
+      select: { conversationId: true },
+    });
+    if (!reply || reply.conversationId !== input.conversationId)
+      throw invalid("You can only reply to messages in this chat.");
+  }
+
+  if (!input.body.trim()) throw invalid("Write a message first.");
+
+  const now = new Date();
+  const created = await db.$transaction(async (tx) => {
+    const message = await tx.message.create({
+      data: {
+        conversationId: input.conversationId,
+        senderId: userId,
+        clientId: input.clientId,
+        kind: "TEXT",
+        body: input.body.trim(),
+        replyToId: input.replyToId,
+        createdAt: now,
+      },
+      select: { id: true },
+    });
+    await tx.conversation.update({
+      where: { id: input.conversationId },
+      data: { lastMessageAt: now },
+    });
+    await tx.conversationMember.update({
+      where: { id: member.id },
+      data: { lastReadMessageId: message.id, lastReadAt: now },
+    });
+    return tx.message.findUniqueOrThrow({
+      where: { id: message.id },
+      include: messageInclude,
+    });
+  });
+
+  await publish(
+    "message.created",
+    {
+      conversationId: input.conversationId,
+      messageId: created.id,
+      senderId: userId,
+    },
+    toConversation(input.conversationId),
+  );
+  return { message: toMessageView(created, userId), recipients };
+}
+
+async function ownMessage(userId: string, messageId: string) {
+  const message = await db.message.findUnique({
+    where: { id: messageId },
+    select: {
+      id: true,
+      senderId: true,
+      conversationId: true,
+      createdAt: true,
+      deletedAt: true,
+      kind: true,
+    },
+  });
+  if (!message) throw notFound("That message could not be found.");
+  const member = await requireMembership(userId, message.conversationId);
+  return { message, member };
+}
+
+export async function editMessage(
+  userId: string,
+  messageId: string,
+  body: string,
+): Promise<MessageResult> {
+  const { message } = await ownMessage(userId, messageId);
+  if (message.senderId !== userId)
+    throw forbidden("You can only edit your own messages.");
+  if (message.deletedAt) throw invalid("Deleted messages cannot be edited.");
+  if (message.kind === "SYSTEM")
+    throw invalid("This message cannot be edited.");
+  if (Date.now() - message.createdAt.getTime() > editWindowMs) {
+    throw forbidden("Messages can only be edited within 15 minutes.");
+  }
+  if (!body.trim()) throw invalid("A message cannot be empty.");
+  const updated = await db.message.update({
+    where: { id: messageId },
+    data: { body: body.trim(), editedAt: new Date() },
+    include: messageInclude,
+  });
+  await publish(
+    "message.updated",
+    { conversationId: message.conversationId, messageId },
+    toConversation(message.conversationId),
+  );
+  return {
+    message: toMessageView(updated, userId),
+    recipients: await activeMemberIds(message.conversationId),
+  };
+}
+
+export async function deleteMessageForEveryone(
+  userId: string,
+  messageId: string,
+): Promise<MessageResult> {
+  const { message, member } = await ownMessage(userId, messageId);
+  if (message.deletedAt) throw invalid("This message was already deleted.");
+  const mine = message.senderId === userId;
+  const moderator =
+    member.conversation.type !== "DIRECT" && isAdminRole(member.role);
+  if (!mine && !moderator)
+    throw forbidden("You can only delete your own messages for everyone.");
+  if (
+    mine &&
+    !moderator &&
+    Date.now() - message.createdAt.getTime() > deleteWindowMs
+  ) {
+    throw forbidden("Messages can only be deleted for everyone within 1 hour.");
+  }
+  const updated = await db.$transaction(async (tx) => {
+    return tx.message.update({
+      where: { id: messageId },
+      data: { deletedAt: new Date(), body: "" },
+      include: messageInclude,
+    });
+  });
+  await publish(
+    "message.deleted",
+    { conversationId: message.conversationId, messageId },
+    toConversation(message.conversationId),
+  );
+  return {
+    message: toMessageView(updated, userId),
+    recipients: await activeMemberIds(message.conversationId),
+  };
+}
+
+export async function deleteMessageForMe(userId: string, messageId: string) {
+  const { message } = await ownMessage(userId, messageId);
+  await db.messageHidden.upsert({
+    where: { messageId_userId: { messageId, userId } },
+    create: { messageId, userId },
+    update: {},
+  });
+  await publish(
+    "message.deleted",
+    { conversationId: message.conversationId, messageId },
+    toUsers([userId]),
+  );
+  return { messageId, conversationId: message.conversationId };
+}

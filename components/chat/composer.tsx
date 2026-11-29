@@ -1,20 +1,37 @@
 "use client";
 
-import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { MicIcon } from "@/components/icons/mic-icon";
-import { PaperclipIcon } from "@/components/icons/paperclip-icon";
-import { PlusIcon } from "@/components/icons/plus-icon";
+import {
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { SendIcon } from "@/components/icons/send-icon";
 import { SmileIcon } from "@/components/icons/smile-icon";
 import { IconButton } from "@/components/ui/icon-button";
+import { messageBodyLimit } from "@/lib/validation/messages";
+import { EmojiPicker } from "./emoji-picker";
 
 type ComposerProps = {
   placeholder: string;
   onSend: (body: string) => void;
+  initialValue?: string;
+  banner?: ReactNode;
+  onCancel?: () => void;
+  onTyping?: () => void;
+  inputId?: string;
 };
 
-export function Composer({ placeholder, onSend }: ComposerProps) {
-  const [value, setValue] = useState("");
+export function Composer({
+  placeholder,
+  onSend,
+  initialValue = "",
+  banner,
+  onCancel,
+  onTyping,
+  inputId = "composer-input",
+}: ComposerProps) {
+  const [value, setValue] = useState(initialValue);
   const empty = value.trim().length === 0;
 
   function submit() {
@@ -29,44 +46,62 @@ export function Composer({ placeholder, onSend }: ComposerProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
       event.preventDefault();
       submit();
+    }
+    if (event.key === "Escape" && onCancel) {
+      event.preventDefault();
+      onCancel();
     }
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-end gap-1 rounded-xl border border-line bg-card p-1.5 shadow-md transition-[border-color,box-shadow] duration-150 focus-within:border-accent-line md:gap-1.5 md:p-2"
+      className="mx-auto flex w-full max-w-4xl flex-col rounded-2xl border border-line bg-card shadow-md transition-[border-color,box-shadow] duration-200 ease-smooth focus-within:border-accent-line focus-within:shadow-lg focus-within:ring-4 focus-within:ring-ring/60"
     >
-      <IconButton label="Add attachment" className="max-sm:hidden">
-        <PlusIcon size={20} />
-      </IconButton>
-      <label htmlFor="composer-input" className="sr-only">
-        {placeholder}
-      </label>
-      <textarea
-        id="composer-input"
-        rows={1}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-md leading-5 outline-none"
-      />
-      <IconButton label="Emoji">
-        <SmileIcon size={20} />
-      </IconButton>
-      <IconButton label="Attach file" className="max-sm:hidden">
-        <PaperclipIcon size={20} />
-      </IconButton>
-      <IconButton label="Record voice note" className="max-sm:hidden">
-        <MicIcon size={20} />
-      </IconButton>
-      <IconButton type="submit" label="Send message" variant="accent" disabled={empty}>
-        <SendIcon size={18} />
-      </IconButton>
+      {banner}
+      <div className="flex items-end gap-1 p-1.5 md:gap-1.5 md:p-2">
+        <label htmlFor={inputId} className="sr-only">
+          {placeholder}
+        </label>
+        <textarea
+          id={inputId}
+          rows={1}
+          value={value}
+          maxLength={messageBodyLimit}
+          autoFocus={Boolean(initialValue)}
+          onChange={(event) => {
+            setValue(event.target.value);
+            if (event.target.value.trim()) onTyping?.();
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-md leading-5 outline-none"
+        />
+        <EmojiPicker
+          label="Emoji"
+          icon={<SmileIcon size={20} />}
+          onPick={(emoji) => setValue((current) => `${current}${emoji}`)}
+          align="end"
+          buttonClassName="size-10"
+        />
+        <IconButton
+          type="submit"
+          label="Send message"
+          variant="accent"
+          disabled={empty}
+          className="rounded-xl transition-[background-color,opacity,scale,translate] data-[ready=true]:hover:-translate-y-px"
+          data-ready={!empty}
+        >
+          <SendIcon size={18} />
+        </IconButton>
+      </div>
     </form>
   );
 }

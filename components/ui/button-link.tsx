@@ -28,7 +28,10 @@ export function ButtonLink({
   className,
 }: ButtonLinkProps) {
   return (
-    <Link href={href} className={buttonClasses({ variant, size, shape, block, className })}>
+    <Link
+      href={href}
+      className={buttonClasses({ variant, size, shape, block, className })}
+    >
       {children}
     </Link>
   );

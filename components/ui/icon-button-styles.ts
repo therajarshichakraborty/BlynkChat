@@ -5,9 +5,10 @@ export type IconButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<IconButtonVariant, string> = {
   ghost: "text-muted hover:bg-raised hover:text-fg",
-  outline: "border border-line bg-card text-fg shadow-xs hover:bg-surface",
+  outline:
+    "border border-line bg-card text-fg shadow-xs hover:border-line-strong hover:bg-surface",
   accent: "bg-accent-solid text-on-accent shadow-accent hover:bg-accent",
-  soft: "bg-accent-soft text-accent-text hover:bg-accent-line",
+  soft: "bg-accent-soft text-accent-text hover:bg-accent-line/60",
 };
 
 const sizeClasses: Record<IconButtonSize, string> = {
@@ -22,7 +23,7 @@ export function iconButtonClasses(
   className?: string,
 ) {
   return cn(
-    "inline-grid shrink-0 place-items-center transition-colors duration-150 ease-smooth disabled:opacity-50 aria-disabled:opacity-50",
+    "inline-grid shrink-0 place-items-center transition-[background-color,border-color,color,box-shadow,opacity,scale] duration-200 ease-smooth active:scale-[0.92] disabled:pointer-events-none disabled:opacity-40 aria-disabled:opacity-50",
     variantClasses[variant],
     sizeClasses[size],
     className,

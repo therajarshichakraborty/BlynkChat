@@ -7,15 +7,19 @@ type TypingIndicatorProps = {
   tone: Tone;
 };
 
-export function TypingIndicator({ name, initials, tone }: TypingIndicatorProps) {
+export function TypingIndicator({
+  name,
+  initials,
+  tone,
+}: TypingIndicatorProps) {
   return (
-    <li className="flex items-end gap-2.5" aria-live="polite">
+    <li className="flex animate-rise items-end gap-2.5" aria-live="polite">
       <Avatar initials={initials} tone={tone} size="md" />
-      <span className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-bubble px-4">
+      <span className="inline-flex h-10 items-center gap-1 rounded-2xl rounded-tl-md border border-line bg-card px-4 shadow-xs">
         <span className="sr-only">{name} is typing</span>
-        <span className="size-2 animate-pulse rounded-full bg-faint" />
-        <span className="size-2 animate-pulse rounded-full bg-muted [animation-delay:150ms]" />
-        <span className="size-2 animate-pulse rounded-full bg-fg/60 [animation-delay:300ms]" />
+        <span className="size-1.5 animate-typing rounded-full bg-muted" />
+        <span className="size-1.5 animate-typing rounded-full bg-muted [animation-delay:160ms]" />
+        <span className="size-1.5 animate-typing rounded-full bg-muted [animation-delay:320ms]" />
       </span>
     </li>
   );

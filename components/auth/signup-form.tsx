@@ -2,16 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { AtSignIcon } from "@/components/icons/at-sign-icon";
+import { LockIcon } from "@/components/icons/lock-icon";
+import { MailIcon } from "@/components/icons/mail-icon";
 import { PasswordField } from "@/components/ui/password-field";
 import { TextField } from "@/components/ui/text-field";
-import { signUp } from "@/lib/data/auth";
+import { authClient } from "@/lib/auth-client";
+import { signUpErrorMessage } from "@/lib/auth-errors";
 import { afterAuthRoute } from "@/lib/site";
-import {
-  hasErrors,
-  validateSignup,
-  type FieldErrors,
-  type SignupValues,
-} from "@/lib/validation/auth";
+import { signupSchema, type SignupValues } from "@/lib/validation/auth";
+import { collectFieldErrors, type FieldErrors } from "@/lib/validation/form";
 import { FormAlert } from "./form-alert";
 import { SubmitButton } from "./submit-button";
 
@@ -31,22 +31,37 @@ export function SignupForm() {
 
   function update(field: keyof SignupValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
+    if (errors[field])
+      setErrors((current) => ({ ...current, [field]: undefined }));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validateSignup(values);
-    setErrors(nextErrors);
     setFormError("");
-    if (hasErrors(nextErrors)) return;
+    const parsed = signupSchema.safeParse(values);
+    if (!parsed.success) {
+      setErrors(collectFieldErrors(parsed.error));
+      return;
+    }
+    setErrors({});
+    const { username, email, password } = parsed.data;
     startTransition(async () => {
-      const result = await signUp(values);
-      if (result.ok) {
-        router.push(afterAuthRoute);
-      } else {
-        setFormError(result.error);
+      const { error } = await authClient.signUp.email({
+        email,
+        password,
+        name: username,
+        username,
+      });
+      if (error) {
+        if (error.code === "USERNAME_IS_ALREADY_TAKEN") {
+          setErrors({ username: signUpErrorMessage(error) });
+        } else {
+          setFormError(signUpErrorMessage(error));
+        }
+        return;
       }
+      router.replace(afterAuthRoute);
+      router.refresh();
     });
   }
 
@@ -55,6 +70,8 @@ export function SignupForm() {
       {formError ? <FormAlert message={formError} /> : null}
       <TextField
         id="signup-username"
+        tall
+        leading={<AtSignIcon size={18} />}
         name="username"
         label="Username"
         autoComplete="username"
@@ -69,6 +86,8 @@ export function SignupForm() {
       />
       <TextField
         id="signup-email"
+        tall
+        leading={<MailIcon size={18} />}
         name="email"
         type="email"
         label="Email"
@@ -81,6 +100,8 @@ export function SignupForm() {
       />
       <PasswordField
         id="signup-password"
+        tall
+        leading={<LockIcon size={18} />}
         name="password"
         label="Password"
         autoComplete="new-password"
@@ -93,6 +114,8 @@ export function SignupForm() {
       />
       <PasswordField
         id="signup-confirm"
+        tall
+        leading={<LockIcon size={18} />}
         name="confirmPassword"
         label="Confirm password"
         autoComplete="new-password"

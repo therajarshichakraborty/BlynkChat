@@ -5,5 +5,10 @@ type SkeletonProps = {
 };
 
 export function Skeleton({ className }: SkeletonProps) {
-  return <span aria-hidden="true" className={cn("block animate-pulse rounded-md bg-raised", className)} />;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("skeleton block rounded-md", className)}
+    />
+  );
 }
