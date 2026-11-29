@@ -55,6 +55,7 @@ export function ProfilePanel({ conversation, details }: ProfilePanelProps) {
                   <Avatar
                     initials={group.initials}
                     tone={group.tone}
+                    image={group.image}
                     size="md"
                     shape="square"
                   />

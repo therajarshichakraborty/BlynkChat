@@ -2,11 +2,12 @@
   "name": "blynkchat",
   "version": "0.1.0",
   "private": true,
+  "author": "Rajarshi Chakraborty",
   "description": "blynkchat is a real-time chat app for direct messages and groups on mobile, tablet and desktop.",
   "scripts": {
-    "dev": "next dev -p 4040",
+    "dev": "tsx server.ts --dev",
     "build": "prisma generate && next build",
-    "start": "next start -p 4040",
+    "start": "tsx server.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "check": "pnpm typecheck && pnpm lint && pnpm build",
@@ -27,6 +28,9 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "server-only": "^0.0.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {

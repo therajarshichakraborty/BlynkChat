@@ -22,9 +22,8 @@ import {
   sendMessage,
 } from "@/lib/actions/messages";
 import { useTypists } from "@/lib/hooks/use-typists";
-import { useRealtime } from "@/lib/realtime-client";
+import { sendTypingSignal, useRealtime } from "@/lib/realtime-client";
 import {
-  sendTypingSignal,
   typingLabel as labelFor,
   typingThrottleMs,
   type Typist,

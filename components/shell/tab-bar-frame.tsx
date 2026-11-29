@@ -12,7 +12,7 @@ export function TabBarFrame({ children }: { children: ReactNode }) {
   return (
     <nav
       aria-label="Primary"
-      className="flex shrink-0 items-stretch border-t border-line bg-bg/85 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
+      className="mx-3 mt-1 mb-[max(0.625rem,env(safe-area-inset-bottom))] flex shrink-0 items-stretch rounded-[22px] border border-line bg-bg/80 px-1.5 shadow-lg backdrop-blur-xl backdrop-saturate-150 sm:mx-auto sm:w-full sm:max-w-md md:hidden"
     >
       {children}
     </nav>

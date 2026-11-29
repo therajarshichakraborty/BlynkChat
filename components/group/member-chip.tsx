@@ -16,7 +16,7 @@ export function MemberChip({ user, onRemove }: MemberChipProps) {
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${label}`}
-        className="group/chip relative rounded-full"
+        className="group/chip relative flex rounded-full"
       >
         <Avatar
           initials={user.initials}

@@ -34,7 +34,7 @@ export function MessageMeta({
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1 text-2xs tabular-nums",
-        outgoing ? "text-on-accent/80" : "text-muted",
+        outgoing ? "text-bubble-out-meta" : "text-muted",
         className,
       )}
     >
@@ -46,7 +46,7 @@ export function MessageMeta({
           role="img"
           className={cn(
             status === "delivered" && "opacity-70",
-            status === "read" && "text-read",
+            status === "read" && "text-bubble-out-read",
           )}
         >
           {status === "read" || status === "delivered" ? (

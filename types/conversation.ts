@@ -71,6 +71,7 @@ export type GroupLink = {
   title: string;
   initials: string;
   tone: Tone;
+  image: string | null;
   memberCount: number;
   href: string;
 };

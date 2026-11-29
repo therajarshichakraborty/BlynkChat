@@ -129,8 +129,8 @@ export function CreateGroupWizard({ people, mode }: CreateGroupWizardProps) {
       className={cn(
         "flex flex-col",
         mode === "modal"
-          ? "h-[min(680px,calc(100dvh-32px))]"
-          : "min-h-[min(680px,100dvh)] md:h-[min(680px,calc(100dvh-64px))]",
+          ? "max-h-[min(680px,calc(100dvh-32px))]"
+          : "max-md:min-h-dvh md:max-h-[min(680px,calc(100dvh-64px))]",
       )}
     >
       <header className="flex items-center gap-2 px-4 pt-4 pb-3 md:px-5">

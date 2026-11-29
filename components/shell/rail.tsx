@@ -16,7 +16,7 @@ export function Rail({ me: user }: RailProps) {
   return (
     <nav
       aria-label="App"
-      className="flex w-18 shrink-0 flex-col items-center gap-1.5 border-r border-line bg-surface py-4 max-md:hidden"
+      className="flex w-18 shrink-0 flex-col items-center gap-1.5 py-3 max-md:hidden"
     >
       <Link
         href="/"
@@ -55,7 +55,7 @@ export function Rail({ me: user }: RailProps) {
         <Link
           href="/settings"
           aria-label={`${user.name}, profile settings`}
-          className="mt-1 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-surface transition-[box-shadow] duration-200 hover:ring-accent-line"
+          className="mt-1 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-bg transition-[box-shadow] duration-200 hover:ring-accent-line"
         >
           <Avatar
             initials={user.initials}

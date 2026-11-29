@@ -1,18 +1,21 @@
 import { useEffect, useEffectEvent } from "react";
+import { io, type Socket } from "socket.io-client";
 import type { RealtimeEvent } from "@/types/realtime";
+import {
+  socketPath,
+  type ClientToServerEvents,
+  type ServerToClientEvents,
+} from "@/types/socket";
 
 type Listener = (event: RealtimeEvent) => void;
+type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 const listeners = new Set<Listener>();
-let source: EventSource | null = null;
+let socket: ClientSocket | null = null;
 let lastEventId = "";
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let attempts = 0;
 let users = 0;
-
-function emit(event: RealtimeEvent) {
-  for (const listener of listeners) listener(event);
-}
 
 function isRealtimeEvent(value: unknown): value is RealtimeEvent {
   return (
@@ -21,6 +24,10 @@ function isRealtimeEvent(value: unknown): value is RealtimeEvent {
     "type" in value &&
     "data" in value
   );
+}
+
+function emit(event: RealtimeEvent) {
+  for (const listener of listeners) listener(event);
 }
 
 function scheduleReconnect() {
@@ -34,28 +41,28 @@ function scheduleReconnect() {
 }
 
 function open() {
-  if (source || users === 0) return;
-  const url = lastEventId
-    ? `/api/realtime?lastEventId=${encodeURIComponent(lastEventId)}`
-    : "/api/realtime";
-  const next = new EventSource(url);
-  source = next;
-  next.onopen = () => {
+  if (socket || users === 0) return;
+  const next: ClientSocket = io({
+    path: socketPath,
+    transports: ["websocket", "polling"],
+    withCredentials: true,
+    auth: (send) => send(lastEventId ? { lastEventId } : {}),
+  });
+  socket = next;
+  next.on("connect", () => {
     attempts = 0;
-  };
-  next.onmessage = (message: MessageEvent<string>) => {
-    if (message.lastEventId) lastEventId = message.lastEventId;
-    try {
-      const parsed: unknown = JSON.parse(message.data);
-      if (isRealtimeEvent(parsed)) emit(parsed);
-    } catch {}
-  };
-  next.onerror = () => {
-    if (next.readyState !== EventSource.CLOSED) return;
+  });
+  next.on("event", (event) => {
+    if (!isRealtimeEvent(event)) return;
+    if (event.id) lastEventId = event.id;
+    emit(event);
+  });
+  next.on("connect_error", () => {
+    if (next.active) return;
     next.close();
-    if (source === next) source = null;
+    if (socket === next) socket = null;
     scheduleReconnect();
-  };
+  });
 }
 
 function retain() {
@@ -68,8 +75,13 @@ function release() {
   if (users > 0) return;
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
-  source?.close();
-  source = null;
+  socket?.close();
+  socket = null;
+}
+
+export function sendTypingSignal(conversationId: string) {
+  if (!socket?.connected) return;
+  socket.volatile.emit("typing", { conversationId });
 }
 
 export function useRealtime(handler: Listener) {

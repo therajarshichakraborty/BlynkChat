@@ -25,12 +25,3 @@ export function typingLabel(typists: Typist[], direct: boolean) {
     return `${firstName(first.name)} and ${firstName(second.name)} are typing…`;
   return `${firstName(first.name)} and ${typists.length - 1} others are typing…`;
 }
-
-export function sendTypingSignal(conversationId: string) {
-  void fetch("/api/typing", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ conversationId }),
-    keepalive: true,
-  }).catch(() => undefined);
-}

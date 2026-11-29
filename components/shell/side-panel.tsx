@@ -105,7 +105,7 @@ export function SidePanel({ label, children }: SidePanelProps) {
         id="side-panel"
         aria-label={label}
         className={cn(
-          "shrink-0 overflow-y-auto border-l border-line bg-bg",
+          "shrink-0 overflow-y-auto border-l border-line bg-bg dark:xl:bg-surface",
           open ? "xl:block xl:w-85" : "xl:hidden",
           overlay
             ? "max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:z-40 max-xl:w-full max-xl:max-w-sm max-xl:shadow-lg"

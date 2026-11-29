@@ -80,7 +80,7 @@ export function SiteFooter() {
                         {link.label}
                       </span>
                       {link.soon ? (
-                        <span className="rounded-full border border-line px-1.5 text-[10px] leading-4 text-faint">
+                        <span className="rounded-full bg-linear-to-r from-[#f43f5e] to-[#8b5cf6] px-1.5 text-[10px] leading-4 font-semibold tracking-wide text-white">
                           Soon
                         </span>
                       ) : null}
@@ -92,7 +92,7 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
-      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 border-t border-line px-4 py-6 md:px-8">
+      <div className="relative z-10 mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 border-t border-line px-4 py-6 md:px-8">
         <p className="text-xs text-muted">
           © 2026 BlynkChat. Made with care in Kolkata.
         </p>

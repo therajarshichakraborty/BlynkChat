@@ -411,6 +411,7 @@ export async function getConversationDetails(
         id: true,
         title: true,
         tone: true,
+        image: true,
         _count: { select: { members: { where: { leftAt: null } } } },
       },
     });
@@ -419,6 +420,7 @@ export async function getConversationDetails(
       title: group.title ?? "Group",
       initials: initialsFor(group.title ?? "Group"),
       tone: toTone(group.tone),
+      image: group.image,
       memberCount: group._count.members,
       href: `/chats/${group.id}`,
     }));

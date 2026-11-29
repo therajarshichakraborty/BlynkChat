@@ -11,7 +11,7 @@ export function ReplyQuote({ reply, outgoing, onClick }: ReplyQuoteProps) {
   const classes = cn(
     "flex flex-col rounded-lg border-l-2 px-3 py-1.5 text-left text-sm transition-colors duration-200",
     outgoing
-      ? "border-on-accent/50 bg-on-accent/10 hover:bg-on-accent/15"
+      ? "border-on-bubble-out/40 bg-on-bubble-out/8 hover:bg-on-bubble-out/12"
       : "border-fg/40 bg-card/70 hover:bg-card",
   );
   const content = (
@@ -22,7 +22,7 @@ export function ReplyQuote({ reply, outgoing, onClick }: ReplyQuoteProps) {
       <span
         className={cn(
           "line-clamp-2",
-          outgoing ? "text-on-accent/85" : "text-muted",
+          outgoing ? "text-bubble-out-meta" : "text-muted",
         )}
       >
         {reply.text}

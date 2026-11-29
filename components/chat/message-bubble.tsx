@@ -63,7 +63,7 @@ export function MessageBubble({
         className={cn(
           "relative flex max-w-[min(85%,560px)] flex-col gap-1.5 rounded-2xl px-4 py-2.5 text-md leading-relaxed transition-opacity duration-300",
           outgoing
-            ? "rounded-br-md bg-accent-solid text-on-accent shadow-accent"
+            ? "rounded-br-md bg-bubble-out text-on-bubble-out"
             : "rounded-tl-md bg-bubble text-fg",
           message.pending === "sending" && "animate-rise opacity-75",
           message.pending === "failed" && "ring-2 ring-danger",
@@ -89,7 +89,7 @@ export function MessageBubble({
           <p
             className={cn(
               "italic",
-              outgoing ? "text-on-accent/85" : "text-muted",
+              outgoing ? "text-bubble-out-meta" : "text-muted",
             )}
           >
             {outgoing ? "You deleted this message" : "This message was deleted"}

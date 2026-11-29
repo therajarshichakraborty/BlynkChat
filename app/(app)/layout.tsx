@@ -27,10 +27,12 @@ export default async function AppLayout({ children, modal }: AppLayoutProps) {
     <TimeZoneProvider timeZone={timeZone}>
       <ToastProvider>
         <UnreadProvider initial={unread} meId={me.id}>
-          <div className="flex h-dvh overflow-hidden bg-bg">
+          <div className="flex h-dvh overflow-hidden bg-bg md:gap-2 md:bg-surface md:p-2 md:pl-0 dark:md:bg-bg">
             <Rail me={me} />
             <div className="flex min-w-0 flex-1 flex-col">
-              <div className="flex min-h-0 flex-1">{children}</div>
+              <div className="relative isolate flex min-h-0 flex-1 overflow-hidden md:rounded-[22px] md:border md:border-line md:bg-bg md:shadow-md lg:rounded-[26px] dark:md:bg-surface">
+                {children}
+              </div>
               <TabBar />
             </div>
             {modal}

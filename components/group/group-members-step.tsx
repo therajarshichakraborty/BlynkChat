@@ -45,7 +45,7 @@ export function GroupMembersStep({
         {chosen.length > 0 ? (
           <ul
             aria-label="Selected members"
-            className="-mx-6 flex gap-2 overflow-x-auto px-6 pt-1"
+            className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1"
           >
             {chosen.map((person) => (
               <MemberChip
@@ -62,7 +62,7 @@ export function GroupMembersStep({
           </p>
         ) : null}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-line px-3 py-2">
+      <div className="min-h-0 flex-[1_1_22rem] overflow-y-auto border-t border-line px-3 py-2">
         <p className="px-3 pt-2 pb-1 text-2xs font-medium tracking-wide text-faint uppercase">
           {query.trim() ? "Results" : "People on BlynkChat"}
         </p>

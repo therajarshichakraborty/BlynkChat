@@ -24,6 +24,10 @@
   --accent-line: rgba(17, 17, 19, 0.12);
   --ring: rgba(17, 17, 19, 0.1);
   --on-accent: #ffffff;
+  --bubble-out: #209af4;
+  --on-bubble-out: #ffffff;
+  --bubble-out-meta: rgba(255, 255, 255, 0.8);
+  --bubble-out-read: #ffffff;
 
   --inverse: #111113;
   --on-inverse: #ffffff;
@@ -72,6 +76,10 @@
   --accent-line: rgba(255, 255, 255, 0.14);
   --ring: rgba(255, 255, 255, 0.16);
   --on-accent: #09090b;
+  --bubble-out: #209af4;
+  --on-bubble-out: #ffffff;
+  --bubble-out-meta: rgba(255, 255, 255, 0.8);
+  --bubble-out-read: #ffffff;
 
   --inverse: #f7f7f8;
   --on-inverse: #09090b;
@@ -116,6 +124,10 @@
   --color-accent-line: var(--accent-line);
   --color-ring: var(--ring);
   --color-on-accent: var(--on-accent);
+  --color-bubble-out: var(--bubble-out);
+  --color-on-bubble-out: var(--on-bubble-out);
+  --color-bubble-out-meta: var(--bubble-out-meta);
+  --color-bubble-out-read: var(--bubble-out-read);
   --color-inverse: var(--inverse);
   --color-on-inverse: var(--on-inverse);
   --color-success: var(--success);
