@@ -1,19 +1,31 @@
 "use client";
 
+import { UnblockInlineButton } from "@/components/block/unblock-inline-button";
 import { PencilIcon } from "@/components/icons/pencil-icon";
 import { ReplyIcon } from "@/components/icons/reply-icon";
 import { firstName, messageSnippet } from "@/lib/utils/messages";
+import type { ConversationView } from "@/types/conversation";
 import { Composer } from "./composer";
 import { ComposerBanner } from "./composer-banner";
 import { ComposerNotice } from "./composer-notice";
 import { useConversation } from "./conversation-provider";
 
-function lockedReason(blocked: "none" | "by-me" | "by-them") {
-  if (blocked === "by-me")
-    return "You blocked this contact. Unblock them to send a message.";
-  if (blocked === "by-them")
-    return "You can no longer send messages to this contact.";
-  return "You can't send messages here.";
+function lockedNotice(conversation: ConversationView) {
+  const name = conversation.peer?.name ?? conversation.title;
+  if (conversation.blocked === "by-me" && conversation.peer)
+    return (
+      <ComposerNotice
+        text={`You blocked ${firstName(name)}.`}
+        action={<UnblockInlineButton person={conversation.peer} />}
+      />
+    );
+  if (conversation.blocked === "by-them")
+    return (
+      <ComposerNotice
+        text={`You are blocked by ${name}. You can't send messages to this chat.`}
+      />
+    );
+  return <ComposerNotice text="You can't send messages here." />;
 }
 
 export function ConversationComposer() {
@@ -29,8 +41,7 @@ export function ConversationComposer() {
     signalTyping,
   } = useConversation();
 
-  if (!conversation.canPost)
-    return <ComposerNotice text={lockedReason(conversation.blocked)} />;
+  if (!conversation.canPost) return lockedNotice(conversation);
 
   const placeholder =
     conversation.kind === "direct"

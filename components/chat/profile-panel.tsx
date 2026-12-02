@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Route } from "next";
+import { BlockContactButton } from "@/components/block/block-contact-button";
 import { Avatar } from "@/components/ui/avatar";
 import type {
   ConversationDetails,
@@ -72,6 +73,12 @@ export function ProfilePanel({ conversation, details }: ProfilePanelProps) {
             ))}
           </ul>
         </section>
+      ) : null}
+      {peer ? (
+        <BlockContactButton
+          person={{ id: peer.id, name: peer.name }}
+          blockedByMe={conversation.blocked === "by-me"}
+        />
       ) : null}
     </div>
   );
