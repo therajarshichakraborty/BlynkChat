@@ -1,4 +1,7 @@
-import { createSocketToken } from "@/lib/server/realtime/token";
+import {
+  createSocketToken,
+  socketServerUrl,
+} from "@/lib/server/realtime/token";
 import { getSessionUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +16,10 @@ export async function GET() {
     );
   }
   return Response.json(
-    { ok: true, data: { token: createSocketToken(user.id) } },
+    {
+      ok: true,
+      data: { token: createSocketToken(user.id), url: socketServerUrl() },
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

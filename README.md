@@ -185,7 +185,7 @@ The seed creates `arjun`, `ananya`, `kabir`, `meera`, `rohan`, `isha`, `dev`, `a
 | `STORAGE_DIR`                                       | No         | Folder for uploaded media in development. Defaults to `storage`     |
 | `BLOB_READ_WRITE_TOKEN`                             | No         | Vercel Blob token. When set, uploads go to Blob instead of disk     |
 | `PORT`                                              | No         | Port for the custom server. Defaults to `4040`                      |
-| `NEXT_PUBLIC_SOCKET_URL`                            | No         | URL of a separate socket server. Leave empty to use the same origin |
+| `NEXT_PUBLIC_SOCKET_URL`                            | No         | URL of a separate socket server, read at runtime. Leave empty to use the same origin |
 | `SOCKET_ALLOWED_ORIGINS`                            | No         | Comma separated origins the standalone socket server accepts        |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Local only | Credentials for the Docker Compose database                         |
 
@@ -307,7 +307,7 @@ DATABASE_URL="<direct url>" pnpm db:seed
 | `NEXT_PUBLIC_SOCKET_URL`       | Your Render URL, for example `https://blynkchat-socket.onrender.com` |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1`, so Vercel uses the pnpm version pinned in `package.json`        |
 
-4. Deploy. `NEXT_PUBLIC_SOCKET_URL` is read at build time, so redeploy after changing it.
+4. Deploy. The server reads `NEXT_PUBLIC_SOCKET_URL` (or `SOCKET_URL`) at runtime and hands it to the browser with the socket token. Set it for the **Production** environment, then redeploy so the change takes effect.
 
 ### Production notes
 

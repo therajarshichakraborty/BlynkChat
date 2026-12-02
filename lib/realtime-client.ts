@@ -56,46 +56,75 @@ function scheduleReconnect() {
   }, delay);
 }
 
-const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
+type Credentials = { token: string; url: string | null };
 
-async function fetchToken() {
+let opening = false;
+
+async function fetchCredentials(): Promise<Credentials | null> {
   const response = await fetch("/api/realtime/token", { cache: "no-store" });
   if (!response.ok) return null;
   const body: unknown = await response.json();
   if (
-    typeof body === "object" &&
-    body !== null &&
-    "data" in body &&
-    typeof body.data === "object" &&
-    body.data !== null &&
-    "token" in body.data &&
-    typeof body.data.token === "string"
+    typeof body !== "object" ||
+    body === null ||
+    !("data" in body) ||
+    typeof body.data !== "object" ||
+    body.data === null ||
+    !("token" in body.data) ||
+    typeof body.data.token !== "string"
   )
-    return body.data.token;
-  return null;
+    return null;
+  const url =
+    "url" in body.data && typeof body.data.url === "string"
+      ? body.data.url
+      : null;
+  return { token: body.data.token, url };
 }
 
-function authenticate(send: (data: object) => void) {
-  void fetchToken()
-    .catch(() => null)
-    .then((token) =>
+function authenticator(initialToken: string) {
+  let pending: string | null = initialToken;
+  return (send: (data: object) => void) => {
+    const ready = pending;
+    pending = null;
+    const token = ready
+      ? Promise.resolve(ready)
+      : fetchCredentials()
+          .then((credentials) => credentials?.token ?? null)
+          .catch(() => null);
+    void token.then((value) =>
       send({
-        ...(token ? { token } : {}),
+        ...(value ? { token: value } : {}),
         ...(lastEventId ? { lastEventId } : {}),
       }),
     );
+  };
 }
 
 function open() {
-  if (socket || users === 0) return;
+  if (socket || opening || users === 0) return;
+  opening = true;
+  void fetchCredentials()
+    .catch(() => null)
+    .then((credentials) => {
+      opening = false;
+      if (socket || users === 0) return;
+      if (!credentials) {
+        scheduleReconnect();
+        return;
+      }
+      connect(credentials);
+    });
+}
+
+function connect({ token, url }: Credentials) {
   const options = {
     path: socketPath,
     transports: ["websocket", "polling"],
     reconnectionDelay: 500,
     reconnectionDelayMax: 5000,
-    auth: authenticate,
+    auth: authenticator(token),
   };
-  const next: ClientSocket = socketUrl ? io(socketUrl, options) : io(options);
+  const next: ClientSocket = url ? io(url, options) : io(options);
   socket = next;
   next.on("connect", () => {
     attempts = 0;
@@ -112,7 +141,8 @@ function open() {
     if (event.id) lastEventId = event.id;
     emit(event);
   });
-  next.on("connect_error", () => {
+  next.on("connect_error", (error) => {
+    console.warn(`[relay:realtime] could not connect: ${error.message}`);
     if (next.active) return;
     next.close();
     if (socket === next) socket = null;

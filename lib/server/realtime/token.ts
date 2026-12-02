@@ -17,6 +17,19 @@ export function createSocketToken(userId: string, now = Date.now()) {
   return `${payload}.${signature(payload)}`;
 }
 
+function originOf(value: string | undefined) {
+  if (!value?.trim()) return null;
+  try {
+    return new URL(value.trim()).origin;
+  } catch {
+    return null;
+  }
+}
+
+export function socketServerUrl() {
+  return originOf(env.SOCKET_URL) ?? originOf(env.NEXT_PUBLIC_SOCKET_URL);
+}
+
 export function verifySocketToken(token: string, now = Date.now()) {
   const [payload, provided] = token.split(".");
   if (!payload || !provided) return null;
