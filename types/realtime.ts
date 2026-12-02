@@ -1,3 +1,4 @@
+import type { MessageView } from "./message";
 import type { Tone } from "./tone";
 
 export type RealtimeEventMap = {
@@ -5,9 +6,18 @@ export type RealtimeEventMap = {
     conversationId: string;
     messageId: string;
     senderId: string | null;
+    message?: MessageView;
   };
-  "message.updated": { conversationId: string; messageId: string };
-  "message.deleted": { conversationId: string; messageId: string };
+  "message.updated": {
+    conversationId: string;
+    messageId: string;
+    message?: MessageView;
+  };
+  "message.deleted": {
+    conversationId: string;
+    messageId: string;
+    message?: MessageView;
+  };
   "receipt.updated": {
     conversationId: string;
     userId: string;

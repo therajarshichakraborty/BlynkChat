@@ -75,12 +75,17 @@ function open() {
   const options = {
     path: socketPath,
     transports: ["websocket", "polling"],
+    reconnectionDelay: 500,
+    reconnectionDelayMax: 5000,
     auth: authenticate,
   };
   const next: ClientSocket = socketUrl ? io(socketUrl, options) : io(options);
   socket = next;
   next.on("connect", () => {
     attempts = 0;
+  });
+  next.on("disconnect", (reason) => {
+    if (reason === "io server disconnect") next.connect();
   });
   next.on("event", (event) => {
     if (!isRealtimeEvent(event)) return;
@@ -95,14 +100,36 @@ function open() {
   });
 }
 
+function reconnectNow() {
+  if (users === 0 || document.visibilityState !== "visible") return;
+  if (socket?.connected) return;
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  attempts = 0;
+  if (socket) socket.connect();
+  else open();
+}
+
+function watchNetwork() {
+  window.addEventListener("online", reconnectNow);
+  document.addEventListener("visibilitychange", reconnectNow);
+}
+
+function unwatchNetwork() {
+  window.removeEventListener("online", reconnectNow);
+  document.removeEventListener("visibilitychange", reconnectNow);
+}
+
 function retain() {
   users += 1;
+  if (users === 1) watchNetwork();
   open();
 }
 
 function release() {
   users -= 1;
   if (users > 0) return;
+  unwatchNetwork();
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
   socket?.close();

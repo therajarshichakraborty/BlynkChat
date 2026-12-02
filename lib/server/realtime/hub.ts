@@ -19,13 +19,25 @@ export type Subscriber = {
 type Listener = (envelope: Envelope) => void;
 
 const bufferSize = 1000;
+
+function listenConnectionString() {
+  const url = new URL(env.DATABASE_LISTEN_URL ?? env.DATABASE_URL);
+  url.hostname = url.hostname.replace("-pooler.", ".");
+  url.searchParams.delete("pgbouncer");
+  return url.toString();
+}
 const ephemeralTypes = new Set(["typing", "presence"]);
+const membershipTtlMs = 60_000;
+const membershipEvents = new Set(["member.changed", "conversation.updated"]);
+
+type CachedMembers = { userIds: Set<string>; expiresAt: number };
 
 class RealtimeHub {
   private client: Client | null = null;
   private connecting: Promise<void> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly subscribers = new Map<string, Set<Subscriber>>();
+  private readonly members = new Map<string, CachedMembers>();
   private readonly buffer: Envelope[] = [];
   private readonly listeners = new Set<Listener>();
   private queue: Promise<void> = Promise.resolve();
@@ -40,7 +52,10 @@ class RealtimeHub {
   }
 
   private async connect() {
-    const client = new Client({ connectionString: env.DATABASE_URL });
+    const client = new Client({
+      connectionString: listenConnectionString(),
+      keepAlive: true,
+    });
     client.on("notification", (message) => {
       if (message.channel !== channel || !message.payload) return;
       this.receive(message.payload);
@@ -63,6 +78,7 @@ class RealtimeHub {
   private reset(client: Client) {
     if (this.client && this.client !== client) return;
     this.client = null;
+    this.members.clear();
     client.removeAllListeners();
     void client.end().catch(() => undefined);
     this.broadcastResync("The realtime connection was interrupted.");
@@ -81,6 +97,8 @@ class RealtimeHub {
       return;
     }
     if (!isEnvelope(parsed)) return;
+    if (membershipEvents.has(parsed.type) && "conversationId" in parsed.data)
+      this.members.delete(parsed.data.conversationId);
     if (!ephemeralTypes.has(parsed.type)) {
       this.buffer.push(parsed);
       if (this.buffer.length > bufferSize)
@@ -110,17 +128,10 @@ class RealtimeHub {
       if (audience.kind === "users")
         return audience.userIds.filter((id) => this.subscribers.has(id));
       if (audience.kind === "conversation") {
-        const members = await db.conversationMember.findMany({
-          where: {
-            conversationId: audience.conversationId,
-            leftAt: null,
-            userId: {
-              in: connected.filter((id) => !audience.except?.includes(id)),
-            },
-          },
-          select: { userId: true },
-        });
-        return members.map((member) => member.userId);
+        const members = await this.membersOf(audience.conversationId);
+        return connected.filter(
+          (id) => members.has(id) && !audience.except?.includes(id),
+        );
       }
       const peers = await db.conversationMember.findMany({
         where: {
@@ -143,6 +154,21 @@ class RealtimeHub {
       console.error("[relay:realtime] could not resolve recipients", error);
       return [];
     }
+  }
+
+  private async membersOf(conversationId: string) {
+    const cached = this.members.get(conversationId);
+    if (cached && cached.expiresAt > Date.now()) return cached.userIds;
+    const rows = await db.conversationMember.findMany({
+      where: { conversationId, leftAt: null },
+      select: { userId: true },
+    });
+    const userIds = new Set(rows.map((row) => row.userId));
+    this.members.set(conversationId, {
+      userIds,
+      expiresAt: Date.now() + membershipTtlMs,
+    });
+    return userIds;
   }
 
   private broadcastResync(reason: string) {

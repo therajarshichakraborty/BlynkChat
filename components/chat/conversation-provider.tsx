@@ -189,11 +189,15 @@ export function ConversationProvider({
         break;
       case "message.created":
         if (event.data.senderId) removeTypist(event.data.senderId);
-        refreshMessage(event.data.messageId);
+        if (event.data.message)
+          dispatch({ type: "upsert", message: event.data.message });
+        else refreshMessage(event.data.messageId);
         break;
       case "message.updated":
       case "message.deleted":
-        refreshMessage(event.data.messageId);
+        if (event.data.message)
+          dispatch({ type: "patch", message: event.data.message });
+        else refreshMessage(event.data.messageId);
         break;
     }
   });
