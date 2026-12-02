@@ -13,7 +13,7 @@ import { SearchIcon } from "@/components/icons/search-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { loadChatList } from "@/lib/actions/chats";
 import { useTypingMap } from "@/lib/hooks/use-typing-map";
-import { useRealtime } from "@/lib/realtime-client";
+import { knownPresence, useRealtime } from "@/lib/realtime-client";
 import { typingLabel } from "@/lib/utils/typing";
 import { chatListQuery } from "@/lib/utils/chat-filters";
 import { cn } from "@/lib/utils/cn";
@@ -69,14 +69,11 @@ export function ChatList({
   }
   const { chats: listed, unread: unreadCount } = live;
   const typing = useTypingMap();
-  const [onlineOverrides, setOnlineOverrides] = useState<
-    Record<string, boolean>
-  >({});
-  const chats = listed.map((chat) =>
-    chat.peerId && chat.peerId in onlineOverrides
-      ? { ...chat, online: onlineOverrides[chat.peerId] ?? chat.online }
-      : chat,
-  );
+  const [, setPresenceVersion] = useState(0);
+  const chats = listed.map((chat) => {
+    const live = chat.peerId ? knownPresence(chat.peerId) : undefined;
+    return live ? { ...chat, online: live.online } : chat;
+  });
 
   useEffect(
     () => () => {
@@ -92,10 +89,7 @@ export function ChatList({
       return;
     }
     if (event.type === "presence") {
-      setOnlineOverrides((current) => ({
-        ...current,
-        [event.data.userId]: event.data.online,
-      }));
+      setPresenceVersion((version) => version + 1);
       return;
     }
     if (event.type === "message.created" && event.data.senderId) {
@@ -124,10 +118,7 @@ export function ChatList({
       startTransition(async () => {
         const result = await loadChatList({ filter, query: initialQuery });
         if (result.ok) {
-          startTransition(() => {
-            setLive(result.data);
-            setOnlineOverrides({});
-          });
+          startTransition(() => setLive(result.data));
         }
       });
     }, 250);

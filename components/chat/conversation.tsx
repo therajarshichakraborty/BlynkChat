@@ -117,11 +117,16 @@ export function Conversation() {
         container.scrollHeight - container.scrollTop - container.clientHeight <
         160;
       if (!nearBottom) return;
-      lastMarked.current = lastReadableId;
-      void markRead({
-        conversationId: conversation.id,
-        messageId: lastReadableId,
-      });
+      const messageId = lastReadableId;
+      lastMarked.current = messageId;
+      void markRead({ conversationId: conversation.id, messageId })
+        .then((result) => {
+          if (!result.ok && lastMarked.current === messageId)
+            lastMarked.current = null;
+        })
+        .catch(() => {
+          if (lastMarked.current === messageId) lastMarked.current = null;
+        });
     }
     const timer = setTimeout(attempt, 400);
     container.addEventListener("scroll", attempt, { passive: true });

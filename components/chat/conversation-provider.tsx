@@ -22,7 +22,11 @@ import {
   sendMessage,
 } from "@/lib/actions/messages";
 import { useTypists } from "@/lib/hooks/use-typists";
-import { sendTypingSignal, useRealtime } from "@/lib/realtime-client";
+import {
+  knownPresence,
+  sendTypingSignal,
+  useRealtime,
+} from "@/lib/realtime-client";
 import {
   typingLabel as labelFor,
   typingThrottleMs,
@@ -72,6 +76,18 @@ type ConversationProviderProps = {
   children: ReactNode;
 };
 
+function livePresence(conversation: ConversationView) {
+  const initial = conversation.presence;
+  const peerId = conversation.peer?.id;
+  if (!initial || !peerId || conversation.blocked !== "none") return initial;
+  const live = knownPresence(peerId);
+  if (!live) return initial;
+  return {
+    online: live.online,
+    lastSeenAt: live.lastSeenAt ?? initial.lastSeenAt,
+  };
+}
+
 function newClientId() {
   return typeof crypto.randomUUID === "function"
     ? crypto.randomUUID()
@@ -98,7 +114,9 @@ export function ConversationProvider({
     ],
   );
   const [loadingOlder, startLoading] = useTransition();
-  const [presence, setPresence] = useState(conversation.presence);
+  const [presence, setPresence] = useState(() =>
+    livePresence(conversation),
+  );
   const [replyingTo, setReplyingTo] = useState<MessageView | null>(null);
   const [editing, setEditing] = useState<MessageView | null>(null);
   const { typists, add: addTypist, remove: removeTypist } = useTypists();

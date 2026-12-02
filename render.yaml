@@ -2,6 +2,7 @@ services:
   - type: web
     name: blynkchat-socket
     runtime: node
+    region: singapore
     plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false
     startCommand: ./node_modules/.bin/tsx --conditions=react-server socket-server.ts

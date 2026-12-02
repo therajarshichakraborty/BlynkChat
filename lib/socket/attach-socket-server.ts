@@ -17,6 +17,14 @@ const globalForGateway = globalThis as typeof globalThis & {
   relayGateway?: RelayGateway;
 };
 
+function normalizeOrigin(value: string) {
+  try {
+    return new URL(value.trim()).origin;
+  } catch {
+    return value.trim().replace(/\/+$/, "");
+  }
+}
+
 function originAllowed(request: IncomingMessage, allowedOrigins: string[]) {
   const origin = request.headers.origin;
   if (!origin) return true;
@@ -30,8 +38,14 @@ function originAllowed(request: IncomingMessage, allowedOrigins: string[]) {
 
 export function attachSocketServer(
   httpServer: HttpServer,
-  { allowedOrigins = [], destroyUpgrade = true }: AttachOptions = {},
+  {
+    allowedOrigins: configuredOrigins = [],
+    destroyUpgrade = true,
+  }: AttachOptions = {},
 ) {
+  const allowedOrigins = configuredOrigins
+    .filter((origin) => origin.trim().length > 0)
+    .map(normalizeOrigin);
   const io = new Server<
     ClientToServerEvents,
     ServerToClientEvents,
