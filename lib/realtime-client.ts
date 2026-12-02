@@ -8,6 +8,7 @@ import {
 } from "@/types/socket";
 
 type Listener = (event: RealtimeEvent) => void;
+type KnownPresence = { online: boolean; lastSeenAt: string | null };
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 const listeners = new Set<Listener>();
@@ -16,6 +17,12 @@ let lastEventId = "";
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 let attempts = 0;
 let users = 0;
+let connectedBefore = false;
+const presenceByUser = new Map<string, KnownPresence>();
+
+export function knownPresence(userId: string) {
+  return presenceByUser.get(userId);
+}
 
 function isRealtimeEvent(value: unknown): value is RealtimeEvent {
   return (
@@ -27,7 +34,16 @@ function isRealtimeEvent(value: unknown): value is RealtimeEvent {
 }
 
 function emit(event: RealtimeEvent) {
+  if (event.type === "presence")
+    presenceByUser.set(event.data.userId, {
+      online: event.data.online,
+      lastSeenAt: event.data.lastSeenAt,
+    });
   for (const listener of listeners) listener(event);
+}
+
+function resyncLocally(reason: string) {
+  emit({ id: "", type: "resync", data: { reason } });
 }
 
 function scheduleReconnect() {
@@ -83,8 +99,12 @@ function open() {
   socket = next;
   next.on("connect", () => {
     attempts = 0;
+    if (connectedBefore && !lastEventId)
+      resyncLocally("Reconnected without a replay point.");
+    connectedBefore = true;
   });
   next.on("disconnect", (reason) => {
+    markEveryoneOffline();
     if (reason === "io server disconnect") next.connect();
   });
   next.on("event", (event) => {
@@ -98,6 +118,16 @@ function open() {
     if (socket === next) socket = null;
     scheduleReconnect();
   });
+}
+
+function markEveryoneOffline() {
+  const online = [...presenceByUser].filter(([, presence]) => presence.online);
+  for (const [userId, presence] of online)
+    emit({
+      id: "",
+      type: "presence",
+      data: { userId, online: false, lastSeenAt: presence.lastSeenAt },
+    });
 }
 
 function reconnectNow() {

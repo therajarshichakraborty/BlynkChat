@@ -19,6 +19,8 @@ export type Subscriber = {
 type Listener = (envelope: Envelope) => void;
 
 const bufferSize = 1000;
+const heartbeatMs = 20_000;
+const listenerTimeoutMs = 10_000;
 
 function listenConnectionString() {
   const url = new URL(env.DATABASE_LISTEN_URL ?? env.DATABASE_URL);
@@ -36,6 +38,7 @@ class RealtimeHub {
   private client: Client | null = null;
   private connecting: Promise<void> | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private heartbeat: ReturnType<typeof setInterval> | null = null;
   private readonly subscribers = new Map<string, Set<Subscriber>>();
   private readonly members = new Map<string, CachedMembers>();
   private readonly buffer: Envelope[] = [];
@@ -55,6 +58,9 @@ class RealtimeHub {
     const client = new Client({
       connectionString: listenConnectionString(),
       keepAlive: true,
+      keepAliveInitialDelayMillis: listenerTimeoutMs,
+      connectionTimeoutMillis: listenerTimeoutMs,
+      query_timeout: listenerTimeoutMs,
     });
     client.on("notification", (message) => {
       if (message.channel !== channel || !message.payload) return;
@@ -69,18 +75,59 @@ class RealtimeHub {
       await client.connect();
       await client.query(`listen ${channel}`);
       this.client = client;
+      this.startHeartbeat(client);
     } catch (error) {
       console.error("[relay:realtime] listener could not connect", error);
       this.reset(client);
     }
   }
 
+  private startHeartbeat(client: Client) {
+    this.stopHeartbeat();
+    this.heartbeat = setInterval(() => {
+      void this.checkListener(client);
+    }, heartbeatMs);
+  }
+
+  private stopHeartbeat() {
+    if (this.heartbeat) clearInterval(this.heartbeat);
+    this.heartbeat = null;
+  }
+
+  private async checkListener(client: Client) {
+    if (this.client !== client) return;
+    if (this.subscriberCount() === 0) {
+      this.close(client);
+      return;
+    }
+    try {
+      await client.query("select 1");
+    } catch (error) {
+      console.error("[relay:realtime] listener stopped responding", error);
+      this.reset(client);
+    }
+  }
+
+  private close(client: Client) {
+    this.client = null;
+    this.stopHeartbeat();
+    this.members.clear();
+    this.dispose(client);
+  }
+
+  private dispose(client: Client) {
+    client.removeAllListeners();
+    client.on("error", () => undefined);
+    void client.end().catch(() => undefined);
+  }
+
   private reset(client: Client) {
     if (this.client && this.client !== client) return;
     this.client = null;
+    this.stopHeartbeat();
     this.members.clear();
-    client.removeAllListeners();
-    void client.end().catch(() => undefined);
+    this.buffer.length = 0;
+    this.dispose(client);
     this.broadcastResync("The realtime connection was interrupted.");
     if (this.retryTimer || this.subscriberCount() === 0) return;
     this.retryTimer = setTimeout(() => {
