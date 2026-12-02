@@ -12,6 +12,7 @@ export type ThreadAction =
   | { type: "older"; page: MessagePage }
   | { type: "latest"; page: MessagePage }
   | { type: "upsert"; message: MessageView }
+  | { type: "patch"; message: MessageView }
   | { type: "failed"; message: ThreadMessage }
   | { type: "discard"; clientId: string }
   | { type: "hide"; messageId: string }
@@ -66,6 +67,15 @@ export function threadReducer(
       };
     case "upsert":
       return { ...state, messages: upsert(state.messages, action.message) };
+    case "patch":
+      return {
+        ...state,
+        messages: state.messages.map((message) =>
+          message.id === action.message.id
+            ? { ...action.message, clientId: message.clientId }
+            : message,
+        ),
+      };
     case "failed":
       return { ...state, messages: upsert(state.messages, action.message) };
     case "discard":

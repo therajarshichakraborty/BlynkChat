@@ -17,6 +17,7 @@ import { useRealtime } from "@/lib/realtime-client";
 import { typingLabel } from "@/lib/utils/typing";
 import { chatListQuery } from "@/lib/utils/chat-filters";
 import { cn } from "@/lib/utils/cn";
+import { applyIncomingMessage } from "@/lib/utils/live-chat-list";
 import type { ChatFilter, ChatSummary, PersonView } from "@/types/conversation";
 import { ChatFilters } from "./chat-filters";
 import { ChatListHeader } from "./chat-list-header";
@@ -99,6 +100,18 @@ export function ChatList({
     }
     if (event.type === "message.created" && event.data.senderId) {
       typing.remove(event.data.conversationId, event.data.senderId);
+    }
+    if (event.type === "message.created" && event.data.message) {
+      const incoming = event.data.message;
+      setLive((current) => {
+        const next = applyIncomingMessage(
+          current.chats,
+          incoming,
+          meId,
+          activeId,
+        );
+        return next ? { ...current, chats: next } : current;
+      });
     }
     const relevant =
       refreshEvents.has(event.type) ||

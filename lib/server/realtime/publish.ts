@@ -1,4 +1,5 @@
 import "server-only";
+import type { MessageView } from "@/types/message";
 import type { RealtimeEventMap, RealtimeEventType } from "@/types/realtime";
 import { db } from "../db";
 import {
@@ -30,6 +31,14 @@ export async function publish<K extends Exclude<RealtimeEventType, "resync">>(
   } catch (error) {
     console.error("[relay:realtime] publish failed", error);
   }
+}
+
+const inlineMessageBytes = 6000;
+
+export function inlineMessage(view: MessageView): MessageView | undefined {
+  return Buffer.byteLength(JSON.stringify(view), "utf8") <= inlineMessageBytes
+    ? view
+    : undefined;
 }
 
 export function toConversation(

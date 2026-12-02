@@ -3,7 +3,12 @@ import type { MessagePage, MessageView } from "@/types/message";
 import { db } from "../db";
 import { forbidden, invalid, notFound } from "../errors";
 import { assertWithinLimit } from "../rate-limit";
-import { publish, toConversation, toUsers } from "../realtime/publish";
+import {
+  inlineMessage,
+  publish,
+  toConversation,
+  toUsers,
+} from "../realtime/publish";
 import { messageInclude, toMessageView } from "../views/messages";
 import { blockStatus } from "./blocks";
 import {
@@ -144,16 +149,18 @@ export async function sendMessage(
     });
   });
 
+  const view = toMessageView(created, userId);
   await publish(
     "message.created",
     {
       conversationId: input.conversationId,
       messageId: created.id,
       senderId: userId,
+      message: inlineMessage(view),
     },
     toConversation(input.conversationId),
   );
-  return { message: toMessageView(created, userId), recipients };
+  return { message: view, recipients };
 }
 
 async function ownMessage(userId: string, messageId: string) {
@@ -193,13 +200,18 @@ export async function editMessage(
     data: { body: body.trim(), editedAt: new Date() },
     include: messageInclude,
   });
+  const view = toMessageView(updated, userId);
   await publish(
     "message.updated",
-    { conversationId: message.conversationId, messageId },
+    {
+      conversationId: message.conversationId,
+      messageId,
+      message: inlineMessage(view),
+    },
     toConversation(message.conversationId),
   );
   return {
-    message: toMessageView(updated, userId),
+    message: view,
     recipients: await activeMemberIds(message.conversationId),
   };
 }
@@ -229,13 +241,18 @@ export async function deleteMessageForEveryone(
       include: messageInclude,
     });
   });
+  const view = toMessageView(updated, userId);
   await publish(
     "message.deleted",
-    { conversationId: message.conversationId, messageId },
+    {
+      conversationId: message.conversationId,
+      messageId,
+      message: inlineMessage(view),
+    },
     toConversation(message.conversationId),
   );
   return {
-    message: toMessageView(updated, userId),
+    message: view,
     recipients: await activeMemberIds(message.conversationId),
   };
 }

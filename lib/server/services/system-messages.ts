@@ -52,6 +52,11 @@ export async function announce(
   messageIds: string[],
   extraUsers: string[] = [],
 ) {
+  await publish(
+    "member.changed",
+    { conversationId, userId: "" },
+    toConversation(conversationId),
+  );
   for (const messageId of messageIds) {
     await publish(
       "message.created",
@@ -59,11 +64,6 @@ export async function announce(
       toConversation(conversationId),
     );
   }
-  await publish(
-    "member.changed",
-    { conversationId, userId: "" },
-    toConversation(conversationId),
-  );
   if (extraUsers.length > 0)
     await publish(
       "member.changed",

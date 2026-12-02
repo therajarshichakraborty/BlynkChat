@@ -4,7 +4,7 @@ import { notFound } from "../errors";
 import { publish, toConversation, toUsers } from "../realtime/publish";
 import { requireMembership } from "./conversations";
 
-const deliveryDebounceMs = 1000;
+const deliveryDebounceMs = 200;
 
 const globalForReceipts = globalThis as typeof globalThis & {
   relayDeliveries?: Map<string, ReturnType<typeof setTimeout>>;
