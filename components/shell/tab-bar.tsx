@@ -1,3 +1,4 @@
+import { ContactIcon } from "@/components/icons/contact-icon";
 import { MessageCircleIcon } from "@/components/icons/message-circle-icon";
 import { SettingsIcon } from "@/components/icons/settings-icon";
 import { UsersIcon } from "@/components/icons/users-icon";
@@ -15,6 +16,9 @@ export function TabBar() {
         liveUnread
       >
         <MessageCircleIcon size={22} />
+      </NavLink>
+      <NavLink href="/people" match="/people" label="People" variant="tab">
+        <ContactIcon size={22} />
       </NavLink>
       <NavLink
         href="/groups/new"

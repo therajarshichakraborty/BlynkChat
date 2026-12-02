@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactIcon } from "@/components/icons/contact-icon";
 import { MessageCircleIcon } from "@/components/icons/message-circle-icon";
 import { SettingsIcon } from "@/components/icons/settings-icon";
 import { UsersIcon } from "@/components/icons/users-icon";
@@ -33,6 +34,9 @@ export function Rail({ me: user }: RailProps) {
         liveUnread
       >
         <MessageCircleIcon size={22} />
+      </NavLink>
+      <NavLink href="/people" match="/people" label="People" variant="rail">
+        <ContactIcon size={22} />
       </NavLink>
       <NavLink
         href="/groups/new"
