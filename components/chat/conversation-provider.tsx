@@ -114,9 +114,14 @@ export function ConversationProvider({
     ],
   );
   const [loadingOlder, startLoading] = useTransition();
-  const [presence, setPresence] = useState(() =>
-    livePresence(conversation),
+  const [presence, setPresence] = useState(() => livePresence(conversation));
+  const [presenceBlockState, setPresenceBlockState] = useState(
+    conversation.blocked,
   );
+  if (presenceBlockState !== conversation.blocked) {
+    setPresenceBlockState(conversation.blocked);
+    setPresence(livePresence(conversation));
+  }
   const [replyingTo, setReplyingTo] = useState<MessageView | null>(null);
   const [editing, setEditing] = useState<MessageView | null>(null);
   const { typists, add: addTypist, remove: removeTypist } = useTypists();

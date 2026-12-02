@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { listBlockedPeople } from "@/lib/server/services/blocks";
 import { getMe, listAccounts, searchPeople } from "@/lib/server/services/users";
 import type { PersonView } from "@/types/conversation";
 
@@ -23,4 +24,8 @@ export function getPeople(
   query: string,
 ): Promise<PersonView[]> {
   return query ? searchPeople(userId, query, 100) : listAccounts(userId);
+}
+
+export function getBlockedPeople(userId: string): Promise<PersonView[]> {
+  return listBlockedPeople(userId);
 }

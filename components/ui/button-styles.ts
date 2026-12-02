@@ -1,7 +1,14 @@
 import { cn } from "@/lib/utils/cn";
 
 export type ButtonVariant =
-  "primary" | "dark" | "outline" | "ghost" | "soft" | "light" | "glass";
+  | "primary"
+  | "dark"
+  | "outline"
+  | "ghost"
+  | "soft"
+  | "light"
+  | "glass"
+  | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonShape = "pill" | "rounded";
 
@@ -25,6 +32,7 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-white text-[#0a0a0b] shadow-[0_1px_2px_rgba(0,0,0,0.2),0_10px_30px_-10px_rgba(0,0,0,0.45)] hover:bg-white/90",
   glass:
     "border border-white/25 bg-white/10 text-white backdrop-blur-md hover:border-white/40 hover:bg-white/20",
+  danger: "bg-danger text-white shadow-sm hover:bg-danger/90 hover:shadow-md",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

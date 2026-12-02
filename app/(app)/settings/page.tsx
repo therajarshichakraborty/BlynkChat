@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import { AvatarPicker } from "@/components/settings/avatar-picker";
+import { BlockedList } from "@/components/settings/blocked-list";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { SignOutButton } from "@/components/settings/sign-out-button";
 import { ThemePicker } from "@/components/settings/theme-picker";
-import { getProfile } from "@/lib/data/users";
+import { getBlockedPeople, getProfile } from "@/lib/data/users";
 import { requireUser } from "@/lib/server/session";
 import { siteName } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Settings",
-  description: `Manage your ${siteName} profile and theme.`,
+  description: `Manage your ${siteName} profile, theme and blocked people.`,
 };
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const profile = await getProfile(user.id);
+  const [profile, blocked] = await Promise.all([
+    getProfile(user.id),
+    getBlockedPeople(user.id),
+  ]);
 
   return (
     <main id="main" className="min-w-0 flex-1 overflow-y-auto">
@@ -50,6 +54,13 @@ export default async function SettingsPage() {
           description="Pick a theme or follow your system setting."
         >
           <ThemePicker />
+        </SettingsSection>
+        <SettingsSection
+          id="settings-blocked"
+          title="Blocked"
+          description="Blocked people can't message you or see when you're online."
+        >
+          <BlockedList people={blocked} />
         </SettingsSection>
         <div className="flex justify-end">
           <SignOutButton />
