@@ -17,3 +17,10 @@ export function findPeople(
 ): Promise<PersonView[]> {
   return searchPeople(userId, query);
 }
+
+export function getPeople(
+  userId: string,
+  query: string,
+): Promise<PersonView[]> {
+  return query ? searchPeople(userId, query, 100) : listAccounts(userId);
+}
