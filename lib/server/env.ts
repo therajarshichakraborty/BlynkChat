@@ -9,6 +9,8 @@ const envSchema = z.object({
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   STORAGE_DIR: z.string().min(1).default("storage"),
   SOCKET_ALLOWED_ORIGINS: z.string().optional(),
+  SOCKET_URL: z.string().optional(),
+  NEXT_PUBLIC_SOCKET_URL: z.string().optional(),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
