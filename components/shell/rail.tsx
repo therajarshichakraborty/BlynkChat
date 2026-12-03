@@ -63,7 +63,7 @@ export function Rail({ me: user }: RailProps) {
         <Link
           href="/settings"
           aria-label={`${user.name}, profile settings`}
-          className="mt-1 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-bg transition-[box-shadow] duration-200 hover:ring-accent-line"
+          className="mt-1 grid size-9 place-items-center rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-bg transition-[box-shadow] duration-200 hover:ring-accent-line"
         >
           <Avatar
             initials={user.initials}
@@ -71,6 +71,7 @@ export function Rail({ me: user }: RailProps) {
             image={user.image}
             size="md"
             online
+            className="block leading-none"
           />
         </Link>
       </div>
