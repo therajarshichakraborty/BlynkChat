@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils/cn";
 
 type SkeletonProps = {
@@ -11,4 +12,8 @@ export function Skeleton({ className }: SkeletonProps) {
       className={cn("skeleton block rounded-md", className)}
     />
   );
+}
+
+export function stagger(index: number): CSSProperties {
+  return { "--stagger": index } as CSSProperties;
 }

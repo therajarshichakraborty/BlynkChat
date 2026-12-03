@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton, stagger } from "@/components/ui/skeleton";
 
 const sections = [
   { rows: ["w-full", "w-full", "w-2/3"] },
@@ -8,17 +8,21 @@ const sections = [
 export function SettingsSkeleton() {
   return (
     <div
-      className="min-w-0 flex-1 overflow-hidden"
+      className="skeleton-stage min-w-0 flex-1 overflow-hidden"
       aria-busy="true"
       aria-label="Loading settings"
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-6 md:px-8 md:py-10">
+      <div className="skeleton-stage mx-auto flex max-w-3xl flex-col gap-10 px-4 py-6 md:px-8 md:py-10">
         <div className="flex flex-col gap-2.5">
           <Skeleton className="h-8 w-36 rounded-lg" />
           <Skeleton className="h-4 w-72 max-w-full" />
         </div>
         {sections.map((section, index) => (
-          <div key={index} className="flex flex-col gap-5 bg-transparent">
+          <div
+            key={index}
+            className="flex flex-col gap-5 bg-transparent"
+            style={stagger(index + 1)}
+          >
             <div className="flex flex-col gap-2">
               <Skeleton className="h-5 w-28" />
               <Skeleton className="h-3.5 w-60 max-w-full" />
