@@ -91,8 +91,8 @@ export function FeaturesSection() {
           id="sync"
           icon={<DevicesIcon size={16} />}
           title="Synced on every screen"
-          description="Start on your phone, continue on iPad, finish on desktop. Unread counts and read state follow you."
-          className="md:col-span-2 md:grid md:grid-cols-2 md:items-center md:gap-x-8"
+          description="Start on your phone, pick it up on the iPad, finish at your desk. Read a chat anywhere and the badge clears everywhere, in the same breath."
+          className="md:col-span-2 md:grid md:grid-cols-[1fr_1.35fr] md:items-center md:gap-x-10"
         >
           <DevicesPreview />
         </FeatureCard>
