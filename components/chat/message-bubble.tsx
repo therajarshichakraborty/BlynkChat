@@ -62,7 +62,7 @@ export function MessageBubble({
       {outgoing ? actions : null}
       <div
         className={cn(
-          "relative flex max-w-[min(85%,560px)] flex-col gap-1.5 rounded-2xl px-4 py-2.5 text-md leading-relaxed transition-opacity duration-300",
+          "chat-bubble relative flex max-w-[min(85%,560px)] flex-col gap-1.5 rounded-2xl px-4 py-2.5 text-md leading-relaxed transition-opacity duration-300",
           outgoing
             ? "rounded-br-md bg-bubble-out text-on-bubble-out"
             : "rounded-tl-md bg-bubble text-fg",

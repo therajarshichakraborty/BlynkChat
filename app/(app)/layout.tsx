@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Rail } from "@/components/shell/rail";
 import { PushProvider } from "@/components/shell/push-provider";
 import { RealtimeBridge } from "@/components/shell/realtime-bridge";
+import { SoundEffects } from "@/components/shell/sound-effects";
 import { TabBar } from "@/components/shell/tab-bar";
 import { TimeZoneProvider } from "@/components/shell/time-zone";
 import { UnreadProvider } from "@/components/shell/unread-provider";
@@ -41,6 +42,7 @@ export default async function AppLayout({ children, modal }: AppLayoutProps) {
               {modal}
             </div>
             <RealtimeBridge />
+            <SoundEffects meId={me.id} />
           </UnreadProvider>
         </PushProvider>
       </ToastProvider>

@@ -43,6 +43,7 @@ import {
   type ThreadMessage,
   type ThreadState,
 } from "./thread-state";
+import { playSendSound } from "@/lib/sounds";
 
 type ConversationContextValue = {
   conversation: ConversationView;
@@ -250,8 +251,10 @@ export function ConversationProvider({
         replyToId,
       });
       startTransition(() => {
-        if (result.ok) dispatch({ type: "upsert", message: result.data });
-        else {
+        if (result.ok) {
+          dispatch({ type: "upsert", message: result.data });
+          playSendSound();
+        } else {
           dispatch({
             type: "failed",
             message: { ...draft, pending: "failed" },

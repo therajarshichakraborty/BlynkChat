@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AvatarPicker } from "@/components/settings/avatar-picker";
 import { BlockedList } from "@/components/settings/blocked-list";
 import { NotificationSettings } from "@/components/settings/notification-settings";
+import { Personalize } from "@/components/settings/personalize";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { SignOutButton } from "@/components/settings/sign-out-button";
@@ -54,9 +55,10 @@ export default async function SettingsPage() {
         <SettingsSection
           id="settings-theme"
           title="Appearance"
-          description="Pick a theme or follow your system setting."
+          description="Theme, colours, wallpaper and how chats feel. Saved on this device."
         >
           <ThemePicker />
+          <Personalize />
         </SettingsSection>
         <SettingsSection
           id="settings-notifications"

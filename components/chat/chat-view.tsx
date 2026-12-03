@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ChatWallpaperPicker } from "./chat-wallpaper-picker";
 import { GroupHero } from "@/components/group/group-hero";
 import { GroupManage } from "@/components/group/group-manage";
 import {
@@ -46,7 +47,7 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
         <main id="main" className="flex min-w-0 flex-1">
           <section
             aria-label={`Conversation with ${conversation.title}`}
-            className="flex min-w-0 flex-1 flex-col"
+            className="relative flex min-w-0 flex-1 flex-col"
           >
             <ChatHeader conversation={conversation} panelLabel={panelLabel}>
               <SidePanelToggle label={panelLabel} />
@@ -68,6 +69,7 @@ export async function ChatView({ userId, conversationId }: ChatViewProps) {
             ) : (
               <ProfilePanel conversation={conversation} details={details} />
             )}
+            <ChatWallpaperPicker conversationId={conversation.id} />
           </SidePanel>
         </main>
       </ConversationProvider>

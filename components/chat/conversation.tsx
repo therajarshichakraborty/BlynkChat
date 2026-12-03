@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useChatWallpaper } from "@/lib/appearance";
+import { cn } from "@/lib/utils/cn";
 import { markRead } from "@/lib/actions/receipts";
 import { noteRead, setOpenConversation } from "@/lib/read-marks";
 import { useTimeZone } from "@/components/shell/time-zone";
 import { Spinner } from "@/components/ui/spinner";
 import { deliveryStatus } from "@/lib/utils/messages";
+import { Confetti } from "./confetti";
 import { ConversationComposer } from "./conversation-composer";
 import { useConversation } from "./conversation-provider";
 import { MessageActions } from "./message-actions";
@@ -14,6 +17,9 @@ import { MessageList } from "./message-list";
 import { SystemMessage } from "./system-message";
 import { TypingIndicator } from "./typing-indicator";
 import type { ThreadMessage } from "./thread-state";
+
+const celebration =
+  /happy\s*birthday|hbd|janmadin|jonmodin|জন্মদিন|congrat|অভিনন্দন|happy\s*new\s*year|shubho\s*noboborsho|শুভ নববর্ষ/i;
 
 function firstUnread(
   messages: ThreadMessage[],
@@ -40,6 +46,16 @@ export function Conversation() {
     loadingOlder,
     typists,
   } = useConversation();
+  const { wallpaper } = useChatWallpaper(conversation.id);
+  const latest = messages.at(-1);
+  const latestKey = latest ? (latest.clientId ?? latest.id) : null;
+  const [seenKey, setSeenKey] = useState(latestKey);
+  const [burst, setBurst] = useState(0);
+  if (latestKey !== seenKey) {
+    setSeenKey(latestKey);
+    if (seenKey !== null && latest && celebration.test(latest.body))
+      setBurst((value) => value + 1);
+  }
   const timeZone = useTimeZone();
   const scrollRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
@@ -187,9 +203,13 @@ export function Conversation() {
 
   return (
     <>
+      {burst > 0 ? <Confetti key={burst} onDone={() => setBurst(0)} /> : null}
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+          wallpaper !== "plain" && `wallpaper-${wallpaper}`,
+        )}
       >
         <div ref={topRef} aria-hidden="true" />
         {loadingOlder ? (
@@ -209,7 +229,7 @@ export function Conversation() {
             unreadCount={unread.count}
             unreadRef={unreadRef}
             renderMessage={renderMessage}
-            className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-3 py-5 md:px-6"
+            className="chat-thread mx-auto flex w-full max-w-4xl flex-col gap-3 px-3 py-5 md:px-6"
           >
             {typists[0] ? (
               <TypingIndicator

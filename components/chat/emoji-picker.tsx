@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useAppearance } from "@/lib/appearance";
 import { cn } from "@/lib/utils/cn";
 
-const palette = [
+export const emojiPalette = [
   "👍",
   "❤️",
   "😂",
@@ -20,6 +21,14 @@ const palette = [
   "👀",
   "🤝",
   "👌",
+  "🔥",
+  "🎉",
+  "🥹",
+  "😌",
+  "🙌",
+  "💯",
+  "🌸",
+  "☕",
 ];
 
 type EmojiPickerProps = {
@@ -36,12 +45,17 @@ export function EmojiPicker({
   label,
   icon,
   onPick,
-  emojis = palette,
+  emojis,
   placement = "top",
   align = "start",
   buttonClassName,
 }: EmojiPickerProps) {
   const [open, setOpen] = useState(false);
+  const { favourites } = useAppearance();
+  const choices = emojis ?? [
+    ...favourites,
+    ...emojiPalette.filter((emoji) => !favourites.includes(emoji)),
+  ];
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -85,7 +99,7 @@ export function EmojiPicker({
             align === "start" ? "left-0" : "right-0",
           )}
         >
-          {emojis.map((emoji) => (
+          {choices.map((emoji) => (
             <button
               key={emoji}
               type="button"
