@@ -6,8 +6,16 @@ try {
   process.loadEnvFile();
 } catch {}
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) throw new Error("DATABASE_URL is not set.");
+const rawConnectionString = process.env.DATABASE_URL;
+if (!rawConnectionString) throw new Error("DATABASE_URL is not set.");
+const connectionUrl = new URL(rawConnectionString);
+if (
+  ["prefer", "require", "verify-ca"].includes(
+    connectionUrl.searchParams.get("sslmode") ?? "",
+  )
+)
+  connectionUrl.searchParams.set("sslmode", "verify-full");
+const connectionString = connectionUrl.toString();
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 

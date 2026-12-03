@@ -1,9 +1,23 @@
 import "server-only";
 import { z } from "zod";
 
+const legacySslModes = new Set(["prefer", "require", "verify-ca"]);
+
+function withVerifiedSsl(value: string) {
+  const url = new URL(value);
+  const mode = url.searchParams.get("sslmode");
+  if (mode && legacySslModes.has(mode))
+    url.searchParams.set("sslmode", "verify-full");
+  return url.toString();
+}
+
+const databaseUrl = z
+  .url({ protocol: /^postgres(ql)?$/ })
+  .transform(withVerifiedSsl);
+
 const envSchema = z.object({
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  DATABASE_LISTEN_URL: z.url({ protocol: /^postgres(ql)?$/ }).optional(),
+  DATABASE_URL: databaseUrl,
+  DATABASE_LISTEN_URL: databaseUrl.optional(),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url(),
   BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
