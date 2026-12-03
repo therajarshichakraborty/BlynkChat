@@ -6,7 +6,8 @@ export type ServiceErrorCode =
   | "NOT_FOUND"
   | "VALIDATION"
   | "CONFLICT"
-  | "RATE_LIMITED";
+  | "RATE_LIMITED"
+  | "UNAVAILABLE";
 
 export class ServiceError extends Error {
   readonly code: ServiceErrorCode;
@@ -37,4 +38,8 @@ export function invalid(message: string, fields?: Record<string, string>) {
 
 export function conflict(message: string, fields?: Record<string, string>) {
   return new ServiceError("CONFLICT", message, fields);
+}
+
+export function unavailable(message: string) {
+  return new ServiceError("UNAVAILABLE", message);
 }
