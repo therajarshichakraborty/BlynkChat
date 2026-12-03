@@ -874,6 +874,31 @@
   }
 }
 
+.boat-bob {
+  animation: boat-bob 4.8s ease-in-out infinite;
+  transform-origin: 157px 128px;
+}
+
+.river-drift {
+  animation: river-drift 7s linear infinite;
+}
+
+@keyframes boat-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(3px) rotate(1.2deg);
+  }
+}
+
+@keyframes river-drift {
+  to {
+    transform: translateX(-80px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

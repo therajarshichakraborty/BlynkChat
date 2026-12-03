@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { SearchIcon } from "@/components/icons/search-icon";
 import { ButtonLink } from "@/components/ui/button-link";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Logo } from "@/components/ui/logo";
+import { RiverScene } from "@/components/ui/river-scene";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -14,14 +13,18 @@ export default function NotFound() {
       <header className="mx-auto flex h-16 w-full max-w-page items-center px-4 md:px-8">
         <Logo />
       </header>
-      <main id="main" className="grid flex-1 place-items-center px-4">
-        <EmptyState
-          icon={<SearchIcon size={24} />}
-          title="Page not found"
-          description="The page you are looking for moved or never existed."
+      <main id="main" className="flex flex-1">
+        <RiverScene
+          numeral="৪০৪"
+          bangla="এই পথ কোথাও যায় না"
+          title="This page drifted downstream"
+          description="The link is old, or the page never existed. Let's row you back to the ghat."
         >
           <ButtonLink href="/">Go home</ButtonLink>
-        </EmptyState>
+          <ButtonLink href="/chats" variant="outline">
+            Open chats
+          </ButtonLink>
+        </RiverScene>
       </main>
     </div>
   );

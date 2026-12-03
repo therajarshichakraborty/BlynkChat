@@ -1,17 +1,17 @@
-import { SearchIcon } from "@/components/icons/search-icon";
 import { ButtonLink } from "@/components/ui/button-link";
-import { EmptyState } from "@/components/ui/empty-state";
+import { RiverScene } from "@/components/ui/river-scene";
 
 export default function AppNotFound() {
   return (
-    <main id="main" className="grid flex-1 place-items-center">
-      <EmptyState
-        icon={<SearchIcon size={24} />}
-        title="Nothing here"
-        description="This conversation or room does not exist, or you no longer have access to it."
+    <main id="main" className="flex flex-1 overflow-y-auto">
+      <RiverScene
+        numeral="৪০৪"
+        bangla="এই ঘাটে কেউ নেই"
+        title="Nothing at this ghat"
+        description="This chat, story or room doesn't exist, or you no longer have access to it."
       >
         <ButtonLink href="/chats">Back to chats</ButtonLink>
-      </EmptyState>
+      </RiverScene>
     </main>
   );
 }
