@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { AboutSection } from "@/components/landing/about-section";
+import { CraftSection } from "@/components/landing/craft-section";
+import { CtaSection } from "@/components/landing/cta-section";
+import { EngineeringSection } from "@/components/landing/engineering-section";
+import { FaqSection } from "@/components/landing/faq-section";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { Hero } from "@/components/landing/hero";
+import { StoriesSection } from "@/components/landing/stories-section";
 import { siteDescription } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,7 +19,12 @@ export default function LandingPage() {
     <main id="main" className="flex-1">
       <Hero />
       <FeaturesSection />
+      <StoriesSection />
+      <CraftSection />
+      <EngineeringSection />
       <AboutSection />
+      <FaqSection />
+      <CtaSection />
     </main>
   );
 }

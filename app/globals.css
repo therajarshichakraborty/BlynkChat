@@ -955,6 +955,32 @@
   }
 }
 
+.pipe-flow {
+  animation: pipe-flow 1.4s linear infinite;
+}
+
+.story-demo-progress {
+  animation: story-demo 5s linear infinite;
+}
+
+@keyframes pipe-flow {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 200% 0;
+  }
+}
+
+@keyframes story-demo {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
