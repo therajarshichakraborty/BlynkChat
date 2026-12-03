@@ -25,23 +25,24 @@ export function StoryTray({ initial, me }: StoryTrayProps) {
           <Link
             href={(tray.mine ? `/stories/${me.id}` : "/stories/new") as Route}
             prefetch
-            className="group/story flex w-16 flex-col items-center gap-1.5 text-center"
+            className="group/story flex w-[72px] flex-col items-center gap-1.5 text-center"
           >
             <span className="relative">
               {tray.mine ? (
                 <StoryRing person={me} unseen={false} />
               ) : (
-                <span className="inline-grid rounded-full p-[5px]">
+                <span className="grid size-[68px] place-items-center rounded-full">
                   <Avatar
                     initials={me.initials}
                     tone={me.tone}
                     image={me.image}
                     size="xl"
+                    className="block leading-none"
                   />
                 </span>
               )}
               {tray.mine ? null : (
-                <span className="absolute right-0.5 bottom-0.5 inline-grid size-5 place-items-center rounded-full bg-accent-solid text-on-accent ring-2 ring-bg transition-transform duration-200 ease-spring group-hover/story:scale-110">
+                <span className="absolute right-1 bottom-1 inline-grid size-5 place-items-center rounded-full bg-accent-solid text-on-accent ring-2 ring-bg transition-transform duration-200 ease-spring group-hover/story:scale-110">
                   <PlusIcon size={13} strokeWidth={2.5} />
                 </span>
               )}
@@ -55,7 +56,7 @@ export function StoryTray({ initial, me }: StoryTrayProps) {
           <li key={entry.author.id} className="shrink-0">
             <Link
               href={`/stories/${entry.author.id}` as Route}
-              className="flex w-16 animate-pop flex-col items-center gap-1.5 text-center"
+              className="flex w-[72px] animate-pop flex-col items-center gap-1.5 text-center"
             >
               <StoryRing person={entry.author} unseen={entry.unseen > 0} />
               <span

@@ -9,6 +9,11 @@ type StoryRingProps = {
   className?: string;
 };
 
+const frameSizes = {
+  lg: "size-[54px]",
+  xl: "size-[68px]",
+};
+
 export function StoryRing({
   person,
   unseen,
@@ -18,21 +23,34 @@ export function StoryRing({
   return (
     <span
       className={cn(
-        "inline-grid shrink-0 place-items-center rounded-full p-[2.5px] transition-[background] duration-300",
-        unseen
-          ? "bg-[conic-gradient(from_210deg,#f9ce34,#ee2a7b,#6228d7,#1fa2ff,#f9ce34)]"
-          : "bg-line-strong",
+        "relative grid aspect-square shrink-0 place-items-center rounded-full",
+        frameSizes[size],
         className,
       )}
     >
-      <span className="rounded-full bg-bg p-[2.5px]">
-        <Avatar
-          initials={person.initials}
-          tone={person.tone}
-          image={person.image}
-          size={size}
-        />
-      </span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 rounded-full transition-opacity duration-300",
+          unseen
+            ? "bg-[conic-gradient(from_200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)]"
+            : "bg-line-strong",
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute rounded-full bg-bg",
+          unseen ? "inset-[2.5px]" : "inset-[1.5px]",
+        )}
+      />
+      <Avatar
+        initials={person.initials}
+        tone={person.tone}
+        image={person.image}
+        size={size}
+        className="relative block leading-none"
+      />
     </span>
   );
 }
