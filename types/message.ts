@@ -1,3 +1,4 @@
+import type { StoryReplyView } from "./story";
 import type { Tone } from "./tone";
 
 export type MessageKindView = "text" | "system";
@@ -31,6 +32,7 @@ export type MessageView = {
   editedAt: string | null;
   deleted: boolean;
   replyTo: ReplyView | null;
+  story: StoryReplyView | null;
 };
 
 export type MessagePage = {

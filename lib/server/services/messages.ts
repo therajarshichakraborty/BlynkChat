@@ -27,6 +27,7 @@ export type SendMessageInput = {
   clientId: string;
   body: string;
   replyToId?: string;
+  storyId?: string;
 };
 
 export type MessageResult = {
@@ -142,6 +143,7 @@ export async function sendMessage(
         kind: "TEXT",
         body: input.body.trim(),
         replyToId: input.replyToId,
+        storyId: input.storyId,
         createdAt: now,
       },
       select: { id: true },

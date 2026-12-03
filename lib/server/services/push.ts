@@ -79,6 +79,7 @@ export async function notifyNewMessage(senderId: string, messageId: string) {
       body: true,
       kind: true,
       deletedAt: true,
+      storyId: true,
       sender: { select: { name: true, image: true } },
       conversation: {
         select: {
@@ -124,7 +125,9 @@ export async function notifyNewMessage(senderId: string, messageId: string) {
     })
     .map((member) => member.userId);
   const senderName = message.sender?.name ?? "Someone";
-  const text = oneLine(message.body);
+  const text = message.storyId
+    ? `Replied to your story: ${oneLine(message.body)}`
+    : oneLine(message.body);
   await pushToUsers(recipients, {
     title: direct
       ? `${senderName} messaged you`

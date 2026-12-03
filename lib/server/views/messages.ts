@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/prisma/generated/client";
 import type { MessageView } from "@/types/message";
+import type { StoryFont, StoryGradient } from "@/types/story";
 import { personSelect, toSender } from "./people";
 
 export const messageInclude = {
@@ -13,11 +14,34 @@ export const messageInclude = {
       sender: { select: { name: true } },
     },
   },
+  story: {
+    select: {
+      id: true,
+      body: true,
+      gradient: true,
+      font: true,
+      expiresAt: true,
+      author: { select: { name: true } },
+    },
+  },
 } satisfies Prisma.MessageInclude;
 
 export type MessageRow = Prisma.MessageGetPayload<{
   include: typeof messageInclude;
 }>;
+
+function storyReply(story: MessageRow["story"]): MessageView["story"] {
+  if (!story) return null;
+  const available = story.expiresAt > new Date();
+  return {
+    id: story.id,
+    author: story.author.name,
+    text: available ? story.body : "",
+    gradient: story.gradient.toLowerCase() as StoryGradient,
+    font: story.font.toLowerCase() as StoryFont,
+    available,
+  };
+}
 
 export function toMessageView(row: MessageRow, viewerId: string): MessageView {
   const deleted = row.deletedAt !== null;
@@ -40,5 +64,6 @@ export function toMessageView(row: MessageRow, viewerId: string): MessageView {
             : row.replyTo.body,
         }
       : null,
+    story: deleted ? null : storyReply(row.story),
   };
 }

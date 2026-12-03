@@ -283,6 +283,7 @@ export function ConversationProvider({
             text: reply.body,
           }
         : null,
+      story: null,
       pending: "sending",
     };
     setReplyingTo(null);
