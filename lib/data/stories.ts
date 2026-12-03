@@ -2,12 +2,21 @@ import "server-only";
 import { ServiceError } from "@/lib/server/errors";
 import { curatedCollections } from "@/lib/server/services/music";
 import {
+  getArchivedStory,
+  listStoryArchive,
+} from "@/lib/server/services/story-archive";
+import {
   getReshareSource,
   listAuthorStories,
   listStoryTray,
   nextUnseenAuthor,
 } from "@/lib/server/services/stories";
-import type { AuthorStories, StoryCard, StoryTray } from "@/types/story";
+import type {
+  ArchivedStory,
+  AuthorStories,
+  StoryCard,
+  StoryTray,
+} from "@/types/story";
 
 export function getStoryTray(userId: string): Promise<StoryTray> {
   return listStoryTray(userId);
@@ -47,4 +56,21 @@ export async function findReshareSource(
 
 export function getMusicArtists(): string[] {
   return curatedCollections.map((collection) => collection.name);
+}
+
+export function getStoryArchive(userId: string): Promise<ArchivedStory[]> {
+  return listStoryArchive(userId);
+}
+
+export async function findArchivedStory(
+  userId: string,
+  storyId: string,
+): Promise<ArchivedStory | null> {
+  try {
+    return await getArchivedStory(userId, storyId);
+  } catch (error) {
+    if (error instanceof ServiceError && error.code === "NOT_FOUND")
+      return null;
+    throw error;
+  }
 }

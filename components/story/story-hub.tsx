@@ -3,6 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { ApertureIcon } from "@/components/icons/aperture-icon";
+import { ArchiveIcon } from "@/components/icons/archive-icon";
 import { PlusIcon } from "@/components/icons/plus-icon";
 import { buttonClasses } from "@/components/ui/button-styles";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -55,6 +56,18 @@ export function StoryHub({ initial, me }: StoryHubProps) {
               Words, songs and mentions that disappear after 24 hours.
             </p>
           </div>
+          <Link
+            href={"/stories/archive" as Route}
+            aria-label="Story archive"
+            className={buttonClasses({
+              variant: "outline",
+              size: "md",
+              className: "max-sm:w-10 max-sm:px-0",
+            })}
+          >
+            <ArchiveIcon size={17} />
+            <span className="max-sm:hidden">Archive</span>
+          </Link>
           <Link href="/stories/new" className={buttonClasses({ size: "md" })}>
             <PlusIcon size={17} />
             New story

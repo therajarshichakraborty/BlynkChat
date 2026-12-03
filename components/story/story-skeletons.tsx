@@ -79,3 +79,62 @@ export function StoryStageSkeleton() {
     </div>
   );
 }
+
+export function StoryArchiveSkeleton() {
+  return (
+    <div
+      className="skeleton-stage mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10"
+      aria-busy="true"
+      aria-label="Loading story archive"
+    >
+      <div className="flex items-center gap-3" style={stagger(0)}>
+        <Skeleton className="size-10 rounded-full" />
+        <div className="flex flex-1 flex-col gap-2">
+          <Skeleton className="h-9 w-36 rounded-lg" />
+          <Skeleton className="h-3.5 w-64 max-w-full" />
+        </div>
+      </div>
+      <Skeleton className="h-3 w-28" />
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((tile) => (
+          <div key={tile} style={stagger(tile + 1)}>
+            <Skeleton className="aspect-[9/16] w-full rounded-2xl" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function StoryArchiveDetailSkeleton() {
+  return (
+    <div
+      className="skeleton-stage mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 md:px-8 md:py-10"
+      aria-busy="true"
+      aria-label="Loading story details"
+    >
+      <div className="flex items-center gap-3" style={stagger(0)}>
+        <Skeleton className="size-10 rounded-full" />
+        <div className="flex flex-1 flex-col gap-2">
+          <Skeleton className="h-7 w-40 rounded-lg" />
+          <Skeleton className="h-3 w-56 max-w-full" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+        <div className="mx-auto w-full max-w-[340px]" style={stagger(1)}>
+          <Skeleton className="aspect-[9/16] w-full rounded-[28px]" />
+        </div>
+        <div className="flex flex-1 flex-col gap-4" style={stagger(2)}>
+          <Skeleton className="h-12 w-full rounded-2xl" />
+          <div className="grid grid-cols-3 gap-2">
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+            <Skeleton className="h-16 rounded-xl" />
+          </div>
+          <Skeleton className="h-10 w-full rounded-full" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  );
+}
