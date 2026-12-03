@@ -20,7 +20,7 @@ export function MusicSticker({
   return (
     <div
       className={cn(
-        "flex max-w-[86%] items-center gap-2.5 rounded-2xl bg-white/95 py-1.5 pr-3.5 pl-1.5 text-[#0a0a0b] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] ring-1 ring-black/5 backdrop-blur-md",
+        "flex max-w-[86%] items-center gap-2.5 rounded-2xl bg-[#fbf6ec] py-1.5 pr-3.5 pl-1.5 text-[#221c18] shadow-[0_10px_30px_-12px_rgba(0,0,0,0.4)] ring-1 ring-[#221c18]/8",
         className,
       )}
     >
@@ -37,7 +37,7 @@ export function MusicSticker({
           )}
         />
       ) : (
-        <span className="inline-grid size-10 shrink-0 place-items-center rounded-xl bg-[#111113] text-white">
+        <span className="inline-grid size-10 shrink-0 place-items-center rounded-xl bg-[#221c18] text-[#fbf4e6]">
           <MusicIcon size={18} />
         </span>
       )}
@@ -45,7 +45,7 @@ export function MusicSticker({
         <span className="truncate text-sm leading-tight font-semibold">
           {title}
         </span>
-        <span className="truncate text-xs leading-tight text-[#4b4b55]">
+        <span className="truncate text-xs leading-tight text-[#221c18]/60">
           {artist}
         </span>
       </span>
@@ -57,7 +57,7 @@ export function MusicSticker({
           {[0, 1, 2, 3].map((bar) => (
             <span
               key={bar}
-              className="w-0.75 animate-[equalize_900ms_ease-in-out_infinite] rounded-full bg-[#0a0a0b]"
+              className="w-0.75 animate-[equalize_900ms_ease-in-out_infinite] rounded-full bg-[#a8322d]"
               style={{ animationDelay: `${bar * 140}ms` }}
             />
           ))}

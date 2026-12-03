@@ -492,47 +492,79 @@
   }
 
   .story-ink-light {
-    --story-ink: #ffffff;
-    --story-ink-soft: rgb(255 255 255 / 0.78);
-    --story-chip: rgb(0 0 0 / 0.22);
-    --story-chip-hover: rgb(0 0 0 / 0.36);
-    --story-mark: rgb(255 255 255 / 0.24);
-    --story-line: rgb(255 255 255 / 0.45);
-    --story-track: rgb(255 255 255 / 0.34);
-    --story-solid: #ffffff;
-    --story-on-solid: #0a0a0b;
-    --story-top: rgb(0 0 0 / 0.38);
-    --story-bottom: rgb(0 0 0 / 0.46);
-    --story-shadow: 0 1px 14px rgb(0 0 0 / 0.2);
+    --story-ink: #fbf4e6;
+    --story-ink-soft: rgb(251 244 230 / 0.74);
+    --story-chip: rgb(0 0 0 / 0.2);
+    --story-chip-hover: rgb(0 0 0 / 0.32);
+    --story-mark: rgb(251 244 230 / 0.16);
+    --story-line: rgb(251 244 230 / 0.36);
+    --story-track: rgb(251 244 230 / 0.28);
+    --story-solid: #fbf4e6;
+    --story-on-solid: #221c18;
+    --story-stitch: rgb(251 244 230 / 0.22);
+    --story-top: rgb(0 0 0 / 0.3);
+    --story-bottom: rgb(0 0 0 / 0.38);
+    --story-shadow: 0 1px 10px rgb(0 0 0 / 0.16);
   }
 
   .story-ink-dark {
-    --story-ink: #17171c;
-    --story-ink-soft: rgb(23 23 28 / 0.58);
-    --story-chip: rgb(23 23 28 / 0.06);
-    --story-chip-hover: rgb(23 23 28 / 0.12);
-    --story-mark: rgb(23 23 28 / 0.08);
-    --story-line: rgb(23 23 28 / 0.16);
-    --story-track: rgb(23 23 28 / 0.12);
-    --story-solid: #17171c;
-    --story-on-solid: #ffffff;
-    --story-top: rgb(251 250 246 / 0.9);
-    --story-bottom: rgb(251 250 246 / 0.92);
+    --story-ink: #221c18;
+    --story-ink-soft: rgb(34 28 24 / 0.6);
+    --story-chip: rgb(34 28 24 / 0.06);
+    --story-chip-hover: rgb(34 28 24 / 0.11);
+    --story-mark: rgb(168 50 45 / 0.12);
+    --story-line: rgb(34 28 24 / 0.18);
+    --story-track: rgb(34 28 24 / 0.13);
+    --story-solid: #221c18;
+    --story-on-solid: #fbf4e6;
+    --story-stitch: rgb(168 50 45 / 0.3);
+    --story-top: transparent;
+    --story-bottom: transparent;
     --story-shadow: none;
   }
 
   .story-glow {
     background-image:
       radial-gradient(
-        ellipse 80% 60% at 18% 8%,
-        rgb(255 255 255 / 0.3),
-        transparent 62%
+        ellipse 90% 50% at 50% 0%,
+        rgb(255 236 200 / 0.14),
+        transparent 70%
       ),
       radial-gradient(
-        ellipse 70% 50% at 92% 100%,
-        rgb(0 0 0 / 0.3),
-        transparent 62%
+        ellipse 80% 45% at 50% 100%,
+        rgb(0 0 0 / 0.22),
+        transparent 70%
       );
+  }
+
+  .story-glow-paper {
+    background-image:
+      radial-gradient(
+        ellipse 85% 50% at 50% 0%,
+        rgb(255 255 255 / 0.7),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 90% 55% at 50% 110%,
+        rgb(168 120 70 / 0.12),
+        transparent 70%
+      );
+  }
+
+  .story-stitch {
+    border: 1.5px dashed var(--story-stitch);
+  }
+
+  @media (width >= 48rem) {
+    .story-dock {
+      --story-ink: var(--color-fg);
+      --story-ink-soft: var(--color-muted);
+      --story-chip: var(--color-raised);
+      --story-chip-hover: var(--color-line);
+      --story-line: var(--color-line-strong);
+      --story-solid: var(--color-inverse);
+      --story-on-solid: var(--color-on-inverse);
+    }
   }
 
   .story-progress {

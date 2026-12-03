@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils/cn";
-import {
-  glowClasses,
-  gradientClasses,
-  inkClass,
-} from "@/lib/utils/story-style";
+import { glowClass, gradientClasses, inkClass } from "@/lib/utils/story-style";
 import type {
   StoryAlign,
   StoryCard,
@@ -26,16 +22,19 @@ type StoryCanvasProps = {
   reshared?: StoryCard | null;
   resharedUnavailable?: boolean;
   playing?: boolean;
+  stitched?: boolean;
   className?: string;
   children?: ReactNode;
 };
 
 export function StorySurface({
   gradient,
+  stitched = false,
   className,
   children,
 }: {
   gradient: StoryGradient;
+  stitched?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
@@ -52,9 +51,15 @@ export function StorySurface({
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-0 -z-10",
-          glowClasses[gradient],
+          glowClass(gradient),
         )}
       />
+      {stitched ? (
+        <div
+          aria-hidden="true"
+          className="story-stitch pointer-events-none absolute inset-2.5 -z-10 rounded-[18px] md:inset-3"
+        />
+      ) : null}
       {children}
     </div>
   );
@@ -64,7 +69,7 @@ export function ResharedCard({ card }: { card: StoryCard }) {
   return (
     <figure
       className={cn(
-        "relative flex w-[78%] max-w-sm rotate-[-2deg] flex-col gap-3 rounded-[22px] p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.5)] ring-1 ring-black/5",
+        "relative flex w-[78%] max-w-sm rotate-[-2deg] flex-col gap-3 rounded-[20px] p-4 shadow-[0_24px_60px_-22px_rgba(0,0,0,0.45)] ring-1 ring-black/5",
         gradientClasses[card.gradient],
         inkClass(card.gradient),
       )}
@@ -101,11 +106,12 @@ export function StoryCanvas({
   reshared,
   resharedUnavailable = false,
   playing = false,
+  stitched = false,
   className,
   children,
 }: StoryCanvasProps) {
   return (
-    <StorySurface gradient={gradient} className={className}>
+    <StorySurface gradient={gradient} stitched={stitched} className={className}>
       <div className="flex h-full w-full flex-col items-center justify-center gap-7 px-[8cqw]">
         {reshared ? <ResharedCard card={reshared} /> : null}
         {resharedUnavailable ? (

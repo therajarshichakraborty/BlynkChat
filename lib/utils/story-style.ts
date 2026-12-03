@@ -1,51 +1,45 @@
 import type { StoryFont, StoryGradient } from "@/types/story";
 
 export const gradientClasses: Record<StoryGradient, string> = {
-  paper: "bg-[#fbfaf6]",
-  sunset: "bg-linear-to-br from-[#ff7a8a] via-[#ff5e62] to-[#c83e8a]",
-  ocean: "bg-linear-to-br from-[#2fb4ff] via-[#1d6fd1] to-[#12387a]",
-  aurora: "bg-linear-to-br from-[#14a99a] via-[#3a6fd5] to-[#6a3093]",
-  blossom: "bg-linear-to-br from-[#f7aec4] via-[#d4688f] to-[#8e3b72]",
-  ember: "bg-linear-to-br from-[#f7b733] via-[#f26a1b] to-[#c3161c]",
-  forest: "bg-linear-to-br from-[#7cbf8b] via-[#2f7d6d] to-[#134e5e]",
-  midnight: "bg-linear-to-br from-[#3a3d4a] via-[#1f2029] to-[#0b0b0f]",
-  monsoon: "bg-linear-to-br from-[#7b9de0] via-[#3d5a9e] to-[#182848]",
+  paper: "bg-[#f6f1e7]",
+  sunset: "bg-linear-to-b from-[#a8322d] via-[#8a2526] to-[#5c171b]",
+  ocean: "bg-linear-to-b from-[#34467a] via-[#25335c] to-[#161f3a]",
+  aurora: "bg-linear-to-b from-[#4c7a72] via-[#365c57] to-[#213b39]",
+  blossom: "bg-linear-to-b from-[#f7ecdc] via-[#f1dcc0] to-[#e7c29b]",
+  ember: "bg-linear-to-b from-[#bd6544] via-[#9a4a2f] to-[#6b301e]",
+  forest: "bg-linear-to-b from-[#5d6b45] via-[#454f33] to-[#2b3220]",
+  midnight: "bg-linear-to-b from-[#2b2622] via-[#1c1916] to-[#100e0c]",
+  monsoon: "bg-linear-to-b from-[#66737f] via-[#4b5661] to-[#313941]",
 };
 
-export const glowClasses: Record<StoryGradient, string> = {
-  paper:
-    "bg-[radial-gradient(ellipse_90%_55%_at_50%_0%,rgba(255,206,160,0.22),transparent_70%),radial-gradient(ellipse_80%_50%_at_50%_100%,rgba(120,140,255,0.08),transparent_70%)]",
-  sunset: "story-glow",
-  ocean: "story-glow",
-  aurora: "story-glow",
-  blossom: "story-glow",
-  ember: "story-glow",
-  forest: "story-glow",
-  midnight: "story-glow",
-  monsoon: "story-glow",
-};
+const lightSurfaces = new Set<StoryGradient>(["paper", "blossom"]);
+
+export function glowClass(gradient: StoryGradient) {
+  return lightSurfaces.has(gradient) ? "story-glow-paper" : "story-glow";
+}
 
 export function inkClass(gradient: StoryGradient) {
-  return gradient === "paper" ? "story-ink-dark" : "story-ink-light";
+  return lightSurfaces.has(gradient) ? "story-ink-dark" : "story-ink-light";
 }
 
 export const gradientLabels: Record<StoryGradient, string> = {
-  paper: "Paper",
-  sunset: "Sunset",
-  ocean: "Ocean",
-  aurora: "Aurora",
-  blossom: "Blossom",
-  ember: "Ember",
-  forest: "Forest",
-  midnight: "Midnight",
-  monsoon: "Monsoon",
+  paper: "Kagoj",
+  sunset: "Sindoor",
+  ocean: "Neel",
+  aurora: "Ganga",
+  blossom: "Shiuli",
+  ember: "Terracotta",
+  forest: "Shaal",
+  midnight: "Raat",
+  monsoon: "Barsha",
 };
 
 export const fontClasses: Record<StoryFont, string> = {
   clean: "font-sans font-semibold tracking-tight",
-  serif: "font-[Georgia,'Times_New_Roman',serif] italic font-medium",
+  serif:
+    "font-[Georgia,'Noto_Serif_Bengali','Times_New_Roman',serif] font-medium",
   mono: "font-mono font-medium tracking-tight",
-  bold: "font-sans font-black uppercase tracking-tight",
+  bold: "font-sans font-extrabold uppercase tracking-[-0.01em]",
 };
 
 export const fontLabels: Record<StoryFont, string> = {

@@ -33,7 +33,7 @@ export function StoryRing({
         className={cn(
           "absolute inset-0 rounded-full transition-opacity duration-300",
           unseen
-            ? "bg-[conic-gradient(from_200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)]"
+            ? "bg-[conic-gradient(from_210deg,#a8322d,#d9822b,#e9b44c,#bd6544,#8a2526,#a8322d)]"
             : "bg-line-strong",
         )}
       />
