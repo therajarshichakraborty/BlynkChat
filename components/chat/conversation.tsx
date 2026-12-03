@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { markRead } from "@/lib/actions/receipts";
+import { noteRead, setOpenConversation } from "@/lib/read-marks";
 import { useTimeZone } from "@/components/shell/time-zone";
 import { Spinner } from "@/components/ui/spinner";
 import { deliveryStatus } from "@/lib/utils/messages";
@@ -79,6 +80,11 @@ export function Conversation() {
   }, [lastKey, last?.sender?.id, me.id, typists.length]);
 
   useEffect(() => {
+    setOpenConversation(conversation.id);
+    return () => setOpenConversation(null);
+  }, [conversation.id]);
+
+  useEffect(() => {
     const target = topRef.current;
     const container = scrollRef.current;
     if (!target || !container || !state.nextCursor) return;
@@ -99,6 +105,7 @@ export function Conversation() {
     .reverse()
     .find((message) => !message.pending);
   const lastReadableId = lastReadable?.id;
+  const lastReadableAt = lastReadable?.createdAt;
   const lastMarked = useRef<string | null>(null);
 
   useEffect(() => {
@@ -119,16 +126,19 @@ export function Conversation() {
       if (!nearBottom) return;
       const messageId = lastReadableId;
       lastMarked.current = messageId;
+      const readAt = lastReadableAt;
+      if (readAt) noteRead(conversation.id, readAt, null);
       void markRead({ conversationId: conversation.id, messageId })
         .then((result) => {
-          if (!result.ok && lastMarked.current === messageId)
-            lastMarked.current = null;
+          if (result.ok)
+            noteRead(conversation.id, result.data.readAt, result.data.unread);
+          else if (lastMarked.current === messageId) lastMarked.current = null;
         })
         .catch(() => {
           if (lastMarked.current === messageId) lastMarked.current = null;
         });
     }
-    const timer = setTimeout(attempt, 400);
+    const timer = setTimeout(attempt, 120);
     container.addEventListener("scroll", attempt, { passive: true });
     window.addEventListener("focus", attempt);
     document.addEventListener("visibilitychange", attempt);
@@ -138,7 +148,7 @@ export function Conversation() {
       window.removeEventListener("focus", attempt);
       document.removeEventListener("visibilitychange", attempt);
     };
-  }, [conversation.id, lastReadableId]);
+  }, [conversation.id, lastReadableId, lastReadableAt]);
 
   useEffect(() => {
     if (!highlighted) return;

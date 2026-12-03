@@ -13,6 +13,7 @@ import { SearchIcon } from "@/components/icons/search-icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { loadChatList } from "@/lib/actions/chats";
 import { useTypingMap } from "@/lib/hooks/use-typing-map";
+import { readSince, useReadMarks } from "@/lib/read-marks";
 import { knownPresence, useRealtime } from "@/lib/realtime-client";
 import { typingLabel } from "@/lib/utils/typing";
 import { chatListQuery, parseChatFilter } from "@/lib/utils/chat-filters";
@@ -76,13 +77,15 @@ export function ChatList({ initial, meId }: ChatListProps) {
     if (key === defaultKey) setLoaded({ ...initial, key: defaultKey });
   }
 
+  const { readAt } = useReadMarks();
   const typing = useTypingMap();
   const [, setPresenceVersion] = useState(0);
   const current = loaded.key === key;
   const chats = loaded.chats
     .map((chat) => {
       const live = chat.peerId ? knownPresence(chat.peerId) : undefined;
-      const read = chat.id === activeId;
+      const read =
+        chat.id === activeId || readSince(readAt, chat.id, chat.lastActivityAt);
       if (!live && !read) return chat;
       return {
         ...chat,

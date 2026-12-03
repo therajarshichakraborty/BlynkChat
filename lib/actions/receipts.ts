@@ -10,9 +10,14 @@ export async function markRead(input: {
   conversationId: string;
   messageId: string;
 }) {
-  return runAction(markReadSchema, input, (userId, data) =>
-    markReadService(userId, data.conversationId, data.messageId),
-  );
+  return runAction(markReadSchema, input, async (userId, data) => {
+    const result = await markReadService(
+      userId,
+      data.conversationId,
+      data.messageId,
+    );
+    return { ...result, unread: await totalUnread(userId) };
+  });
 }
 
 export async function loadUnreadTotal() {

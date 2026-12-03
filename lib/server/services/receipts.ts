@@ -35,7 +35,7 @@ export async function markRead(
   if (!message || message.conversationId !== conversationId)
     throw notFound("That message could not be found.");
   if (member.lastReadAt && member.lastReadAt >= message.createdAt)
-    return { changed: false };
+    return { changed: false, readAt: member.lastReadAt.toISOString() };
 
   const lastDeliveredAt =
     member.lastDeliveredAt && member.lastDeliveredAt > message.createdAt
@@ -64,7 +64,7 @@ export async function markRead(
       toConversation(conversationId, [userId]),
     );
   }
-  return { changed: true };
+  return { changed: true, readAt: message.createdAt.toISOString() };
 }
 
 async function publishDelivered(
