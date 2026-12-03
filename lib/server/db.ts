@@ -4,7 +4,7 @@ import { PrismaClient } from "@/prisma/generated/client";
 import { env } from "./env";
 
 const globalForDb = globalThis as typeof globalThis & {
-  relayDb?: PrismaClient;
+  relayDb?: { $disconnect: () => Promise<void> };
 };
 
 function createClient() {
@@ -13,7 +13,14 @@ function createClient() {
   });
 }
 
-export const db = globalForDb.relayDb ?? createClient();
+function reuseCurrentClient() {
+  const cached = globalForDb.relayDb;
+  if (cached instanceof PrismaClient) return cached;
+  if (cached) void cached.$disconnect();
+  return createClient();
+}
+
+export const db = reuseCurrentClient();
 
 if (env.NODE_ENV !== "production") {
   globalForDb.relayDb = db;
