@@ -70,6 +70,7 @@ model User {
   blocksReceived     Block[]              @relation("BlocksReceived")
   stories            Story[]
   storyViews         StoryView[]
+  pushSubscriptions  PushSubscription[]
 
   @@map("user")
 }
@@ -529,4 +530,19 @@ model StoryView {
   @@unique([storyId, viewerId])
   @@index([viewerId])
   @@map("story_view")
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("push_subscription")
 }

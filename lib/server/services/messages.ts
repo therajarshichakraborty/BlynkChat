@@ -32,6 +32,7 @@ export type SendMessageInput = {
 export type MessageResult = {
   message: MessageView;
   recipients: string[];
+  created?: boolean;
 };
 
 function historyStart(member: {
@@ -170,7 +171,7 @@ export async function sendMessage(
     },
     toConversation(input.conversationId),
   );
-  return { message: view, recipients };
+  return { message: view, recipients, created: true };
 }
 
 async function ownMessage(userId: string, messageId: string) {

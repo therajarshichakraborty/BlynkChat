@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { runAction } from "@/lib/server/action";
+import { notifyNewMessage } from "@/lib/server/services/push";
 import {
   deleteMessageForEveryone,
   deleteMessageForMe,
@@ -43,6 +45,12 @@ export async function fetchMessage(input: { messageId: string }) {
 export async function sendMessage(input: SendMessageValues) {
   return runAction(sendMessageSchema, input, async (userId, data) => {
     const result = await sendMessageService(userId, data);
+    if (result.created)
+      after(() =>
+        notifyNewMessage(userId, result.message.id).catch((error: unknown) =>
+          console.error("[relay:push]", error),
+        ),
+      );
     return result.message;
   });
 }

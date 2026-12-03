@@ -11,6 +11,12 @@ const envSchema = z.object({
   SOCKET_ALLOWED_ORIGINS: z.string().optional(),
   SOCKET_URL: z.string().optional(),
   NEXT_PUBLIC_SOCKET_URL: z.string().optional(),
+  VAPID_PUBLIC_KEY: z.string().min(80).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(40).optional(),
+  VAPID_SUBJECT: z
+    .string()
+    .regex(/^(mailto:|https:\/\/)/)
+    .optional(),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),

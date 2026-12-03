@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 import { AvatarPicker } from "@/components/settings/avatar-picker";
 import { BlockedList } from "@/components/settings/blocked-list";
+import { NotificationSettings } from "@/components/settings/notification-settings";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { SignOutButton } from "@/components/settings/sign-out-button";
 import { ThemePicker } from "@/components/settings/theme-picker";
+import { getNotificationPreferences } from "@/lib/data/push";
 import { getBlockedPeople, getProfile } from "@/lib/data/users";
 import { requireUser } from "@/lib/server/session";
 import { siteName } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Settings",
-  description: `Manage your ${siteName} profile, theme and blocked people.`,
+  description: `Manage your ${siteName} profile, theme, notifications and blocked people.`,
 };
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const [profile, blocked] = await Promise.all([
+  const [profile, blocked, notifications] = await Promise.all([
     getProfile(user.id),
     getBlockedPeople(user.id),
+    getNotificationPreferences(user.id),
   ]);
 
   return (
@@ -54,6 +57,13 @@ export default async function SettingsPage() {
           description="Pick a theme or follow your system setting."
         >
           <ThemePicker />
+        </SettingsSection>
+        <SettingsSection
+          id="settings-notifications"
+          title="Notifications"
+          description="Choose what you hear about and on which devices."
+        >
+          <NotificationSettings initial={notifications} />
         </SettingsSection>
         <SettingsSection
           id="settings-blocked"

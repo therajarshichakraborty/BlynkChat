@@ -25,6 +25,7 @@ import { ChatListHeader } from "./chat-list-header";
 import { ChatListItem } from "./chat-list-item";
 import { ChatSearch } from "./chat-search";
 import { PeopleResults } from "./people-results";
+import { PushPrompt } from "./push-prompt";
 import { useUnreadTotal } from "@/components/shell/unread-provider";
 
 type ChatListData = {
@@ -200,6 +201,7 @@ export function ChatList({ initial, meId }: ChatListProps) {
         )}
         aria-busy={searching || !current}
       >
+        {query ? null : <PushPrompt />}
         {empty ? (
           <EmptyState
             icon={<SearchIcon size={22} />}
