@@ -71,6 +71,7 @@ model User {
   stories            Story[]
   storyViews         StoryView[]
   pushSubscriptions  PushSubscription[]
+  storyMentions      StoryMention[]
 
   @@map("user")
 }
@@ -279,6 +280,8 @@ model Message {
   starredMessages StarredMessage[]
   pinnedMessages  PinnedMessage[]
   poll            Poll?
+  storyId         String?
+  story           Story?           @relation(fields: [storyId], references: [id], onDelete: SetNull)
 
   @@unique([senderId, clientId])
   @@index([conversationId, createdAt(sort: Desc), id])
@@ -286,6 +289,7 @@ model Message {
   @@index([replyToId])
   @@index([threadRootId])
   @@index([expiresAt])
+  @@index([storyId])
   @@map("message")
 }
 
@@ -445,6 +449,29 @@ enum StoryKind {
   IMAGE
 }
 
+enum StoryGradient {
+  SUNSET
+  OCEAN
+  AURORA
+  BLOSSOM
+  EMBER
+  FOREST
+  MIDNIGHT
+  MONSOON
+}
+
+enum StoryFont {
+  CLEAN
+  SERIF
+  MONO
+  BOLD
+}
+
+enum StoryAlign {
+  LEFT
+  CENTER
+}
+
 model Community {
   id          String              @id @default(cuid())
   slug        String              @unique
@@ -499,33 +526,65 @@ model Block {
 }
 
 model Story {
-  id           String      @id @default(cuid())
-  authorId     String
-  author       User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  kind         StoryKind
-  body         String      @default("")
-  background   Tone        @default(BLUE)
-  attachmentId String?     @unique
-  attachment   Attachment? @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
-  expiresAt    DateTime
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  views        StoryView[]
+  id              String         @id @default(cuid())
+  authorId        String
+  author          User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind            StoryKind
+  body            String         @default("")
+  background      Tone           @default(BLUE)
+  gradient        StoryGradient  @default(SUNSET)
+  font            StoryFont      @default(CLEAN)
+  align           StoryAlign     @default(CENTER)
+  attachmentId    String?        @unique
+  attachment      Attachment?    @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+  allowReplies    Boolean        @default(true)
+  allowResharing  Boolean        @default(true)
+  resharedFromId  String?
+  resharedFrom    Story?         @relation("StoryReshare", fields: [resharedFromId], references: [id], onDelete: SetNull)
+  reshares        Story[]        @relation("StoryReshare")
+  musicTrackId    String?
+  musicTitle      String?
+  musicArtist     String?
+  musicArtworkUrl String?
+  musicPreviewUrl String?
+  musicStartMs    Int            @default(0)
+  expiresAt       DateTime
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  views           StoryView[]
+  mentions        StoryMention[]
+  replies         Message[]
 
   @@index([authorId, createdAt])
   @@index([expiresAt])
+  @@index([resharedFromId])
   @@map("story")
 }
 
-model StoryView {
+model StoryMention {
   id        String   @id @default(cuid())
   storyId   String
   story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
-  viewerId  String
-  viewer    User     @relation(fields: [viewerId], references: [id], onDelete: Cascade)
-  viewedAt  DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([storyId, userId])
+  @@index([userId])
+  @@map("story_mention")
+}
+
+model StoryView {
+  id        String    @id @default(cuid())
+  storyId   String
+  story     Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewerId  String
+  viewer    User      @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  viewedAt  DateTime  @default(now())
+  likedAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@unique([storyId, viewerId])
   @@index([viewerId])
