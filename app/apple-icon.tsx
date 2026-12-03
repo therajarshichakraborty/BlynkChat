@@ -13,11 +13,11 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: logoColours.tile,
+        background: "transparent",
       }}
     >
-      <svg width="132" height="132" viewBox="0 0 24 24">
-        {logoGlyph(logoColours.mark)}
+      <svg width="168" height="168" viewBox="2.6 2.6 19 19">
+        {logoGlyph(logoColours.sindoor)}
       </svg>
     </div>,
     size,

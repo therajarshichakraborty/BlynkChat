@@ -1,26 +1,35 @@
 import Link from "next/link";
 import { siteName } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
-import { logoColours, logoGlyph } from "./logo-glyph";
+import { logoGlyph } from "./logo-glyph";
 
 type LogoMarkProps = {
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
+  tone?: "brand" | "light";
   className?: string;
 };
 
-export function LogoMark({ size = "md", className }: LogoMarkProps) {
-  const pixels = size === "md" ? 22 : 18;
+const markSizes = { sm: "size-8", md: "size-10", lg: "size-16" };
+
+export function LogoMark({
+  size = "md",
+  tone = "brand",
+  className,
+}: LogoMarkProps) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid shrink-0 place-items-center bg-[#a8322d] shadow-sm inset-shadow-[0_1px_0_rgba(255,255,255,0.18)] transition-transform duration-300 ease-spring group-hover/logo:-rotate-6",
-        size === "md" ? "size-10 rounded-[12px]" : "size-8 rounded-[10px]",
+        "relative inline-grid shrink-0 place-items-center transition-transform duration-500 ease-spring group-hover/logo:-rotate-8 group-hover/logo:scale-105",
+        tone === "light"
+          ? "text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.35)]"
+          : "text-[#a8322d] dark:text-[#e0615a]",
+        markSizes[size],
         className,
       )}
     >
-      <svg width={pixels} height={pixels} viewBox="0 0 24 24" fill="none">
-        {logoGlyph(logoColours.mark)}
+      <svg viewBox="2.6 2.6 19 19" fill="none" className="size-full">
+        {logoGlyph("currentColor")}
       </svg>
     </span>
   );

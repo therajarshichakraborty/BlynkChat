@@ -28,14 +28,13 @@ export default function OpenGraphImage() {
             width: 64,
             height: 64,
             borderRadius: 16,
-            background: logoColours.tile,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-            {logoGlyph(logoColours.mark)}
+          <svg width="60" height="60" viewBox="2.6 2.6 19 19" fill="none">
+            {logoGlyph(logoColours.sindoor)}
           </svg>
         </div>
         <div style={{ fontSize: 40, fontWeight: 600 }}>{siteName}</div>

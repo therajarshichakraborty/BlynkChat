@@ -69,7 +69,7 @@ export function AuthPanel({ variant, className }: AuthPanelProps) {
       <span className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(6,12,24,0.35),rgba(6,12,24,0.05)_35%,rgba(6,12,24,0.2)_55%,rgba(6,12,24,0.78))]" />
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-2.5">
-          <LogoMark size="sm" />
+          <LogoMark size="sm" tone="light" />
           <span className="text-lg font-semibold tracking-tight">
             BlynkChat
           </span>
