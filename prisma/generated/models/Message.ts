@@ -39,6 +39,7 @@ export type MessageMinAggregateOutputType = {
   clientId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  storyId: string | null
 }
 
 export type MessageMaxAggregateOutputType = {
@@ -56,6 +57,7 @@ export type MessageMaxAggregateOutputType = {
   clientId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  storyId: string | null
 }
 
 export type MessageCountAggregateOutputType = {
@@ -74,6 +76,7 @@ export type MessageCountAggregateOutputType = {
   clientId: number
   createdAt: number
   updatedAt: number
+  storyId: number
   _all: number
 }
 
@@ -93,6 +96,7 @@ export type MessageMinAggregateInputType = {
   clientId?: true
   createdAt?: true
   updatedAt?: true
+  storyId?: true
 }
 
 export type MessageMaxAggregateInputType = {
@@ -110,6 +114,7 @@ export type MessageMaxAggregateInputType = {
   clientId?: true
   createdAt?: true
   updatedAt?: true
+  storyId?: true
 }
 
 export type MessageCountAggregateInputType = {
@@ -128,6 +133,7 @@ export type MessageCountAggregateInputType = {
   clientId?: true
   createdAt?: true
   updatedAt?: true
+  storyId?: true
   _all?: true
 }
 
@@ -219,6 +225,7 @@ export type MessageGroupByOutputType = {
   clientId: string
   createdAt: Date
   updatedAt: Date
+  storyId: string | null
   _count: MessageCountAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
@@ -258,6 +265,7 @@ export type MessageWhereInput = {
   clientId?: Prisma.StringFilter<"Message"> | string
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  storyId?: Prisma.StringNullableFilter<"Message"> | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   sender?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   replyTo?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
@@ -270,6 +278,7 @@ export type MessageWhereInput = {
   starredMessages?: Prisma.StarredMessageListRelationFilter
   pinnedMessages?: Prisma.PinnedMessageListRelationFilter
   poll?: Prisma.XOR<Prisma.PollNullableScalarRelationFilter, Prisma.PollWhereInput> | null
+  story?: Prisma.XOR<Prisma.StoryNullableScalarRelationFilter, Prisma.StoryWhereInput> | null
 }
 
 export type MessageOrderByWithRelationInput = {
@@ -288,6 +297,7 @@ export type MessageOrderByWithRelationInput = {
   clientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  storyId?: Prisma.SortOrderInput | Prisma.SortOrder
   conversation?: Prisma.ConversationOrderByWithRelationInput
   sender?: Prisma.UserOrderByWithRelationInput
   replyTo?: Prisma.MessageOrderByWithRelationInput
@@ -300,6 +310,7 @@ export type MessageOrderByWithRelationInput = {
   starredMessages?: Prisma.StarredMessageOrderByRelationAggregateInput
   pinnedMessages?: Prisma.PinnedMessageOrderByRelationAggregateInput
   poll?: Prisma.PollOrderByWithRelationInput
+  story?: Prisma.StoryOrderByWithRelationInput
 }
 
 export type MessageWhereUniqueInput = Prisma.AtLeast<{
@@ -322,6 +333,7 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   clientId?: Prisma.StringFilter<"Message"> | string
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  storyId?: Prisma.StringNullableFilter<"Message"> | string | null
   conversation?: Prisma.XOR<Prisma.ConversationScalarRelationFilter, Prisma.ConversationWhereInput>
   sender?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   replyTo?: Prisma.XOR<Prisma.MessageNullableScalarRelationFilter, Prisma.MessageWhereInput> | null
@@ -334,6 +346,7 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   starredMessages?: Prisma.StarredMessageListRelationFilter
   pinnedMessages?: Prisma.PinnedMessageListRelationFilter
   poll?: Prisma.XOR<Prisma.PollNullableScalarRelationFilter, Prisma.PollWhereInput> | null
+  story?: Prisma.XOR<Prisma.StoryNullableScalarRelationFilter, Prisma.StoryWhereInput> | null
 }, "id" | "senderId_clientId">
 
 export type MessageOrderByWithAggregationInput = {
@@ -352,6 +365,7 @@ export type MessageOrderByWithAggregationInput = {
   clientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  storyId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
   _max?: Prisma.MessageMaxOrderByAggregateInput
   _min?: Prisma.MessageMinOrderByAggregateInput
@@ -376,6 +390,7 @@ export type MessageScalarWhereWithAggregatesInput = {
   clientId?: Prisma.StringWithAggregatesFilter<"Message"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
+  storyId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
 }
 
 export type MessageCreateInput = {
@@ -402,6 +417,7 @@ export type MessageCreateInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateInput = {
@@ -420,6 +436,7 @@ export type MessageUncheckedCreateInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -454,6 +471,7 @@ export type MessageUpdateInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateInput = {
@@ -472,6 +490,7 @@ export type MessageUncheckedUpdateInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -498,6 +517,7 @@ export type MessageCreateManyInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
 }
 
 export type MessageUpdateManyMutationInput = {
@@ -530,6 +550,7 @@ export type MessageUncheckedUpdateManyInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MessageListRelationFilter = {
@@ -568,6 +589,7 @@ export type MessageCountOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  storyId?: Prisma.SortOrder
 }
 
 export type MessageMaxOrderByAggregateInput = {
@@ -585,6 +607,7 @@ export type MessageMaxOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  storyId?: Prisma.SortOrder
 }
 
 export type MessageMinOrderByAggregateInput = {
@@ -602,6 +625,7 @@ export type MessageMinOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  storyId?: Prisma.SortOrder
 }
 
 export type MessageScalarRelationFilter = {
@@ -899,6 +923,48 @@ export type MessageUpdateOneRequiredWithoutPollNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MessageUpdateToOneWithWhereWithoutPollInput, Prisma.MessageUpdateWithoutPollInput>, Prisma.MessageUncheckedUpdateWithoutPollInput>
 }
 
+export type MessageCreateNestedManyWithoutStoryInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutStoryInput, Prisma.MessageUncheckedCreateWithoutStoryInput> | Prisma.MessageCreateWithoutStoryInput[] | Prisma.MessageUncheckedCreateWithoutStoryInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutStoryInput | Prisma.MessageCreateOrConnectWithoutStoryInput[]
+  createMany?: Prisma.MessageCreateManyStoryInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUncheckedCreateNestedManyWithoutStoryInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutStoryInput, Prisma.MessageUncheckedCreateWithoutStoryInput> | Prisma.MessageCreateWithoutStoryInput[] | Prisma.MessageUncheckedCreateWithoutStoryInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutStoryInput | Prisma.MessageCreateOrConnectWithoutStoryInput[]
+  createMany?: Prisma.MessageCreateManyStoryInputEnvelope
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+}
+
+export type MessageUpdateManyWithoutStoryNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutStoryInput, Prisma.MessageUncheckedCreateWithoutStoryInput> | Prisma.MessageCreateWithoutStoryInput[] | Prisma.MessageUncheckedCreateWithoutStoryInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutStoryInput | Prisma.MessageCreateOrConnectWithoutStoryInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutStoryInput | Prisma.MessageUpsertWithWhereUniqueWithoutStoryInput[]
+  createMany?: Prisma.MessageCreateManyStoryInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutStoryInput | Prisma.MessageUpdateWithWhereUniqueWithoutStoryInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutStoryInput | Prisma.MessageUpdateManyWithWhereWithoutStoryInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
+export type MessageUncheckedUpdateManyWithoutStoryNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageCreateWithoutStoryInput, Prisma.MessageUncheckedCreateWithoutStoryInput> | Prisma.MessageCreateWithoutStoryInput[] | Prisma.MessageUncheckedCreateWithoutStoryInput[]
+  connectOrCreate?: Prisma.MessageCreateOrConnectWithoutStoryInput | Prisma.MessageCreateOrConnectWithoutStoryInput[]
+  upsert?: Prisma.MessageUpsertWithWhereUniqueWithoutStoryInput | Prisma.MessageUpsertWithWhereUniqueWithoutStoryInput[]
+  createMany?: Prisma.MessageCreateManyStoryInputEnvelope
+  set?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  disconnect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  delete?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  connect?: Prisma.MessageWhereUniqueInput | Prisma.MessageWhereUniqueInput[]
+  update?: Prisma.MessageUpdateWithWhereUniqueWithoutStoryInput | Prisma.MessageUpdateWithWhereUniqueWithoutStoryInput[]
+  updateMany?: Prisma.MessageUpdateManyWithWhereWithoutStoryInput | Prisma.MessageUpdateManyWithWhereWithoutStoryInput[]
+  deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
+}
+
 export type MessageCreateWithoutSenderInput = {
   id?: string
   kind?: $Enums.MessageKind
@@ -922,6 +988,7 @@ export type MessageCreateWithoutSenderInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutSenderInput = {
@@ -939,6 +1006,7 @@ export type MessageUncheckedCreateWithoutSenderInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -994,6 +1062,7 @@ export type MessageScalarWhereInput = {
   clientId?: Prisma.StringFilter<"Message"> | string
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Message"> | Date | string
+  storyId?: Prisma.StringNullableFilter<"Message"> | string | null
 }
 
 export type MessageCreateWithoutConversationInput = {
@@ -1019,6 +1088,7 @@ export type MessageCreateWithoutConversationInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutConversationInput = {
@@ -1036,6 +1106,7 @@ export type MessageUncheckedCreateWithoutConversationInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -1095,6 +1166,7 @@ export type MessageCreateWithoutRepliesInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutRepliesInput = {
@@ -1113,6 +1185,7 @@ export type MessageUncheckedCreateWithoutRepliesInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutMessageInput
@@ -1150,6 +1223,7 @@ export type MessageCreateWithoutReplyToInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutReplyToInput = {
@@ -1167,6 +1241,7 @@ export type MessageUncheckedCreateWithoutReplyToInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -1210,6 +1285,7 @@ export type MessageCreateWithoutThreadRepliesInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutThreadRepliesInput = {
@@ -1228,6 +1304,7 @@ export type MessageUncheckedCreateWithoutThreadRepliesInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutMessageInput
@@ -1265,6 +1342,7 @@ export type MessageCreateWithoutThreadRootInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutThreadRootInput = {
@@ -1282,6 +1360,7 @@ export type MessageUncheckedCreateWithoutThreadRootInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -1336,6 +1415,7 @@ export type MessageUpdateWithoutRepliesInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutRepliesInput = {
@@ -1354,6 +1434,7 @@ export type MessageUncheckedUpdateWithoutRepliesInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutMessageNestedInput
@@ -1413,6 +1494,7 @@ export type MessageUpdateWithoutThreadRepliesInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutThreadRepliesInput = {
@@ -1431,6 +1513,7 @@ export type MessageUncheckedUpdateWithoutThreadRepliesInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutMessageNestedInput
@@ -1479,6 +1562,7 @@ export type MessageCreateWithoutHiddenForInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutHiddenForInput = {
@@ -1497,6 +1581,7 @@ export type MessageUncheckedCreateWithoutHiddenForInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutMessageInput
@@ -1545,6 +1630,7 @@ export type MessageUpdateWithoutHiddenForInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutHiddenForInput = {
@@ -1563,6 +1649,7 @@ export type MessageUncheckedUpdateWithoutHiddenForInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutMessageNestedInput
@@ -1595,6 +1682,7 @@ export type MessageCreateWithoutAttachmentsInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutAttachmentsInput = {
@@ -1613,6 +1701,7 @@ export type MessageUncheckedCreateWithoutAttachmentsInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -1661,6 +1750,7 @@ export type MessageUpdateWithoutAttachmentsInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutAttachmentsInput = {
@@ -1679,6 +1769,7 @@ export type MessageUncheckedUpdateWithoutAttachmentsInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -1711,6 +1802,7 @@ export type MessageCreateWithoutReactionsInput = {
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutReactionsInput = {
@@ -1729,6 +1821,7 @@ export type MessageUncheckedCreateWithoutReactionsInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -1777,6 +1870,7 @@ export type MessageUpdateWithoutReactionsInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutReactionsInput = {
@@ -1795,6 +1889,7 @@ export type MessageUncheckedUpdateWithoutReactionsInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -1827,6 +1922,7 @@ export type MessageCreateWithoutStarredMessagesInput = {
   reactions?: Prisma.ReactionCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutStarredMessagesInput = {
@@ -1845,6 +1941,7 @@ export type MessageUncheckedCreateWithoutStarredMessagesInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -1893,6 +1990,7 @@ export type MessageUpdateWithoutStarredMessagesInput = {
   reactions?: Prisma.ReactionUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutStarredMessagesInput = {
@@ -1911,6 +2009,7 @@ export type MessageUncheckedUpdateWithoutStarredMessagesInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -1943,6 +2042,7 @@ export type MessageCreateWithoutPinnedMessagesInput = {
   reactions?: Prisma.ReactionCreateNestedManyWithoutMessageInput
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutPinnedMessagesInput = {
@@ -1961,6 +2061,7 @@ export type MessageUncheckedCreateWithoutPinnedMessagesInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -2009,6 +2110,7 @@ export type MessageUpdateWithoutPinnedMessagesInput = {
   reactions?: Prisma.ReactionUpdateManyWithoutMessageNestedInput
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutPinnedMessagesInput = {
@@ -2027,6 +2129,7 @@ export type MessageUncheckedUpdateWithoutPinnedMessagesInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -2059,6 +2162,7 @@ export type MessageCreateWithoutPollInput = {
   reactions?: Prisma.ReactionCreateNestedManyWithoutMessageInput
   starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
   pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
+  story?: Prisma.StoryCreateNestedOneWithoutRepliesInput
 }
 
 export type MessageUncheckedCreateWithoutPollInput = {
@@ -2077,6 +2181,7 @@ export type MessageUncheckedCreateWithoutPollInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
   replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
   threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
   hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
@@ -2125,6 +2230,7 @@ export type MessageUpdateWithoutPollInput = {
   reactions?: Prisma.ReactionUpdateManyWithoutMessageNestedInput
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutPollInput = {
@@ -2143,6 +2249,7 @@ export type MessageUncheckedUpdateWithoutPollInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -2150,6 +2257,84 @@ export type MessageUncheckedUpdateWithoutPollInput = {
   reactions?: Prisma.ReactionUncheckedUpdateManyWithoutMessageNestedInput
   starredMessages?: Prisma.StarredMessageUncheckedUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUncheckedUpdateManyWithoutMessageNestedInput
+}
+
+export type MessageCreateWithoutStoryInput = {
+  id?: string
+  kind?: $Enums.MessageKind
+  body?: string
+  systemData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwarded?: boolean
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  clientId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
+  sender?: Prisma.UserCreateNestedOneWithoutMessagesInput
+  replyTo?: Prisma.MessageCreateNestedOneWithoutRepliesInput
+  replies?: Prisma.MessageCreateNestedManyWithoutReplyToInput
+  threadRoot?: Prisma.MessageCreateNestedOneWithoutThreadRepliesInput
+  threadReplies?: Prisma.MessageCreateNestedManyWithoutThreadRootInput
+  hiddenFor?: Prisma.MessageHiddenCreateNestedManyWithoutMessageInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ReactionCreateNestedManyWithoutMessageInput
+  starredMessages?: Prisma.StarredMessageCreateNestedManyWithoutMessageInput
+  pinnedMessages?: Prisma.PinnedMessageCreateNestedManyWithoutMessageInput
+  poll?: Prisma.PollCreateNestedOneWithoutMessageInput
+}
+
+export type MessageUncheckedCreateWithoutStoryInput = {
+  id?: string
+  conversationId: string
+  senderId?: string | null
+  kind?: $Enums.MessageKind
+  body?: string
+  systemData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  replyToId?: string | null
+  threadRootId?: string | null
+  forwarded?: boolean
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  clientId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutReplyToInput
+  threadReplies?: Prisma.MessageUncheckedCreateNestedManyWithoutThreadRootInput
+  hiddenFor?: Prisma.MessageHiddenUncheckedCreateNestedManyWithoutMessageInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutMessageInput
+  reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutMessageInput
+  starredMessages?: Prisma.StarredMessageUncheckedCreateNestedManyWithoutMessageInput
+  pinnedMessages?: Prisma.PinnedMessageUncheckedCreateNestedManyWithoutMessageInput
+  poll?: Prisma.PollUncheckedCreateNestedOneWithoutMessageInput
+}
+
+export type MessageCreateOrConnectWithoutStoryInput = {
+  where: Prisma.MessageWhereUniqueInput
+  create: Prisma.XOR<Prisma.MessageCreateWithoutStoryInput, Prisma.MessageUncheckedCreateWithoutStoryInput>
+}
+
+export type MessageCreateManyStoryInputEnvelope = {
+  data: Prisma.MessageCreateManyStoryInput | Prisma.MessageCreateManyStoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type MessageUpsertWithWhereUniqueWithoutStoryInput = {
+  where: Prisma.MessageWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageUpdateWithoutStoryInput, Prisma.MessageUncheckedUpdateWithoutStoryInput>
+  create: Prisma.XOR<Prisma.MessageCreateWithoutStoryInput, Prisma.MessageUncheckedCreateWithoutStoryInput>
+}
+
+export type MessageUpdateWithWhereUniqueWithoutStoryInput = {
+  where: Prisma.MessageWhereUniqueInput
+  data: Prisma.XOR<Prisma.MessageUpdateWithoutStoryInput, Prisma.MessageUncheckedUpdateWithoutStoryInput>
+}
+
+export type MessageUpdateManyWithWhereWithoutStoryInput = {
+  where: Prisma.MessageScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageUpdateManyMutationInput, Prisma.MessageUncheckedUpdateManyWithoutStoryInput>
 }
 
 export type MessageCreateManySenderInput = {
@@ -2167,6 +2352,7 @@ export type MessageCreateManySenderInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
 }
 
 export type MessageUpdateWithoutSenderInput = {
@@ -2192,6 +2378,7 @@ export type MessageUpdateWithoutSenderInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutSenderInput = {
@@ -2209,6 +2396,7 @@ export type MessageUncheckedUpdateWithoutSenderInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -2234,6 +2422,7 @@ export type MessageUncheckedUpdateManyWithoutSenderInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MessageCreateManyConversationInput = {
@@ -2251,6 +2440,7 @@ export type MessageCreateManyConversationInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
 }
 
 export type MessageUpdateWithoutConversationInput = {
@@ -2276,6 +2466,7 @@ export type MessageUpdateWithoutConversationInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutConversationInput = {
@@ -2293,6 +2484,7 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -2318,6 +2510,7 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MessageCreateManyReplyToInput = {
@@ -2335,6 +2528,7 @@ export type MessageCreateManyReplyToInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
 }
 
 export type MessageCreateManyThreadRootInput = {
@@ -2352,6 +2546,7 @@ export type MessageCreateManyThreadRootInput = {
   clientId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  storyId?: string | null
 }
 
 export type MessageUpdateWithoutReplyToInput = {
@@ -2377,6 +2572,7 @@ export type MessageUpdateWithoutReplyToInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutReplyToInput = {
@@ -2394,6 +2590,7 @@ export type MessageUncheckedUpdateWithoutReplyToInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -2419,6 +2616,7 @@ export type MessageUncheckedUpdateManyWithoutReplyToInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MessageUpdateWithoutThreadRootInput = {
@@ -2444,6 +2642,7 @@ export type MessageUpdateWithoutThreadRootInput = {
   starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
   pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
   poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+  story?: Prisma.StoryUpdateOneWithoutRepliesNestedInput
 }
 
 export type MessageUncheckedUpdateWithoutThreadRootInput = {
@@ -2461,6 +2660,7 @@ export type MessageUncheckedUpdateWithoutThreadRootInput = {
   clientId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
   threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
   hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
@@ -2479,6 +2679,95 @@ export type MessageUncheckedUpdateManyWithoutThreadRootInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   systemData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   replyToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  forwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clientId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  storyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type MessageCreateManyStoryInput = {
+  id?: string
+  conversationId: string
+  senderId?: string | null
+  kind?: $Enums.MessageKind
+  body?: string
+  systemData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  replyToId?: string | null
+  threadRootId?: string | null
+  forwarded?: boolean
+  editedAt?: Date | string | null
+  deletedAt?: Date | string | null
+  expiresAt?: Date | string | null
+  clientId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type MessageUpdateWithoutStoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  systemData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  forwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clientId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
+  sender?: Prisma.UserUpdateOneWithoutMessagesNestedInput
+  replyTo?: Prisma.MessageUpdateOneWithoutRepliesNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutReplyToNestedInput
+  threadRoot?: Prisma.MessageUpdateOneWithoutThreadRepliesNestedInput
+  threadReplies?: Prisma.MessageUpdateManyWithoutThreadRootNestedInput
+  hiddenFor?: Prisma.MessageHiddenUpdateManyWithoutMessageNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ReactionUpdateManyWithoutMessageNestedInput
+  starredMessages?: Prisma.StarredMessageUpdateManyWithoutMessageNestedInput
+  pinnedMessages?: Prisma.PinnedMessageUpdateManyWithoutMessageNestedInput
+  poll?: Prisma.PollUpdateOneWithoutMessageNestedInput
+}
+
+export type MessageUncheckedUpdateWithoutStoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  systemData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  replyToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadRootId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  forwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  clientId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutReplyToNestedInput
+  threadReplies?: Prisma.MessageUncheckedUpdateManyWithoutThreadRootNestedInput
+  hiddenFor?: Prisma.MessageHiddenUncheckedUpdateManyWithoutMessageNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutMessageNestedInput
+  reactions?: Prisma.ReactionUncheckedUpdateManyWithoutMessageNestedInput
+  starredMessages?: Prisma.StarredMessageUncheckedUpdateManyWithoutMessageNestedInput
+  pinnedMessages?: Prisma.PinnedMessageUncheckedUpdateManyWithoutMessageNestedInput
+  poll?: Prisma.PollUncheckedUpdateOneWithoutMessageNestedInput
+}
+
+export type MessageUncheckedUpdateManyWithoutStoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  conversationId?: Prisma.StringFieldUpdateOperationsInput | string
+  senderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumMessageKindFieldUpdateOperationsInput | $Enums.MessageKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  systemData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  replyToId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadRootId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   forwarded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   editedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2589,6 +2878,7 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   clientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  storyId?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
   replyTo?: boolean | Prisma.Message$replyToArgs<ExtArgs>
@@ -2601,6 +2891,7 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   starredMessages?: boolean | Prisma.Message$starredMessagesArgs<ExtArgs>
   pinnedMessages?: boolean | Prisma.Message$pinnedMessagesArgs<ExtArgs>
   poll?: boolean | Prisma.Message$pollArgs<ExtArgs>
+  story?: boolean | Prisma.Message$storyArgs<ExtArgs>
   _count?: boolean | Prisma.MessageCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
@@ -2620,10 +2911,12 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   clientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  storyId?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
   replyTo?: boolean | Prisma.Message$replyToArgs<ExtArgs>
   threadRoot?: boolean | Prisma.Message$threadRootArgs<ExtArgs>
+  story?: boolean | Prisma.Message$storyArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -2642,10 +2935,12 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   clientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  storyId?: boolean
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
   replyTo?: boolean | Prisma.Message$replyToArgs<ExtArgs>
   threadRoot?: boolean | Prisma.Message$threadRootArgs<ExtArgs>
+  story?: boolean | Prisma.Message$storyArgs<ExtArgs>
 }, ExtArgs["result"]["message"]>
 
 export type MessageSelectScalar = {
@@ -2664,9 +2959,10 @@ export type MessageSelectScalar = {
   clientId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  storyId?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderId" | "kind" | "body" | "systemData" | "replyToId" | "threadRootId" | "forwarded" | "editedAt" | "deletedAt" | "expiresAt" | "clientId" | "createdAt" | "updatedAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "conversationId" | "senderId" | "kind" | "body" | "systemData" | "replyToId" | "threadRootId" | "forwarded" | "editedAt" | "deletedAt" | "expiresAt" | "clientId" | "createdAt" | "updatedAt" | "storyId", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
@@ -2680,6 +2976,7 @@ export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   starredMessages?: boolean | Prisma.Message$starredMessagesArgs<ExtArgs>
   pinnedMessages?: boolean | Prisma.Message$pinnedMessagesArgs<ExtArgs>
   poll?: boolean | Prisma.Message$pollArgs<ExtArgs>
+  story?: boolean | Prisma.Message$storyArgs<ExtArgs>
   _count?: boolean | Prisma.MessageCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2687,12 +2984,14 @@ export type MessageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
   replyTo?: boolean | Prisma.Message$replyToArgs<ExtArgs>
   threadRoot?: boolean | Prisma.Message$threadRootArgs<ExtArgs>
+  story?: boolean | Prisma.Message$storyArgs<ExtArgs>
 }
 export type MessageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
   sender?: boolean | Prisma.Message$senderArgs<ExtArgs>
   replyTo?: boolean | Prisma.Message$replyToArgs<ExtArgs>
   threadRoot?: boolean | Prisma.Message$threadRootArgs<ExtArgs>
+  story?: boolean | Prisma.Message$storyArgs<ExtArgs>
 }
 
 export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2710,6 +3009,7 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     starredMessages: Prisma.$StarredMessagePayload<ExtArgs>[]
     pinnedMessages: Prisma.$PinnedMessagePayload<ExtArgs>[]
     poll: Prisma.$PollPayload<ExtArgs> | null
+    story: Prisma.$StoryPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2727,6 +3027,7 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     clientId: string
     createdAt: Date
     updatedAt: Date
+    storyId: string | null
   }, ExtArgs["result"]["message"]>
   composites: {}
 }
@@ -3133,6 +3434,7 @@ export interface Prisma__MessageClient<T, Null = never, ExtArgs extends runtime.
   starredMessages<T extends Prisma.Message$starredMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$starredMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StarredMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pinnedMessages<T extends Prisma.Message$pinnedMessagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$pinnedMessagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PinnedMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   poll<T extends Prisma.Message$pollArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$pollArgs<ExtArgs>>): Prisma.Prisma__PollClient<runtime.Types.Result.GetResult<Prisma.$PollPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  story<T extends Prisma.Message$storyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Message$storyArgs<ExtArgs>>): Prisma.Prisma__StoryClient<runtime.Types.Result.GetResult<Prisma.$StoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3177,6 +3479,7 @@ export interface MessageFieldRefs {
   readonly clientId: Prisma.FieldRef<"Message", 'String'>
   readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Message", 'DateTime'>
+  readonly storyId: Prisma.FieldRef<"Message", 'String'>
 }
     
 
@@ -3819,6 +4122,25 @@ export type Message$pollArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   include?: Prisma.PollInclude<ExtArgs> | null
   where?: Prisma.PollWhereInput
+}
+
+/**
+ * Message.story
+ */
+export type Message$storyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Story
+   */
+  select?: Prisma.StorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Story
+   */
+  omit?: Prisma.StoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoryInclude<ExtArgs> | null
+  where?: Prisma.StoryWhereInput
 }
 
 /**

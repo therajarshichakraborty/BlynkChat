@@ -130,3 +130,36 @@ export const StoryKind = {
 } as const
 
 export type StoryKind = (typeof StoryKind)[keyof typeof StoryKind]
+
+
+export const StoryGradient = {
+  PAPER: 'PAPER',
+  SUNSET: 'SUNSET',
+  OCEAN: 'OCEAN',
+  AURORA: 'AURORA',
+  BLOSSOM: 'BLOSSOM',
+  EMBER: 'EMBER',
+  FOREST: 'FOREST',
+  MIDNIGHT: 'MIDNIGHT',
+  MONSOON: 'MONSOON'
+} as const
+
+export type StoryGradient = (typeof StoryGradient)[keyof typeof StoryGradient]
+
+
+export const StoryFont = {
+  CLEAN: 'CLEAN',
+  SERIF: 'SERIF',
+  MONO: 'MONO',
+  BOLD: 'BOLD'
+} as const
+
+export type StoryFont = (typeof StoryFont)[keyof typeof StoryFont]
+
+
+export const StoryAlign = {
+  LEFT: 'LEFT',
+  CENTER: 'CENTER'
+} as const
+
+export type StoryAlign = (typeof StoryAlign)[keyof typeof StoryAlign]

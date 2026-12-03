@@ -29,6 +29,7 @@ export type StoryViewMinAggregateOutputType = {
   storyId: string | null
   viewerId: string | null
   viewedAt: Date | null
+  likedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,6 +39,7 @@ export type StoryViewMaxAggregateOutputType = {
   storyId: string | null
   viewerId: string | null
   viewedAt: Date | null
+  likedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +49,7 @@ export type StoryViewCountAggregateOutputType = {
   storyId: number
   viewerId: number
   viewedAt: number
+  likedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -58,6 +61,7 @@ export type StoryViewMinAggregateInputType = {
   storyId?: true
   viewerId?: true
   viewedAt?: true
+  likedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +71,7 @@ export type StoryViewMaxAggregateInputType = {
   storyId?: true
   viewerId?: true
   viewedAt?: true
+  likedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,6 +81,7 @@ export type StoryViewCountAggregateInputType = {
   storyId?: true
   viewerId?: true
   viewedAt?: true
+  likedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -158,6 +164,7 @@ export type StoryViewGroupByOutputType = {
   storyId: string
   viewerId: string
   viewedAt: Date
+  likedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: StoryViewCountAggregateOutputType | null
@@ -188,6 +195,7 @@ export type StoryViewWhereInput = {
   storyId?: Prisma.StringFilter<"StoryView"> | string
   viewerId?: Prisma.StringFilter<"StoryView"> | string
   viewedAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
+  likedAt?: Prisma.DateTimeNullableFilter<"StoryView"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
   story?: Prisma.XOR<Prisma.StoryScalarRelationFilter, Prisma.StoryWhereInput>
@@ -199,6 +207,7 @@ export type StoryViewOrderByWithRelationInput = {
   storyId?: Prisma.SortOrder
   viewerId?: Prisma.SortOrder
   viewedAt?: Prisma.SortOrder
+  likedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   story?: Prisma.StoryOrderByWithRelationInput
@@ -214,6 +223,7 @@ export type StoryViewWhereUniqueInput = Prisma.AtLeast<{
   storyId?: Prisma.StringFilter<"StoryView"> | string
   viewerId?: Prisma.StringFilter<"StoryView"> | string
   viewedAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
+  likedAt?: Prisma.DateTimeNullableFilter<"StoryView"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
   story?: Prisma.XOR<Prisma.StoryScalarRelationFilter, Prisma.StoryWhereInput>
@@ -225,6 +235,7 @@ export type StoryViewOrderByWithAggregationInput = {
   storyId?: Prisma.SortOrder
   viewerId?: Prisma.SortOrder
   viewedAt?: Prisma.SortOrder
+  likedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StoryViewCountOrderByAggregateInput
@@ -240,6 +251,7 @@ export type StoryViewScalarWhereWithAggregatesInput = {
   storyId?: Prisma.StringWithAggregatesFilter<"StoryView"> | string
   viewerId?: Prisma.StringWithAggregatesFilter<"StoryView"> | string
   viewedAt?: Prisma.DateTimeWithAggregatesFilter<"StoryView"> | Date | string
+  likedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StoryView"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StoryView"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StoryView"> | Date | string
 }
@@ -247,6 +259,7 @@ export type StoryViewScalarWhereWithAggregatesInput = {
 export type StoryViewCreateInput = {
   id?: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   story: Prisma.StoryCreateNestedOneWithoutViewsInput
@@ -258,6 +271,7 @@ export type StoryViewUncheckedCreateInput = {
   storyId: string
   viewerId: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -265,6 +279,7 @@ export type StoryViewUncheckedCreateInput = {
 export type StoryViewUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   story?: Prisma.StoryUpdateOneRequiredWithoutViewsNestedInput
@@ -276,6 +291,7 @@ export type StoryViewUncheckedUpdateInput = {
   storyId?: Prisma.StringFieldUpdateOperationsInput | string
   viewerId?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -285,6 +301,7 @@ export type StoryViewCreateManyInput = {
   storyId: string
   viewerId: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -292,6 +309,7 @@ export type StoryViewCreateManyInput = {
 export type StoryViewUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -301,6 +319,7 @@ export type StoryViewUncheckedUpdateManyInput = {
   storyId?: Prisma.StringFieldUpdateOperationsInput | string
   viewerId?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -325,6 +344,7 @@ export type StoryViewCountOrderByAggregateInput = {
   storyId?: Prisma.SortOrder
   viewerId?: Prisma.SortOrder
   viewedAt?: Prisma.SortOrder
+  likedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -334,6 +354,7 @@ export type StoryViewMaxOrderByAggregateInput = {
   storyId?: Prisma.SortOrder
   viewerId?: Prisma.SortOrder
   viewedAt?: Prisma.SortOrder
+  likedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -343,6 +364,7 @@ export type StoryViewMinOrderByAggregateInput = {
   storyId?: Prisma.SortOrder
   viewerId?: Prisma.SortOrder
   viewedAt?: Prisma.SortOrder
+  likedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -434,6 +456,7 @@ export type StoryViewUncheckedUpdateManyWithoutStoryNestedInput = {
 export type StoryViewCreateWithoutViewerInput = {
   id?: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   story: Prisma.StoryCreateNestedOneWithoutViewsInput
@@ -443,6 +466,7 @@ export type StoryViewUncheckedCreateWithoutViewerInput = {
   id?: string
   storyId: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -481,6 +505,7 @@ export type StoryViewScalarWhereInput = {
   storyId?: Prisma.StringFilter<"StoryView"> | string
   viewerId?: Prisma.StringFilter<"StoryView"> | string
   viewedAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
+  likedAt?: Prisma.DateTimeNullableFilter<"StoryView"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StoryView"> | Date | string
 }
@@ -488,6 +513,7 @@ export type StoryViewScalarWhereInput = {
 export type StoryViewCreateWithoutStoryInput = {
   id?: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   viewer: Prisma.UserCreateNestedOneWithoutStoryViewsInput
@@ -497,6 +523,7 @@ export type StoryViewUncheckedCreateWithoutStoryInput = {
   id?: string
   viewerId: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -531,6 +558,7 @@ export type StoryViewCreateManyViewerInput = {
   id?: string
   storyId: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -538,6 +566,7 @@ export type StoryViewCreateManyViewerInput = {
 export type StoryViewUpdateWithoutViewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   story?: Prisma.StoryUpdateOneRequiredWithoutViewsNestedInput
@@ -547,6 +576,7 @@ export type StoryViewUncheckedUpdateWithoutViewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   storyId?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -555,6 +585,7 @@ export type StoryViewUncheckedUpdateManyWithoutViewerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   storyId?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -563,6 +594,7 @@ export type StoryViewCreateManyStoryInput = {
   id?: string
   viewerId: string
   viewedAt?: Date | string
+  likedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -570,6 +602,7 @@ export type StoryViewCreateManyStoryInput = {
 export type StoryViewUpdateWithoutStoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   viewer?: Prisma.UserUpdateOneRequiredWithoutStoryViewsNestedInput
@@ -579,6 +612,7 @@ export type StoryViewUncheckedUpdateWithoutStoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   viewerId?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -587,6 +621,7 @@ export type StoryViewUncheckedUpdateManyWithoutStoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   viewerId?: Prisma.StringFieldUpdateOperationsInput | string
   viewedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -598,6 +633,7 @@ export type StoryViewSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   storyId?: boolean
   viewerId?: boolean
   viewedAt?: boolean
+  likedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   story?: boolean | Prisma.StoryDefaultArgs<ExtArgs>
@@ -609,6 +645,7 @@ export type StoryViewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   storyId?: boolean
   viewerId?: boolean
   viewedAt?: boolean
+  likedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   story?: boolean | Prisma.StoryDefaultArgs<ExtArgs>
@@ -620,6 +657,7 @@ export type StoryViewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   storyId?: boolean
   viewerId?: boolean
   viewedAt?: boolean
+  likedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   story?: boolean | Prisma.StoryDefaultArgs<ExtArgs>
@@ -631,11 +669,12 @@ export type StoryViewSelectScalar = {
   storyId?: boolean
   viewerId?: boolean
   viewedAt?: boolean
+  likedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StoryViewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "storyId" | "viewerId" | "viewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["storyView"]>
+export type StoryViewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "storyId" | "viewerId" | "viewedAt" | "likedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["storyView"]>
 export type StoryViewInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   story?: boolean | Prisma.StoryDefaultArgs<ExtArgs>
   viewer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -660,6 +699,7 @@ export type $StoryViewPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     storyId: string
     viewerId: string
     viewedAt: Date
+    likedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["storyView"]>
@@ -1091,6 +1131,7 @@ export interface StoryViewFieldRefs {
   readonly storyId: Prisma.FieldRef<"StoryView", 'String'>
   readonly viewerId: Prisma.FieldRef<"StoryView", 'String'>
   readonly viewedAt: Prisma.FieldRef<"StoryView", 'DateTime'>
+  readonly likedAt: Prisma.FieldRef<"StoryView", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"StoryView", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"StoryView", 'DateTime'>
 }

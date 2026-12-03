@@ -20,8 +20,20 @@ export type StoryModel = runtime.Types.Result.DefaultSelection<Prisma.$StoryPayl
 
 export type AggregateStory = {
   _count: StoryCountAggregateOutputType | null
+  _avg: StoryAvgAggregateOutputType | null
+  _sum: StorySumAggregateOutputType | null
   _min: StoryMinAggregateOutputType | null
   _max: StoryMaxAggregateOutputType | null
+}
+
+export type StoryAvgAggregateOutputType = {
+  musicStartMs: number | null
+  musicClipMs: number | null
+}
+
+export type StorySumAggregateOutputType = {
+  musicStartMs: number | null
+  musicClipMs: number | null
 }
 
 export type StoryMinAggregateOutputType = {
@@ -30,7 +42,20 @@ export type StoryMinAggregateOutputType = {
   kind: $Enums.StoryKind | null
   body: string | null
   background: $Enums.Tone | null
+  gradient: $Enums.StoryGradient | null
+  font: $Enums.StoryFont | null
+  align: $Enums.StoryAlign | null
   attachmentId: string | null
+  allowReplies: boolean | null
+  allowResharing: boolean | null
+  resharedFromId: string | null
+  musicTrackId: string | null
+  musicTitle: string | null
+  musicArtist: string | null
+  musicArtworkUrl: string | null
+  musicPreviewUrl: string | null
+  musicStartMs: number | null
+  musicClipMs: number | null
   expiresAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -42,7 +67,20 @@ export type StoryMaxAggregateOutputType = {
   kind: $Enums.StoryKind | null
   body: string | null
   background: $Enums.Tone | null
+  gradient: $Enums.StoryGradient | null
+  font: $Enums.StoryFont | null
+  align: $Enums.StoryAlign | null
   attachmentId: string | null
+  allowReplies: boolean | null
+  allowResharing: boolean | null
+  resharedFromId: string | null
+  musicTrackId: string | null
+  musicTitle: string | null
+  musicArtist: string | null
+  musicArtworkUrl: string | null
+  musicPreviewUrl: string | null
+  musicStartMs: number | null
+  musicClipMs: number | null
   expiresAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -54,7 +92,20 @@ export type StoryCountAggregateOutputType = {
   kind: number
   body: number
   background: number
+  gradient: number
+  font: number
+  align: number
   attachmentId: number
+  allowReplies: number
+  allowResharing: number
+  resharedFromId: number
+  musicTrackId: number
+  musicTitle: number
+  musicArtist: number
+  musicArtworkUrl: number
+  musicPreviewUrl: number
+  musicStartMs: number
+  musicClipMs: number
   expiresAt: number
   createdAt: number
   updatedAt: number
@@ -62,13 +113,36 @@ export type StoryCountAggregateOutputType = {
 }
 
 
+export type StoryAvgAggregateInputType = {
+  musicStartMs?: true
+  musicClipMs?: true
+}
+
+export type StorySumAggregateInputType = {
+  musicStartMs?: true
+  musicClipMs?: true
+}
+
 export type StoryMinAggregateInputType = {
   id?: true
   authorId?: true
   kind?: true
   body?: true
   background?: true
+  gradient?: true
+  font?: true
+  align?: true
   attachmentId?: true
+  allowReplies?: true
+  allowResharing?: true
+  resharedFromId?: true
+  musicTrackId?: true
+  musicTitle?: true
+  musicArtist?: true
+  musicArtworkUrl?: true
+  musicPreviewUrl?: true
+  musicStartMs?: true
+  musicClipMs?: true
   expiresAt?: true
   createdAt?: true
   updatedAt?: true
@@ -80,7 +154,20 @@ export type StoryMaxAggregateInputType = {
   kind?: true
   body?: true
   background?: true
+  gradient?: true
+  font?: true
+  align?: true
   attachmentId?: true
+  allowReplies?: true
+  allowResharing?: true
+  resharedFromId?: true
+  musicTrackId?: true
+  musicTitle?: true
+  musicArtist?: true
+  musicArtworkUrl?: true
+  musicPreviewUrl?: true
+  musicStartMs?: true
+  musicClipMs?: true
   expiresAt?: true
   createdAt?: true
   updatedAt?: true
@@ -92,7 +179,20 @@ export type StoryCountAggregateInputType = {
   kind?: true
   body?: true
   background?: true
+  gradient?: true
+  font?: true
+  align?: true
   attachmentId?: true
+  allowReplies?: true
+  allowResharing?: true
+  resharedFromId?: true
+  musicTrackId?: true
+  musicTitle?: true
+  musicArtist?: true
+  musicArtworkUrl?: true
+  musicPreviewUrl?: true
+  musicStartMs?: true
+  musicClipMs?: true
   expiresAt?: true
   createdAt?: true
   updatedAt?: true
@@ -137,6 +237,18 @@ export type StoryAggregateArgs<ExtArgs extends runtime.Types.Extensions.Internal
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: StoryAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: StorySumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: StoryMinAggregateInputType
@@ -167,6 +279,8 @@ export type StoryGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   _count?: StoryCountAggregateInputType | true
+  _avg?: StoryAvgAggregateInputType
+  _sum?: StorySumAggregateInputType
   _min?: StoryMinAggregateInputType
   _max?: StoryMaxAggregateInputType
 }
@@ -177,11 +291,26 @@ export type StoryGroupByOutputType = {
   kind: $Enums.StoryKind
   body: string
   background: $Enums.Tone
+  gradient: $Enums.StoryGradient
+  font: $Enums.StoryFont
+  align: $Enums.StoryAlign
   attachmentId: string | null
+  allowReplies: boolean
+  allowResharing: boolean
+  resharedFromId: string | null
+  musicTrackId: string | null
+  musicTitle: string | null
+  musicArtist: string | null
+  musicArtworkUrl: string | null
+  musicPreviewUrl: string | null
+  musicStartMs: number
+  musicClipMs: number
   expiresAt: Date
   createdAt: Date
   updatedAt: Date
   _count: StoryCountAggregateOutputType | null
+  _avg: StoryAvgAggregateOutputType | null
+  _sum: StorySumAggregateOutputType | null
   _min: StoryMinAggregateOutputType | null
   _max: StoryMaxAggregateOutputType | null
 }
@@ -210,13 +339,30 @@ export type StoryWhereInput = {
   kind?: Prisma.EnumStoryKindFilter<"Story"> | $Enums.StoryKind
   body?: Prisma.StringFilter<"Story"> | string
   background?: Prisma.EnumToneFilter<"Story"> | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFilter<"Story"> | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFilter<"Story"> | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFilter<"Story"> | $Enums.StoryAlign
   attachmentId?: Prisma.StringNullableFilter<"Story"> | string | null
+  allowReplies?: Prisma.BoolFilter<"Story"> | boolean
+  allowResharing?: Prisma.BoolFilter<"Story"> | boolean
+  resharedFromId?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicTrackId?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicTitle?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicArtist?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicArtworkUrl?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicPreviewUrl?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicStartMs?: Prisma.IntFilter<"Story"> | number
+  musicClipMs?: Prisma.IntFilter<"Story"> | number
   expiresAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   attachment?: Prisma.XOR<Prisma.AttachmentNullableScalarRelationFilter, Prisma.AttachmentWhereInput> | null
+  resharedFrom?: Prisma.XOR<Prisma.StoryNullableScalarRelationFilter, Prisma.StoryWhereInput> | null
+  reshares?: Prisma.StoryListRelationFilter
   views?: Prisma.StoryViewListRelationFilter
+  mentions?: Prisma.StoryMentionListRelationFilter
+  replies?: Prisma.MessageListRelationFilter
 }
 
 export type StoryOrderByWithRelationInput = {
@@ -225,13 +371,30 @@ export type StoryOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   body?: Prisma.SortOrder
   background?: Prisma.SortOrder
+  gradient?: Prisma.SortOrder
+  font?: Prisma.SortOrder
+  align?: Prisma.SortOrder
   attachmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowReplies?: Prisma.SortOrder
+  allowResharing?: Prisma.SortOrder
+  resharedFromId?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicTrackId?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicArtist?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicArtworkUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicPreviewUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicStartMs?: Prisma.SortOrder
+  musicClipMs?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   author?: Prisma.UserOrderByWithRelationInput
   attachment?: Prisma.AttachmentOrderByWithRelationInput
+  resharedFrom?: Prisma.StoryOrderByWithRelationInput
+  reshares?: Prisma.StoryOrderByRelationAggregateInput
   views?: Prisma.StoryViewOrderByRelationAggregateInput
+  mentions?: Prisma.StoryMentionOrderByRelationAggregateInput
+  replies?: Prisma.MessageOrderByRelationAggregateInput
 }
 
 export type StoryWhereUniqueInput = Prisma.AtLeast<{
@@ -244,12 +407,29 @@ export type StoryWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumStoryKindFilter<"Story"> | $Enums.StoryKind
   body?: Prisma.StringFilter<"Story"> | string
   background?: Prisma.EnumToneFilter<"Story"> | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFilter<"Story"> | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFilter<"Story"> | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFilter<"Story"> | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFilter<"Story"> | boolean
+  allowResharing?: Prisma.BoolFilter<"Story"> | boolean
+  resharedFromId?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicTrackId?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicTitle?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicArtist?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicArtworkUrl?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicPreviewUrl?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicStartMs?: Prisma.IntFilter<"Story"> | number
+  musicClipMs?: Prisma.IntFilter<"Story"> | number
   expiresAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   author?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   attachment?: Prisma.XOR<Prisma.AttachmentNullableScalarRelationFilter, Prisma.AttachmentWhereInput> | null
+  resharedFrom?: Prisma.XOR<Prisma.StoryNullableScalarRelationFilter, Prisma.StoryWhereInput> | null
+  reshares?: Prisma.StoryListRelationFilter
   views?: Prisma.StoryViewListRelationFilter
+  mentions?: Prisma.StoryMentionListRelationFilter
+  replies?: Prisma.MessageListRelationFilter
 }, "id" | "attachmentId">
 
 export type StoryOrderByWithAggregationInput = {
@@ -258,13 +438,28 @@ export type StoryOrderByWithAggregationInput = {
   kind?: Prisma.SortOrder
   body?: Prisma.SortOrder
   background?: Prisma.SortOrder
+  gradient?: Prisma.SortOrder
+  font?: Prisma.SortOrder
+  align?: Prisma.SortOrder
   attachmentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  allowReplies?: Prisma.SortOrder
+  allowResharing?: Prisma.SortOrder
+  resharedFromId?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicTrackId?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicArtist?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicArtworkUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicPreviewUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  musicStartMs?: Prisma.SortOrder
+  musicClipMs?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StoryCountOrderByAggregateInput
+  _avg?: Prisma.StoryAvgOrderByAggregateInput
   _max?: Prisma.StoryMaxOrderByAggregateInput
   _min?: Prisma.StoryMinOrderByAggregateInput
+  _sum?: Prisma.StorySumOrderByAggregateInput
 }
 
 export type StoryScalarWhereWithAggregatesInput = {
@@ -276,7 +471,20 @@ export type StoryScalarWhereWithAggregatesInput = {
   kind?: Prisma.EnumStoryKindWithAggregatesFilter<"Story"> | $Enums.StoryKind
   body?: Prisma.StringWithAggregatesFilter<"Story"> | string
   background?: Prisma.EnumToneWithAggregatesFilter<"Story"> | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientWithAggregatesFilter<"Story"> | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontWithAggregatesFilter<"Story"> | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignWithAggregatesFilter<"Story"> | $Enums.StoryAlign
   attachmentId?: Prisma.StringNullableWithAggregatesFilter<"Story"> | string | null
+  allowReplies?: Prisma.BoolWithAggregatesFilter<"Story"> | boolean
+  allowResharing?: Prisma.BoolWithAggregatesFilter<"Story"> | boolean
+  resharedFromId?: Prisma.StringNullableWithAggregatesFilter<"Story"> | string | null
+  musicTrackId?: Prisma.StringNullableWithAggregatesFilter<"Story"> | string | null
+  musicTitle?: Prisma.StringNullableWithAggregatesFilter<"Story"> | string | null
+  musicArtist?: Prisma.StringNullableWithAggregatesFilter<"Story"> | string | null
+  musicArtworkUrl?: Prisma.StringNullableWithAggregatesFilter<"Story"> | string | null
+  musicPreviewUrl?: Prisma.StringNullableWithAggregatesFilter<"Story"> | string | null
+  musicStartMs?: Prisma.IntWithAggregatesFilter<"Story"> | number
+  musicClipMs?: Prisma.IntWithAggregatesFilter<"Story"> | number
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"Story"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Story"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Story"> | Date | string
@@ -287,12 +495,28 @@ export type StoryCreateInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutStoriesInput
   attachment?: Prisma.AttachmentCreateNestedOneWithoutStoryInput
+  resharedFrom?: Prisma.StoryCreateNestedOneWithoutResharesInput
+  reshares?: Prisma.StoryCreateNestedManyWithoutResharedFromInput
   views?: Prisma.StoryViewCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageCreateNestedManyWithoutStoryInput
 }
 
 export type StoryUncheckedCreateInput = {
@@ -301,11 +525,27 @@ export type StoryUncheckedCreateInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
   attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  reshares?: Prisma.StoryUncheckedCreateNestedManyWithoutResharedFromInput
   views?: Prisma.StoryViewUncheckedCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionUncheckedCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutStoryInput
 }
 
 export type StoryUpdateInput = {
@@ -313,12 +553,28 @@ export type StoryUpdateInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutStoriesNestedInput
   attachment?: Prisma.AttachmentUpdateOneWithoutStoryNestedInput
+  resharedFrom?: Prisma.StoryUpdateOneWithoutResharesNestedInput
+  reshares?: Prisma.StoryUpdateManyWithoutResharedFromNestedInput
   views?: Prisma.StoryViewUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryUncheckedUpdateInput = {
@@ -327,11 +583,27 @@ export type StoryUncheckedUpdateInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
   attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reshares?: Prisma.StoryUncheckedUpdateManyWithoutResharedFromNestedInput
   views?: Prisma.StoryViewUncheckedUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUncheckedUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryCreateManyInput = {
@@ -340,7 +612,20 @@ export type StoryCreateManyInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
   attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -351,6 +636,18 @@ export type StoryUpdateManyMutationInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -362,7 +659,20 @@ export type StoryUncheckedUpdateManyInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
   attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -389,10 +699,28 @@ export type StoryCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   body?: Prisma.SortOrder
   background?: Prisma.SortOrder
+  gradient?: Prisma.SortOrder
+  font?: Prisma.SortOrder
+  align?: Prisma.SortOrder
   attachmentId?: Prisma.SortOrder
+  allowReplies?: Prisma.SortOrder
+  allowResharing?: Prisma.SortOrder
+  resharedFromId?: Prisma.SortOrder
+  musicTrackId?: Prisma.SortOrder
+  musicTitle?: Prisma.SortOrder
+  musicArtist?: Prisma.SortOrder
+  musicArtworkUrl?: Prisma.SortOrder
+  musicPreviewUrl?: Prisma.SortOrder
+  musicStartMs?: Prisma.SortOrder
+  musicClipMs?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type StoryAvgOrderByAggregateInput = {
+  musicStartMs?: Prisma.SortOrder
+  musicClipMs?: Prisma.SortOrder
 }
 
 export type StoryMaxOrderByAggregateInput = {
@@ -401,7 +729,20 @@ export type StoryMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   body?: Prisma.SortOrder
   background?: Prisma.SortOrder
+  gradient?: Prisma.SortOrder
+  font?: Prisma.SortOrder
+  align?: Prisma.SortOrder
   attachmentId?: Prisma.SortOrder
+  allowReplies?: Prisma.SortOrder
+  allowResharing?: Prisma.SortOrder
+  resharedFromId?: Prisma.SortOrder
+  musicTrackId?: Prisma.SortOrder
+  musicTitle?: Prisma.SortOrder
+  musicArtist?: Prisma.SortOrder
+  musicArtworkUrl?: Prisma.SortOrder
+  musicPreviewUrl?: Prisma.SortOrder
+  musicStartMs?: Prisma.SortOrder
+  musicClipMs?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -413,10 +754,28 @@ export type StoryMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   body?: Prisma.SortOrder
   background?: Prisma.SortOrder
+  gradient?: Prisma.SortOrder
+  font?: Prisma.SortOrder
+  align?: Prisma.SortOrder
   attachmentId?: Prisma.SortOrder
+  allowReplies?: Prisma.SortOrder
+  allowResharing?: Prisma.SortOrder
+  resharedFromId?: Prisma.SortOrder
+  musicTrackId?: Prisma.SortOrder
+  musicTitle?: Prisma.SortOrder
+  musicArtist?: Prisma.SortOrder
+  musicArtworkUrl?: Prisma.SortOrder
+  musicPreviewUrl?: Prisma.SortOrder
+  musicStartMs?: Prisma.SortOrder
+  musicClipMs?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type StorySumOrderByAggregateInput = {
+  musicStartMs?: Prisma.SortOrder
+  musicClipMs?: Prisma.SortOrder
 }
 
 export type StoryScalarRelationFilter = {
@@ -466,6 +825,22 @@ export type StoryUncheckedUpdateManyWithoutAuthorNestedInput = {
   deleteMany?: Prisma.StoryScalarWhereInput | Prisma.StoryScalarWhereInput[]
 }
 
+export type StoryCreateNestedOneWithoutRepliesInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutRepliesInput, Prisma.StoryUncheckedCreateWithoutRepliesInput>
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutRepliesInput
+  connect?: Prisma.StoryWhereUniqueInput
+}
+
+export type StoryUpdateOneWithoutRepliesNestedInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutRepliesInput, Prisma.StoryUncheckedCreateWithoutRepliesInput>
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutRepliesInput
+  upsert?: Prisma.StoryUpsertWithoutRepliesInput
+  disconnect?: Prisma.StoryWhereInput | boolean
+  delete?: Prisma.StoryWhereInput | boolean
+  connect?: Prisma.StoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoryUpdateToOneWithWhereWithoutRepliesInput, Prisma.StoryUpdateWithoutRepliesInput>, Prisma.StoryUncheckedUpdateWithoutRepliesInput>
+}
+
 export type StoryCreateNestedOneWithoutAttachmentInput = {
   create?: Prisma.XOR<Prisma.StoryCreateWithoutAttachmentInput, Prisma.StoryUncheckedCreateWithoutAttachmentInput>
   connectOrCreate?: Prisma.StoryCreateOrConnectWithoutAttachmentInput
@@ -498,8 +873,92 @@ export type StoryUncheckedUpdateOneWithoutAttachmentNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StoryUpdateToOneWithWhereWithoutAttachmentInput, Prisma.StoryUpdateWithoutAttachmentInput>, Prisma.StoryUncheckedUpdateWithoutAttachmentInput>
 }
 
+export type StoryCreateNestedOneWithoutResharesInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutResharesInput, Prisma.StoryUncheckedCreateWithoutResharesInput>
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutResharesInput
+  connect?: Prisma.StoryWhereUniqueInput
+}
+
+export type StoryCreateNestedManyWithoutResharedFromInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutResharedFromInput, Prisma.StoryUncheckedCreateWithoutResharedFromInput> | Prisma.StoryCreateWithoutResharedFromInput[] | Prisma.StoryUncheckedCreateWithoutResharedFromInput[]
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutResharedFromInput | Prisma.StoryCreateOrConnectWithoutResharedFromInput[]
+  createMany?: Prisma.StoryCreateManyResharedFromInputEnvelope
+  connect?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+}
+
+export type StoryUncheckedCreateNestedManyWithoutResharedFromInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutResharedFromInput, Prisma.StoryUncheckedCreateWithoutResharedFromInput> | Prisma.StoryCreateWithoutResharedFromInput[] | Prisma.StoryUncheckedCreateWithoutResharedFromInput[]
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutResharedFromInput | Prisma.StoryCreateOrConnectWithoutResharedFromInput[]
+  createMany?: Prisma.StoryCreateManyResharedFromInputEnvelope
+  connect?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+}
+
 export type EnumStoryKindFieldUpdateOperationsInput = {
   set?: $Enums.StoryKind
+}
+
+export type EnumStoryGradientFieldUpdateOperationsInput = {
+  set?: $Enums.StoryGradient
+}
+
+export type EnumStoryFontFieldUpdateOperationsInput = {
+  set?: $Enums.StoryFont
+}
+
+export type EnumStoryAlignFieldUpdateOperationsInput = {
+  set?: $Enums.StoryAlign
+}
+
+export type StoryUpdateOneWithoutResharesNestedInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutResharesInput, Prisma.StoryUncheckedCreateWithoutResharesInput>
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutResharesInput
+  upsert?: Prisma.StoryUpsertWithoutResharesInput
+  disconnect?: Prisma.StoryWhereInput | boolean
+  delete?: Prisma.StoryWhereInput | boolean
+  connect?: Prisma.StoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoryUpdateToOneWithWhereWithoutResharesInput, Prisma.StoryUpdateWithoutResharesInput>, Prisma.StoryUncheckedUpdateWithoutResharesInput>
+}
+
+export type StoryUpdateManyWithoutResharedFromNestedInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutResharedFromInput, Prisma.StoryUncheckedCreateWithoutResharedFromInput> | Prisma.StoryCreateWithoutResharedFromInput[] | Prisma.StoryUncheckedCreateWithoutResharedFromInput[]
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutResharedFromInput | Prisma.StoryCreateOrConnectWithoutResharedFromInput[]
+  upsert?: Prisma.StoryUpsertWithWhereUniqueWithoutResharedFromInput | Prisma.StoryUpsertWithWhereUniqueWithoutResharedFromInput[]
+  createMany?: Prisma.StoryCreateManyResharedFromInputEnvelope
+  set?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  disconnect?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  delete?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  connect?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  update?: Prisma.StoryUpdateWithWhereUniqueWithoutResharedFromInput | Prisma.StoryUpdateWithWhereUniqueWithoutResharedFromInput[]
+  updateMany?: Prisma.StoryUpdateManyWithWhereWithoutResharedFromInput | Prisma.StoryUpdateManyWithWhereWithoutResharedFromInput[]
+  deleteMany?: Prisma.StoryScalarWhereInput | Prisma.StoryScalarWhereInput[]
+}
+
+export type StoryUncheckedUpdateManyWithoutResharedFromNestedInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutResharedFromInput, Prisma.StoryUncheckedCreateWithoutResharedFromInput> | Prisma.StoryCreateWithoutResharedFromInput[] | Prisma.StoryUncheckedCreateWithoutResharedFromInput[]
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutResharedFromInput | Prisma.StoryCreateOrConnectWithoutResharedFromInput[]
+  upsert?: Prisma.StoryUpsertWithWhereUniqueWithoutResharedFromInput | Prisma.StoryUpsertWithWhereUniqueWithoutResharedFromInput[]
+  createMany?: Prisma.StoryCreateManyResharedFromInputEnvelope
+  set?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  disconnect?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  delete?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  connect?: Prisma.StoryWhereUniqueInput | Prisma.StoryWhereUniqueInput[]
+  update?: Prisma.StoryUpdateWithWhereUniqueWithoutResharedFromInput | Prisma.StoryUpdateWithWhereUniqueWithoutResharedFromInput[]
+  updateMany?: Prisma.StoryUpdateManyWithWhereWithoutResharedFromInput | Prisma.StoryUpdateManyWithWhereWithoutResharedFromInput[]
+  deleteMany?: Prisma.StoryScalarWhereInput | Prisma.StoryScalarWhereInput[]
+}
+
+export type StoryCreateNestedOneWithoutMentionsInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutMentionsInput, Prisma.StoryUncheckedCreateWithoutMentionsInput>
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutMentionsInput
+  connect?: Prisma.StoryWhereUniqueInput
+}
+
+export type StoryUpdateOneRequiredWithoutMentionsNestedInput = {
+  create?: Prisma.XOR<Prisma.StoryCreateWithoutMentionsInput, Prisma.StoryUncheckedCreateWithoutMentionsInput>
+  connectOrCreate?: Prisma.StoryCreateOrConnectWithoutMentionsInput
+  upsert?: Prisma.StoryUpsertWithoutMentionsInput
+  connect?: Prisma.StoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StoryUpdateToOneWithWhereWithoutMentionsInput, Prisma.StoryUpdateWithoutMentionsInput>, Prisma.StoryUncheckedUpdateWithoutMentionsInput>
 }
 
 export type StoryCreateNestedOneWithoutViewsInput = {
@@ -521,11 +980,27 @@ export type StoryCreateWithoutAuthorInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
   attachment?: Prisma.AttachmentCreateNestedOneWithoutStoryInput
+  resharedFrom?: Prisma.StoryCreateNestedOneWithoutResharesInput
+  reshares?: Prisma.StoryCreateNestedManyWithoutResharedFromInput
   views?: Prisma.StoryViewCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageCreateNestedManyWithoutStoryInput
 }
 
 export type StoryUncheckedCreateWithoutAuthorInput = {
@@ -533,11 +1008,27 @@ export type StoryUncheckedCreateWithoutAuthorInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
   attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  reshares?: Prisma.StoryUncheckedCreateNestedManyWithoutResharedFromInput
   views?: Prisma.StoryViewUncheckedCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionUncheckedCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutStoryInput
 }
 
 export type StoryCreateOrConnectWithoutAuthorInput = {
@@ -575,10 +1066,151 @@ export type StoryScalarWhereInput = {
   kind?: Prisma.EnumStoryKindFilter<"Story"> | $Enums.StoryKind
   body?: Prisma.StringFilter<"Story"> | string
   background?: Prisma.EnumToneFilter<"Story"> | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFilter<"Story"> | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFilter<"Story"> | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFilter<"Story"> | $Enums.StoryAlign
   attachmentId?: Prisma.StringNullableFilter<"Story"> | string | null
+  allowReplies?: Prisma.BoolFilter<"Story"> | boolean
+  allowResharing?: Prisma.BoolFilter<"Story"> | boolean
+  resharedFromId?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicTrackId?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicTitle?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicArtist?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicArtworkUrl?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicPreviewUrl?: Prisma.StringNullableFilter<"Story"> | string | null
+  musicStartMs?: Prisma.IntFilter<"Story"> | number
+  musicClipMs?: Prisma.IntFilter<"Story"> | number
   expiresAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Story"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Story"> | Date | string
+}
+
+export type StoryCreateWithoutRepliesInput = {
+  id?: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutStoriesInput
+  attachment?: Prisma.AttachmentCreateNestedOneWithoutStoryInput
+  resharedFrom?: Prisma.StoryCreateNestedOneWithoutResharesInput
+  reshares?: Prisma.StoryCreateNestedManyWithoutResharedFromInput
+  views?: Prisma.StoryViewCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionCreateNestedManyWithoutStoryInput
+}
+
+export type StoryUncheckedCreateWithoutRepliesInput = {
+  id?: string
+  authorId: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reshares?: Prisma.StoryUncheckedCreateNestedManyWithoutResharedFromInput
+  views?: Prisma.StoryViewUncheckedCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionUncheckedCreateNestedManyWithoutStoryInput
+}
+
+export type StoryCreateOrConnectWithoutRepliesInput = {
+  where: Prisma.StoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoryCreateWithoutRepliesInput, Prisma.StoryUncheckedCreateWithoutRepliesInput>
+}
+
+export type StoryUpsertWithoutRepliesInput = {
+  update: Prisma.XOR<Prisma.StoryUpdateWithoutRepliesInput, Prisma.StoryUncheckedUpdateWithoutRepliesInput>
+  create: Prisma.XOR<Prisma.StoryCreateWithoutRepliesInput, Prisma.StoryUncheckedCreateWithoutRepliesInput>
+  where?: Prisma.StoryWhereInput
+}
+
+export type StoryUpdateToOneWithWhereWithoutRepliesInput = {
+  where?: Prisma.StoryWhereInput
+  data: Prisma.XOR<Prisma.StoryUpdateWithoutRepliesInput, Prisma.StoryUncheckedUpdateWithoutRepliesInput>
+}
+
+export type StoryUpdateWithoutRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutStoriesNestedInput
+  attachment?: Prisma.AttachmentUpdateOneWithoutStoryNestedInput
+  resharedFrom?: Prisma.StoryUpdateOneWithoutResharesNestedInput
+  reshares?: Prisma.StoryUpdateManyWithoutResharedFromNestedInput
+  views?: Prisma.StoryViewUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUpdateManyWithoutStoryNestedInput
+}
+
+export type StoryUncheckedUpdateWithoutRepliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reshares?: Prisma.StoryUncheckedUpdateManyWithoutResharedFromNestedInput
+  views?: Prisma.StoryViewUncheckedUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUncheckedUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryCreateWithoutAttachmentInput = {
@@ -586,11 +1218,27 @@ export type StoryCreateWithoutAttachmentInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutStoriesInput
+  resharedFrom?: Prisma.StoryCreateNestedOneWithoutResharesInput
+  reshares?: Prisma.StoryCreateNestedManyWithoutResharedFromInput
   views?: Prisma.StoryViewCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageCreateNestedManyWithoutStoryInput
 }
 
 export type StoryUncheckedCreateWithoutAttachmentInput = {
@@ -599,10 +1247,26 @@ export type StoryUncheckedCreateWithoutAttachmentInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  reshares?: Prisma.StoryUncheckedCreateNestedManyWithoutResharedFromInput
   views?: Prisma.StoryViewUncheckedCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionUncheckedCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutStoryInput
 }
 
 export type StoryCreateOrConnectWithoutAttachmentInput = {
@@ -626,11 +1290,27 @@ export type StoryUpdateWithoutAttachmentInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutStoriesNestedInput
+  resharedFrom?: Prisma.StoryUpdateOneWithoutResharesNestedInput
+  reshares?: Prisma.StoryUpdateManyWithoutResharedFromNestedInput
   views?: Prisma.StoryViewUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryUncheckedUpdateWithoutAttachmentInput = {
@@ -639,10 +1319,364 @@ export type StoryUncheckedUpdateWithoutAttachmentInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reshares?: Prisma.StoryUncheckedUpdateManyWithoutResharedFromNestedInput
+  views?: Prisma.StoryViewUncheckedUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUncheckedUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutStoryNestedInput
+}
+
+export type StoryCreateWithoutResharesInput = {
+  id?: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutStoriesInput
+  attachment?: Prisma.AttachmentCreateNestedOneWithoutStoryInput
+  resharedFrom?: Prisma.StoryCreateNestedOneWithoutResharesInput
+  views?: Prisma.StoryViewCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageCreateNestedManyWithoutStoryInput
+}
+
+export type StoryUncheckedCreateWithoutResharesInput = {
+  id?: string
+  authorId: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  views?: Prisma.StoryViewUncheckedCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionUncheckedCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutStoryInput
+}
+
+export type StoryCreateOrConnectWithoutResharesInput = {
+  where: Prisma.StoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoryCreateWithoutResharesInput, Prisma.StoryUncheckedCreateWithoutResharesInput>
+}
+
+export type StoryCreateWithoutResharedFromInput = {
+  id?: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutStoriesInput
+  attachment?: Prisma.AttachmentCreateNestedOneWithoutStoryInput
+  reshares?: Prisma.StoryCreateNestedManyWithoutResharedFromInput
+  views?: Prisma.StoryViewCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageCreateNestedManyWithoutStoryInput
+}
+
+export type StoryUncheckedCreateWithoutResharedFromInput = {
+  id?: string
+  authorId: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reshares?: Prisma.StoryUncheckedCreateNestedManyWithoutResharedFromInput
+  views?: Prisma.StoryViewUncheckedCreateNestedManyWithoutStoryInput
+  mentions?: Prisma.StoryMentionUncheckedCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutStoryInput
+}
+
+export type StoryCreateOrConnectWithoutResharedFromInput = {
+  where: Prisma.StoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoryCreateWithoutResharedFromInput, Prisma.StoryUncheckedCreateWithoutResharedFromInput>
+}
+
+export type StoryCreateManyResharedFromInputEnvelope = {
+  data: Prisma.StoryCreateManyResharedFromInput | Prisma.StoryCreateManyResharedFromInput[]
+  skipDuplicates?: boolean
+}
+
+export type StoryUpsertWithoutResharesInput = {
+  update: Prisma.XOR<Prisma.StoryUpdateWithoutResharesInput, Prisma.StoryUncheckedUpdateWithoutResharesInput>
+  create: Prisma.XOR<Prisma.StoryCreateWithoutResharesInput, Prisma.StoryUncheckedCreateWithoutResharesInput>
+  where?: Prisma.StoryWhereInput
+}
+
+export type StoryUpdateToOneWithWhereWithoutResharesInput = {
+  where?: Prisma.StoryWhereInput
+  data: Prisma.XOR<Prisma.StoryUpdateWithoutResharesInput, Prisma.StoryUncheckedUpdateWithoutResharesInput>
+}
+
+export type StoryUpdateWithoutResharesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutStoriesNestedInput
+  attachment?: Prisma.AttachmentUpdateOneWithoutStoryNestedInput
+  resharedFrom?: Prisma.StoryUpdateOneWithoutResharesNestedInput
+  views?: Prisma.StoryViewUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutStoryNestedInput
+}
+
+export type StoryUncheckedUpdateWithoutResharesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   views?: Prisma.StoryViewUncheckedUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUncheckedUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutStoryNestedInput
+}
+
+export type StoryUpsertWithWhereUniqueWithoutResharedFromInput = {
+  where: Prisma.StoryWhereUniqueInput
+  update: Prisma.XOR<Prisma.StoryUpdateWithoutResharedFromInput, Prisma.StoryUncheckedUpdateWithoutResharedFromInput>
+  create: Prisma.XOR<Prisma.StoryCreateWithoutResharedFromInput, Prisma.StoryUncheckedCreateWithoutResharedFromInput>
+}
+
+export type StoryUpdateWithWhereUniqueWithoutResharedFromInput = {
+  where: Prisma.StoryWhereUniqueInput
+  data: Prisma.XOR<Prisma.StoryUpdateWithoutResharedFromInput, Prisma.StoryUncheckedUpdateWithoutResharedFromInput>
+}
+
+export type StoryUpdateManyWithWhereWithoutResharedFromInput = {
+  where: Prisma.StoryScalarWhereInput
+  data: Prisma.XOR<Prisma.StoryUpdateManyMutationInput, Prisma.StoryUncheckedUpdateManyWithoutResharedFromInput>
+}
+
+export type StoryCreateWithoutMentionsInput = {
+  id?: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  author: Prisma.UserCreateNestedOneWithoutStoriesInput
+  attachment?: Prisma.AttachmentCreateNestedOneWithoutStoryInput
+  resharedFrom?: Prisma.StoryCreateNestedOneWithoutResharesInput
+  reshares?: Prisma.StoryCreateNestedManyWithoutResharedFromInput
+  views?: Prisma.StoryViewCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageCreateNestedManyWithoutStoryInput
+}
+
+export type StoryUncheckedCreateWithoutMentionsInput = {
+  id?: string
+  authorId: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reshares?: Prisma.StoryUncheckedCreateNestedManyWithoutResharedFromInput
+  views?: Prisma.StoryViewUncheckedCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutStoryInput
+}
+
+export type StoryCreateOrConnectWithoutMentionsInput = {
+  where: Prisma.StoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.StoryCreateWithoutMentionsInput, Prisma.StoryUncheckedCreateWithoutMentionsInput>
+}
+
+export type StoryUpsertWithoutMentionsInput = {
+  update: Prisma.XOR<Prisma.StoryUpdateWithoutMentionsInput, Prisma.StoryUncheckedUpdateWithoutMentionsInput>
+  create: Prisma.XOR<Prisma.StoryCreateWithoutMentionsInput, Prisma.StoryUncheckedCreateWithoutMentionsInput>
+  where?: Prisma.StoryWhereInput
+}
+
+export type StoryUpdateToOneWithWhereWithoutMentionsInput = {
+  where?: Prisma.StoryWhereInput
+  data: Prisma.XOR<Prisma.StoryUpdateWithoutMentionsInput, Prisma.StoryUncheckedUpdateWithoutMentionsInput>
+}
+
+export type StoryUpdateWithoutMentionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutStoriesNestedInput
+  attachment?: Prisma.AttachmentUpdateOneWithoutStoryNestedInput
+  resharedFrom?: Prisma.StoryUpdateOneWithoutResharesNestedInput
+  reshares?: Prisma.StoryUpdateManyWithoutResharedFromNestedInput
+  views?: Prisma.StoryViewUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutStoryNestedInput
+}
+
+export type StoryUncheckedUpdateWithoutMentionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reshares?: Prisma.StoryUncheckedUpdateManyWithoutResharedFromNestedInput
+  views?: Prisma.StoryViewUncheckedUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryCreateWithoutViewsInput = {
@@ -650,11 +1684,27 @@ export type StoryCreateWithoutViewsInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
   author: Prisma.UserCreateNestedOneWithoutStoriesInput
   attachment?: Prisma.AttachmentCreateNestedOneWithoutStoryInput
+  resharedFrom?: Prisma.StoryCreateNestedOneWithoutResharesInput
+  reshares?: Prisma.StoryCreateNestedManyWithoutResharedFromInput
+  mentions?: Prisma.StoryMentionCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageCreateNestedManyWithoutStoryInput
 }
 
 export type StoryUncheckedCreateWithoutViewsInput = {
@@ -663,10 +1713,26 @@ export type StoryUncheckedCreateWithoutViewsInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
   attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  reshares?: Prisma.StoryUncheckedCreateNestedManyWithoutResharedFromInput
+  mentions?: Prisma.StoryMentionUncheckedCreateNestedManyWithoutStoryInput
+  replies?: Prisma.MessageUncheckedCreateNestedManyWithoutStoryInput
 }
 
 export type StoryCreateOrConnectWithoutViewsInput = {
@@ -690,11 +1756,27 @@ export type StoryUpdateWithoutViewsInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.UserUpdateOneRequiredWithoutStoriesNestedInput
   attachment?: Prisma.AttachmentUpdateOneWithoutStoryNestedInput
+  resharedFrom?: Prisma.StoryUpdateOneWithoutResharesNestedInput
+  reshares?: Prisma.StoryUpdateManyWithoutResharedFromNestedInput
+  mentions?: Prisma.StoryMentionUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryUncheckedUpdateWithoutViewsInput = {
@@ -703,10 +1785,26 @@ export type StoryUncheckedUpdateWithoutViewsInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
   attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reshares?: Prisma.StoryUncheckedUpdateManyWithoutResharedFromNestedInput
+  mentions?: Prisma.StoryMentionUncheckedUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryCreateManyAuthorInput = {
@@ -714,7 +1812,20 @@ export type StoryCreateManyAuthorInput = {
   kind: $Enums.StoryKind
   body?: string
   background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
   attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: string | null
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
   expiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -725,11 +1836,27 @@ export type StoryUpdateWithoutAuthorInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachment?: Prisma.AttachmentUpdateOneWithoutStoryNestedInput
+  resharedFrom?: Prisma.StoryUpdateOneWithoutResharesNestedInput
+  reshares?: Prisma.StoryUpdateManyWithoutResharedFromNestedInput
   views?: Prisma.StoryViewUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryUncheckedUpdateWithoutAuthorInput = {
@@ -737,11 +1864,27 @@ export type StoryUncheckedUpdateWithoutAuthorInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
   attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reshares?: Prisma.StoryUncheckedUpdateManyWithoutResharedFromNestedInput
   views?: Prisma.StoryViewUncheckedUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUncheckedUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutStoryNestedInput
 }
 
 export type StoryUncheckedUpdateManyWithoutAuthorInput = {
@@ -749,7 +1892,124 @@ export type StoryUncheckedUpdateManyWithoutAuthorInput = {
   kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
   body?: Prisma.StringFieldUpdateOperationsInput | string
   background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
   attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resharedFromId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StoryCreateManyResharedFromInput = {
+  id?: string
+  authorId: string
+  kind: $Enums.StoryKind
+  body?: string
+  background?: $Enums.Tone
+  gradient?: $Enums.StoryGradient
+  font?: $Enums.StoryFont
+  align?: $Enums.StoryAlign
+  attachmentId?: string | null
+  allowReplies?: boolean
+  allowResharing?: boolean
+  musicTrackId?: string | null
+  musicTitle?: string | null
+  musicArtist?: string | null
+  musicArtworkUrl?: string | null
+  musicPreviewUrl?: string | null
+  musicStartMs?: number
+  musicClipMs?: number
+  expiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type StoryUpdateWithoutResharedFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  author?: Prisma.UserUpdateOneRequiredWithoutStoriesNestedInput
+  attachment?: Prisma.AttachmentUpdateOneWithoutStoryNestedInput
+  reshares?: Prisma.StoryUpdateManyWithoutResharedFromNestedInput
+  views?: Prisma.StoryViewUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUpdateManyWithoutStoryNestedInput
+}
+
+export type StoryUncheckedUpdateWithoutResharedFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reshares?: Prisma.StoryUncheckedUpdateManyWithoutResharedFromNestedInput
+  views?: Prisma.StoryViewUncheckedUpdateManyWithoutStoryNestedInput
+  mentions?: Prisma.StoryMentionUncheckedUpdateManyWithoutStoryNestedInput
+  replies?: Prisma.MessageUncheckedUpdateManyWithoutStoryNestedInput
+}
+
+export type StoryUncheckedUpdateManyWithoutResharedFromInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authorId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumStoryKindFieldUpdateOperationsInput | $Enums.StoryKind
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  background?: Prisma.EnumToneFieldUpdateOperationsInput | $Enums.Tone
+  gradient?: Prisma.EnumStoryGradientFieldUpdateOperationsInput | $Enums.StoryGradient
+  font?: Prisma.EnumStoryFontFieldUpdateOperationsInput | $Enums.StoryFont
+  align?: Prisma.EnumStoryAlignFieldUpdateOperationsInput | $Enums.StoryAlign
+  attachmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowReplies?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowResharing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  musicTrackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtist?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicArtworkUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicPreviewUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  musicStartMs?: Prisma.IntFieldUpdateOperationsInput | number
+  musicClipMs?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -761,11 +2021,17 @@ export type StoryUncheckedUpdateManyWithoutAuthorInput = {
  */
 
 export type StoryCountOutputType = {
+  reshares: number
   views: number
+  mentions: number
+  replies: number
 }
 
 export type StoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reshares?: boolean | StoryCountOutputTypeCountResharesArgs
   views?: boolean | StoryCountOutputTypeCountViewsArgs
+  mentions?: boolean | StoryCountOutputTypeCountMentionsArgs
+  replies?: boolean | StoryCountOutputTypeCountRepliesArgs
 }
 
 /**
@@ -781,8 +2047,29 @@ export type StoryCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
 /**
  * StoryCountOutputType without action
  */
+export type StoryCountOutputTypeCountResharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StoryWhereInput
+}
+
+/**
+ * StoryCountOutputType without action
+ */
 export type StoryCountOutputTypeCountViewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.StoryViewWhereInput
+}
+
+/**
+ * StoryCountOutputType without action
+ */
+export type StoryCountOutputTypeCountMentionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StoryMentionWhereInput
+}
+
+/**
+ * StoryCountOutputType without action
+ */
+export type StoryCountOutputTypeCountRepliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageWhereInput
 }
 
 
@@ -792,13 +2079,30 @@ export type StorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   kind?: boolean
   body?: boolean
   background?: boolean
+  gradient?: boolean
+  font?: boolean
+  align?: boolean
   attachmentId?: boolean
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: boolean
+  musicTrackId?: boolean
+  musicTitle?: boolean
+  musicArtist?: boolean
+  musicArtworkUrl?: boolean
+  musicPreviewUrl?: boolean
+  musicStartMs?: boolean
+  musicClipMs?: boolean
   expiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.Story$attachmentArgs<ExtArgs>
+  resharedFrom?: boolean | Prisma.Story$resharedFromArgs<ExtArgs>
+  reshares?: boolean | Prisma.Story$resharesArgs<ExtArgs>
   views?: boolean | Prisma.Story$viewsArgs<ExtArgs>
+  mentions?: boolean | Prisma.Story$mentionsArgs<ExtArgs>
+  replies?: boolean | Prisma.Story$repliesArgs<ExtArgs>
   _count?: boolean | Prisma.StoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["story"]>
 
@@ -808,12 +2112,26 @@ export type StorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   kind?: boolean
   body?: boolean
   background?: boolean
+  gradient?: boolean
+  font?: boolean
+  align?: boolean
   attachmentId?: boolean
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: boolean
+  musicTrackId?: boolean
+  musicTitle?: boolean
+  musicArtist?: boolean
+  musicArtworkUrl?: boolean
+  musicPreviewUrl?: boolean
+  musicStartMs?: boolean
+  musicClipMs?: boolean
   expiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.Story$attachmentArgs<ExtArgs>
+  resharedFrom?: boolean | Prisma.Story$resharedFromArgs<ExtArgs>
 }, ExtArgs["result"]["story"]>
 
 export type StorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -822,12 +2140,26 @@ export type StorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   kind?: boolean
   body?: boolean
   background?: boolean
+  gradient?: boolean
+  font?: boolean
+  align?: boolean
   attachmentId?: boolean
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: boolean
+  musicTrackId?: boolean
+  musicTitle?: boolean
+  musicArtist?: boolean
+  musicArtworkUrl?: boolean
+  musicPreviewUrl?: boolean
+  musicStartMs?: boolean
+  musicClipMs?: boolean
   expiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.Story$attachmentArgs<ExtArgs>
+  resharedFrom?: boolean | Prisma.Story$resharedFromArgs<ExtArgs>
 }, ExtArgs["result"]["story"]>
 
 export type StorySelectScalar = {
@@ -836,26 +2168,45 @@ export type StorySelectScalar = {
   kind?: boolean
   body?: boolean
   background?: boolean
+  gradient?: boolean
+  font?: boolean
+  align?: boolean
   attachmentId?: boolean
+  allowReplies?: boolean
+  allowResharing?: boolean
+  resharedFromId?: boolean
+  musicTrackId?: boolean
+  musicTitle?: boolean
+  musicArtist?: boolean
+  musicArtworkUrl?: boolean
+  musicPreviewUrl?: boolean
+  musicStartMs?: boolean
+  musicClipMs?: boolean
   expiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "kind" | "body" | "background" | "attachmentId" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["story"]>
+export type StoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authorId" | "kind" | "body" | "background" | "gradient" | "font" | "align" | "attachmentId" | "allowReplies" | "allowResharing" | "resharedFromId" | "musicTrackId" | "musicTitle" | "musicArtist" | "musicArtworkUrl" | "musicPreviewUrl" | "musicStartMs" | "musicClipMs" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["story"]>
 export type StoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.Story$attachmentArgs<ExtArgs>
+  resharedFrom?: boolean | Prisma.Story$resharedFromArgs<ExtArgs>
+  reshares?: boolean | Prisma.Story$resharesArgs<ExtArgs>
   views?: boolean | Prisma.Story$viewsArgs<ExtArgs>
+  mentions?: boolean | Prisma.Story$mentionsArgs<ExtArgs>
+  replies?: boolean | Prisma.Story$repliesArgs<ExtArgs>
   _count?: boolean | Prisma.StoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.Story$attachmentArgs<ExtArgs>
+  resharedFrom?: boolean | Prisma.Story$resharedFromArgs<ExtArgs>
 }
 export type StoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachment?: boolean | Prisma.Story$attachmentArgs<ExtArgs>
+  resharedFrom?: boolean | Prisma.Story$resharedFromArgs<ExtArgs>
 }
 
 export type $StoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -863,7 +2214,11 @@ export type $StoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     author: Prisma.$UserPayload<ExtArgs>
     attachment: Prisma.$AttachmentPayload<ExtArgs> | null
+    resharedFrom: Prisma.$StoryPayload<ExtArgs> | null
+    reshares: Prisma.$StoryPayload<ExtArgs>[]
     views: Prisma.$StoryViewPayload<ExtArgs>[]
+    mentions: Prisma.$StoryMentionPayload<ExtArgs>[]
+    replies: Prisma.$MessagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -871,7 +2226,20 @@ export type $StoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     kind: $Enums.StoryKind
     body: string
     background: $Enums.Tone
+    gradient: $Enums.StoryGradient
+    font: $Enums.StoryFont
+    align: $Enums.StoryAlign
     attachmentId: string | null
+    allowReplies: boolean
+    allowResharing: boolean
+    resharedFromId: string | null
+    musicTrackId: string | null
+    musicTitle: string | null
+    musicArtist: string | null
+    musicArtworkUrl: string | null
+    musicPreviewUrl: string | null
+    musicStartMs: number
+    musicClipMs: number
     expiresAt: Date
     createdAt: Date
     updatedAt: Date
@@ -1271,7 +2639,11 @@ export interface Prisma__StoryClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   author<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   attachment<T extends Prisma.Story$attachmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Story$attachmentArgs<ExtArgs>>): Prisma.Prisma__AttachmentClient<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  resharedFrom<T extends Prisma.Story$resharedFromArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Story$resharedFromArgs<ExtArgs>>): Prisma.Prisma__StoryClient<runtime.Types.Result.GetResult<Prisma.$StoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  reshares<T extends Prisma.Story$resharesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Story$resharesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   views<T extends Prisma.Story$viewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Story$viewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoryViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mentions<T extends Prisma.Story$mentionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Story$mentionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoryMentionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  replies<T extends Prisma.Story$repliesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Story$repliesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1306,7 +2678,20 @@ export interface StoryFieldRefs {
   readonly kind: Prisma.FieldRef<"Story", 'StoryKind'>
   readonly body: Prisma.FieldRef<"Story", 'String'>
   readonly background: Prisma.FieldRef<"Story", 'Tone'>
+  readonly gradient: Prisma.FieldRef<"Story", 'StoryGradient'>
+  readonly font: Prisma.FieldRef<"Story", 'StoryFont'>
+  readonly align: Prisma.FieldRef<"Story", 'StoryAlign'>
   readonly attachmentId: Prisma.FieldRef<"Story", 'String'>
+  readonly allowReplies: Prisma.FieldRef<"Story", 'Boolean'>
+  readonly allowResharing: Prisma.FieldRef<"Story", 'Boolean'>
+  readonly resharedFromId: Prisma.FieldRef<"Story", 'String'>
+  readonly musicTrackId: Prisma.FieldRef<"Story", 'String'>
+  readonly musicTitle: Prisma.FieldRef<"Story", 'String'>
+  readonly musicArtist: Prisma.FieldRef<"Story", 'String'>
+  readonly musicArtworkUrl: Prisma.FieldRef<"Story", 'String'>
+  readonly musicPreviewUrl: Prisma.FieldRef<"Story", 'String'>
+  readonly musicStartMs: Prisma.FieldRef<"Story", 'Int'>
+  readonly musicClipMs: Prisma.FieldRef<"Story", 'Int'>
   readonly expiresAt: Prisma.FieldRef<"Story", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Story", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Story", 'DateTime'>
@@ -1730,6 +3115,49 @@ export type Story$attachmentArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
+ * Story.resharedFrom
+ */
+export type Story$resharedFromArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Story
+   */
+  select?: Prisma.StorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Story
+   */
+  omit?: Prisma.StoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoryInclude<ExtArgs> | null
+  where?: Prisma.StoryWhereInput
+}
+
+/**
+ * Story.reshares
+ */
+export type Story$resharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Story
+   */
+  select?: Prisma.StorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Story
+   */
+  omit?: Prisma.StoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoryInclude<ExtArgs> | null
+  where?: Prisma.StoryWhereInput
+  orderBy?: Prisma.StoryOrderByWithRelationInput | Prisma.StoryOrderByWithRelationInput[]
+  cursor?: Prisma.StoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StoryScalarFieldEnum | Prisma.StoryScalarFieldEnum[]
+}
+
+/**
  * Story.views
  */
 export type Story$viewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1751,6 +3179,54 @@ export type Story$viewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.StoryViewScalarFieldEnum | Prisma.StoryViewScalarFieldEnum[]
+}
+
+/**
+ * Story.mentions
+ */
+export type Story$mentionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoryMention
+   */
+  select?: Prisma.StoryMentionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoryMention
+   */
+  omit?: Prisma.StoryMentionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoryMentionInclude<ExtArgs> | null
+  where?: Prisma.StoryMentionWhereInput
+  orderBy?: Prisma.StoryMentionOrderByWithRelationInput | Prisma.StoryMentionOrderByWithRelationInput[]
+  cursor?: Prisma.StoryMentionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StoryMentionScalarFieldEnum | Prisma.StoryMentionScalarFieldEnum[]
+}
+
+/**
+ * Story.replies
+ */
+export type Story$repliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Message
+   */
+  select?: Prisma.MessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Message
+   */
+  omit?: Prisma.MessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageInclude<ExtArgs> | null
+  where?: Prisma.MessageWhereInput
+  orderBy?: Prisma.MessageOrderByWithRelationInput | Prisma.MessageOrderByWithRelationInput[]
+  cursor?: Prisma.MessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
 }
 
 /**

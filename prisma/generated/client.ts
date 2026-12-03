@@ -147,7 +147,17 @@ export type Block = Prisma.BlockModel
  */
 export type Story = Prisma.StoryModel
 /**
+ * Model StoryMention
+ * 
+ */
+export type StoryMention = Prisma.StoryMentionModel
+/**
  * Model StoryView
  * 
  */
 export type StoryView = Prisma.StoryViewModel
+/**
+ * Model PushSubscription
+ * 
+ */
+export type PushSubscription = Prisma.PushSubscriptionModel

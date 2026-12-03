@@ -447,6 +447,27 @@ export type EnumStoryKindFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStoryKindFilter<$PrismaModel> | $Enums.StoryKind
 }
 
+export type EnumStoryGradientFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryGradient | Prisma.EnumStoryGradientFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryGradientFilter<$PrismaModel> | $Enums.StoryGradient
+}
+
+export type EnumStoryFontFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryFont | Prisma.EnumStoryFontFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryFontFilter<$PrismaModel> | $Enums.StoryFont
+}
+
+export type EnumStoryAlignFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryAlign | Prisma.EnumStoryAlignFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryAlignFilter<$PrismaModel> | $Enums.StoryAlign
+}
+
 export type EnumStoryKindWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.StoryKind | Prisma.EnumStoryKindFieldRefInput<$PrismaModel>
   in?: $Enums.StoryKind[] | Prisma.ListEnumStoryKindFieldRefInput<$PrismaModel>
@@ -455,6 +476,36 @@ export type EnumStoryKindWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStoryKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStoryKindFilter<$PrismaModel>
+}
+
+export type EnumStoryGradientWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryGradient | Prisma.EnumStoryGradientFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryGradientWithAggregatesFilter<$PrismaModel> | $Enums.StoryGradient
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoryGradientFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoryGradientFilter<$PrismaModel>
+}
+
+export type EnumStoryFontWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryFont | Prisma.EnumStoryFontFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryFontWithAggregatesFilter<$PrismaModel> | $Enums.StoryFont
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoryFontFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoryFontFilter<$PrismaModel>
+}
+
+export type EnumStoryAlignWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryAlign | Prisma.EnumStoryAlignFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryAlignWithAggregatesFilter<$PrismaModel> | $Enums.StoryAlign
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoryAlignFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoryAlignFilter<$PrismaModel>
 }
 
 export type NestedStringFilter<$PrismaModel = never> = {
@@ -876,6 +927,27 @@ export type NestedEnumStoryKindFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumStoryKindFilter<$PrismaModel> | $Enums.StoryKind
 }
 
+export type NestedEnumStoryGradientFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryGradient | Prisma.EnumStoryGradientFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryGradientFilter<$PrismaModel> | $Enums.StoryGradient
+}
+
+export type NestedEnumStoryFontFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryFont | Prisma.EnumStoryFontFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryFontFilter<$PrismaModel> | $Enums.StoryFont
+}
+
+export type NestedEnumStoryAlignFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryAlign | Prisma.EnumStoryAlignFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryAlignFilter<$PrismaModel> | $Enums.StoryAlign
+}
+
 export type NestedEnumStoryKindWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.StoryKind | Prisma.EnumStoryKindFieldRefInput<$PrismaModel>
   in?: $Enums.StoryKind[] | Prisma.ListEnumStoryKindFieldRefInput<$PrismaModel>
@@ -884,6 +956,36 @@ export type NestedEnumStoryKindWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStoryKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStoryKindFilter<$PrismaModel>
+}
+
+export type NestedEnumStoryGradientWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryGradient | Prisma.EnumStoryGradientFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryGradient[] | Prisma.ListEnumStoryGradientFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryGradientWithAggregatesFilter<$PrismaModel> | $Enums.StoryGradient
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoryGradientFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoryGradientFilter<$PrismaModel>
+}
+
+export type NestedEnumStoryFontWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryFont | Prisma.EnumStoryFontFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryFont[] | Prisma.ListEnumStoryFontFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryFontWithAggregatesFilter<$PrismaModel> | $Enums.StoryFont
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoryFontFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoryFontFilter<$PrismaModel>
+}
+
+export type NestedEnumStoryAlignWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoryAlign | Prisma.EnumStoryAlignFieldRefInput<$PrismaModel>
+  in?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoryAlign[] | Prisma.ListEnumStoryAlignFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoryAlignWithAggregatesFilter<$PrismaModel> | $Enums.StoryAlign
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoryAlignFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoryAlignFilter<$PrismaModel>
 }
 
 

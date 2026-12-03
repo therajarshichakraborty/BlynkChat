@@ -72,7 +72,9 @@ export const ModelName = {
   CommunityMember: 'CommunityMember',
   Block: 'Block',
   Story: 'Story',
-  StoryView: 'StoryView'
+  StoryMention: 'StoryMention',
+  StoryView: 'StoryView',
+  PushSubscription: 'PushSubscription'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -248,7 +250,8 @@ export const MessageScalarFieldEnum = {
   expiresAt: 'expiresAt',
   clientId: 'clientId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  storyId: 'storyId'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
@@ -406,7 +409,20 @@ export const StoryScalarFieldEnum = {
   kind: 'kind',
   body: 'body',
   background: 'background',
+  gradient: 'gradient',
+  font: 'font',
+  align: 'align',
   attachmentId: 'attachmentId',
+  allowReplies: 'allowReplies',
+  allowResharing: 'allowResharing',
+  resharedFromId: 'resharedFromId',
+  musicTrackId: 'musicTrackId',
+  musicTitle: 'musicTitle',
+  musicArtist: 'musicArtist',
+  musicArtworkUrl: 'musicArtworkUrl',
+  musicPreviewUrl: 'musicPreviewUrl',
+  musicStartMs: 'musicStartMs',
+  musicClipMs: 'musicClipMs',
   expiresAt: 'expiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -415,16 +431,42 @@ export const StoryScalarFieldEnum = {
 export type StoryScalarFieldEnum = (typeof StoryScalarFieldEnum)[keyof typeof StoryScalarFieldEnum]
 
 
+export const StoryMentionScalarFieldEnum = {
+  id: 'id',
+  storyId: 'storyId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoryMentionScalarFieldEnum = (typeof StoryMentionScalarFieldEnum)[keyof typeof StoryMentionScalarFieldEnum]
+
+
 export const StoryViewScalarFieldEnum = {
   id: 'id',
   storyId: 'storyId',
   viewerId: 'viewerId',
   viewedAt: 'viewedAt',
+  likedAt: 'likedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type StoryViewScalarFieldEnum = (typeof StoryViewScalarFieldEnum)[keyof typeof StoryViewScalarFieldEnum]
+
+
+export const PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
 export const SortOrder = {

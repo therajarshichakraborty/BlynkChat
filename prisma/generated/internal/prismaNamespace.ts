@@ -418,7 +418,9 @@ export const ModelName = {
   CommunityMember: 'CommunityMember',
   Block: 'Block',
   Story: 'Story',
-  StoryView: 'StoryView'
+  StoryMention: 'StoryMention',
+  StoryView: 'StoryView',
+  PushSubscription: 'PushSubscription'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -434,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "userSettings" | "conversation" | "conversationMember" | "joinRequest" | "message" | "messageHidden" | "attachment" | "reaction" | "starredMessage" | "pinnedMessage" | "poll" | "pollOption" | "pollVote" | "community" | "communityMember" | "block" | "story" | "storyView"
+    modelProps: "user" | "session" | "account" | "verification" | "userSettings" | "conversation" | "conversationMember" | "joinRequest" | "message" | "messageHidden" | "attachment" | "reaction" | "starredMessage" | "pinnedMessage" | "poll" | "pollOption" | "pollVote" | "community" | "communityMember" | "block" | "story" | "storyMention" | "storyView" | "pushSubscription"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1992,6 +1994,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StoryMention: {
+      payload: Prisma.$StoryMentionPayload<ExtArgs>
+      fields: Prisma.StoryMentionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StoryMentionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StoryMentionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>
+        }
+        findFirst: {
+          args: Prisma.StoryMentionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StoryMentionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>
+        }
+        findMany: {
+          args: Prisma.StoryMentionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>[]
+        }
+        create: {
+          args: Prisma.StoryMentionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>
+        }
+        createMany: {
+          args: Prisma.StoryMentionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StoryMentionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>[]
+        }
+        delete: {
+          args: Prisma.StoryMentionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>
+        }
+        update: {
+          args: Prisma.StoryMentionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>
+        }
+        deleteMany: {
+          args: Prisma.StoryMentionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StoryMentionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StoryMentionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>[]
+        }
+        upsert: {
+          args: Prisma.StoryMentionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoryMentionPayload>
+        }
+        aggregate: {
+          args: Prisma.StoryMentionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStoryMention>
+        }
+        groupBy: {
+          args: Prisma.StoryMentionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StoryMentionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StoryMentionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StoryMentionCountAggregateOutputType> | number
+        }
+      }
+    }
     StoryView: {
       payload: Prisma.$StoryViewPayload<ExtArgs>
       fields: Prisma.StoryViewFieldRefs
@@ -2063,6 +2139,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.StoryViewCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.StoryViewCountAggregateOutputType> | number
+        }
+      }
+    }
+    PushSubscription: {
+      payload: Prisma.$PushSubscriptionPayload<ExtArgs>
+      fields: Prisma.PushSubscriptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushSubscriptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushSubscriptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        findFirst: {
+          args: Prisma.PushSubscriptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushSubscriptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        findMany: {
+          args: Prisma.PushSubscriptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>[]
+        }
+        create: {
+          args: Prisma.PushSubscriptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        createMany: {
+          args: Prisma.PushSubscriptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PushSubscriptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>[]
+        }
+        delete: {
+          args: Prisma.PushSubscriptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        update: {
+          args: Prisma.PushSubscriptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PushSubscriptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushSubscriptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PushSubscriptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PushSubscriptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushSubscriptionPayload>
+        }
+        aggregate: {
+          args: Prisma.PushSubscriptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushSubscription>
+        }
+        groupBy: {
+          args: Prisma.PushSubscriptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushSubscriptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PushSubscriptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushSubscriptionCountAggregateOutputType> | number
         }
       }
     }
@@ -2262,7 +2412,8 @@ export const MessageScalarFieldEnum = {
   expiresAt: 'expiresAt',
   clientId: 'clientId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  storyId: 'storyId'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
@@ -2420,7 +2571,20 @@ export const StoryScalarFieldEnum = {
   kind: 'kind',
   body: 'body',
   background: 'background',
+  gradient: 'gradient',
+  font: 'font',
+  align: 'align',
   attachmentId: 'attachmentId',
+  allowReplies: 'allowReplies',
+  allowResharing: 'allowResharing',
+  resharedFromId: 'resharedFromId',
+  musicTrackId: 'musicTrackId',
+  musicTitle: 'musicTitle',
+  musicArtist: 'musicArtist',
+  musicArtworkUrl: 'musicArtworkUrl',
+  musicPreviewUrl: 'musicPreviewUrl',
+  musicStartMs: 'musicStartMs',
+  musicClipMs: 'musicClipMs',
   expiresAt: 'expiresAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2429,16 +2593,42 @@ export const StoryScalarFieldEnum = {
 export type StoryScalarFieldEnum = (typeof StoryScalarFieldEnum)[keyof typeof StoryScalarFieldEnum]
 
 
+export const StoryMentionScalarFieldEnum = {
+  id: 'id',
+  storyId: 'storyId',
+  userId: 'userId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoryMentionScalarFieldEnum = (typeof StoryMentionScalarFieldEnum)[keyof typeof StoryMentionScalarFieldEnum]
+
+
 export const StoryViewScalarFieldEnum = {
   id: 'id',
   storyId: 'storyId',
   viewerId: 'viewerId',
   viewedAt: 'viewedAt',
+  likedAt: 'likedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type StoryViewScalarFieldEnum = (typeof StoryViewScalarFieldEnum)[keyof typeof StoryViewScalarFieldEnum]
+
+
+export const PushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PushSubscriptionScalarFieldEnum = (typeof PushSubscriptionScalarFieldEnum)[keyof typeof PushSubscriptionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2720,6 +2910,48 @@ export type ListEnumStoryKindFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'StoryGradient'
+ */
+export type EnumStoryGradientFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoryGradient'>
+    
+
+
+/**
+ * Reference to a field of type 'StoryGradient[]'
+ */
+export type ListEnumStoryGradientFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoryGradient[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StoryFont'
+ */
+export type EnumStoryFontFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoryFont'>
+    
+
+
+/**
+ * Reference to a field of type 'StoryFont[]'
+ */
+export type ListEnumStoryFontFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoryFont[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StoryAlign'
+ */
+export type EnumStoryAlignFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoryAlign'>
+    
+
+
+/**
+ * Reference to a field of type 'StoryAlign[]'
+ */
+export type ListEnumStoryAlignFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoryAlign[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2904,7 +3136,9 @@ export type GlobalOmitConfig = {
   communityMember?: Prisma.CommunityMemberOmit
   block?: Prisma.BlockOmit
   story?: Prisma.StoryOmit
+  storyMention?: Prisma.StoryMentionOmit
   storyView?: Prisma.StoryViewOmit
+  pushSubscription?: Prisma.PushSubscriptionOmit
 }
 
 /* Types for Logging */
