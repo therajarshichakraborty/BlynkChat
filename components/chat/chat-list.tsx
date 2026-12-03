@@ -26,6 +26,9 @@ import { ChatListItem } from "./chat-list-item";
 import { ChatSearch } from "./chat-search";
 import { PeopleResults } from "./people-results";
 import { PushPrompt } from "./push-prompt";
+import { StoryTray } from "@/components/story/story-tray";
+import type { SenderView } from "@/types/message";
+import type { StoryTray as StoryTrayData } from "@/types/story";
 import { useUnreadTotal } from "@/components/shell/unread-provider";
 
 type ChatListData = {
@@ -37,6 +40,8 @@ type ChatListData = {
 type ChatListProps = {
   initial: ChatListData & { loadedAt: number };
   meId: string;
+  stories: StoryTrayData;
+  me: SenderView;
 };
 
 type Loaded = ChatListData & { key: string };
@@ -56,7 +61,7 @@ function listKey(filter: ChatFilter, query: string) {
   return `${filter}:${query.trim()}`;
 }
 
-export function ChatList({ initial, meId }: ChatListProps) {
+export function ChatList({ initial, meId, stories, me }: ChatListProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const params = useParams<{ id?: string }>();
@@ -201,6 +206,7 @@ export function ChatList({ initial, meId }: ChatListProps) {
         )}
         aria-busy={searching || !current}
       >
+        {query ? null : <StoryTray initial={stories} me={me} />}
         {query ? null : <PushPrompt />}
         {empty ? (
           <EmptyState

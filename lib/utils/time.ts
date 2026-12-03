@@ -72,3 +72,13 @@ export function lastSeenLabel(iso: string, timeZone: string, now = new Date()) {
   if (diff === 1) return `last seen yesterday at ${time}`;
   return `last seen ${dayLabel(iso, timeZone, now).toLowerCase()}`;
 }
+
+export function shortAgo(iso: string, now = Date.now()) {
+  const minutes = Math.max(
+    0,
+    Math.floor((now - new Date(iso).getTime()) / 60_000),
+  );
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  return `${Math.floor(minutes / 60)}h`;
+}

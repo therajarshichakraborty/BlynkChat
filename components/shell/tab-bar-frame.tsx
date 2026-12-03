@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-const immersive = [/^\/chats\/[^/]+$/, /^\/groups\/new$/];
+const immersive = [/^\/chats\/[^/]+$/, /^\/groups\/new$/, /^\/stories\/[^/]+$/];
 
 export function TabBarFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();

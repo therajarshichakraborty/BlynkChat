@@ -18,5 +18,6 @@ export const config = {
     "/groups/:path*",
     "/people/:path*",
     "/settings/:path*",
+    "/stories/:path*",
   ],
 };

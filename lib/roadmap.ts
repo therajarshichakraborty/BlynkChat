@@ -102,19 +102,6 @@ export const roadmap: RoadmapFeature[] = [
     ],
   },
   {
-    slug: "stories",
-    group: "social",
-    title: "Stories",
-    short: "Moments that disappear in a day",
-    summary:
-      "Share a photo or a line of text with your contacts that fades away after 24 hours.",
-    details: [
-      "Text and photo stories",
-      "See who viewed yours",
-      "Rings show what you have not seen yet",
-    ],
-  },
-  {
     slug: "channels",
     group: "social",
     title: "Channels",
