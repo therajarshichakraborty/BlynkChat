@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Rail } from "@/components/shell/rail";
+import { CommandPalette } from "@/components/shell/command-palette";
 import { PushProvider } from "@/components/shell/push-provider";
 import { RealtimeBridge } from "@/components/shell/realtime-bridge";
 import { SoundEffects } from "@/components/shell/sound-effects";
@@ -43,6 +44,7 @@ export default async function AppLayout({ children, modal }: AppLayoutProps) {
             </div>
             <RealtimeBridge />
             <SoundEffects meId={me.id} />
+            <CommandPalette />
           </UnreadProvider>
         </PushProvider>
       </ToastProvider>

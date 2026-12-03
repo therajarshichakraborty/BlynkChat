@@ -13,7 +13,13 @@ export function ChatSearch({ value, onChange }: ChatSearchProps) {
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA");
+      if (event.key === "/" && !typing) {
         event.preventDefault();
         inputRef.current?.focus();
       }
@@ -26,7 +32,7 @@ export function ChatSearch({ value, onChange }: ChatSearchProps) {
     <SearchInput
       ref={inputRef}
       label="Search chats"
-      shortcut="⌘K"
+      shortcut="/"
       placeholder="Search chats and people"
       value={value}
       onChange={(event) => onChange(event.target.value)}
