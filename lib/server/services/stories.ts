@@ -6,16 +6,18 @@ import type {
   StoryGradient as DbStoryGradient,
 } from "@/prisma/generated/client";
 import type { MessageView } from "@/types/message";
-import type {
-  AuthorStories,
-  StoryAlign,
-  StoryCard,
-  StoryFont,
-  StoryGradient,
-  StoryItem,
-  StoryTray,
-  StoryTrayEntry,
-  StoryViewerEntry,
+import {
+  defaultMusicClipMs,
+  musicPreviewMs,
+  type AuthorStories,
+  type StoryAlign,
+  type StoryCard,
+  type StoryFont,
+  type StoryGradient,
+  type StoryItem,
+  type StoryTray,
+  type StoryTrayEntry,
+  type StoryViewerEntry,
 } from "@/types/story";
 import { db } from "../db";
 import { forbidden, invalid, notFound } from "../errors";
@@ -39,7 +41,7 @@ export type CreateStoryInput = {
   align: StoryAlign;
   allowReplies: boolean;
   allowResharing: boolean;
-  music?: { trackId: string; startMs: number };
+  music?: { trackId: string; startMs: number; clipMs: number };
 };
 
 export function toGradient(value: DbStoryGradient): StoryGradient {
@@ -167,7 +169,7 @@ export async function listStoryTray(userId: string): Promise<StoryTray> {
   return { mine: entries.find((entry) => entry.mine) ?? null, others };
 }
 
-const storySelect = {
+export const storySelect = {
   id: true,
   authorId: true,
   body: true,
@@ -184,6 +186,7 @@ const storySelect = {
   musicArtworkUrl: true,
   musicPreviewUrl: true,
   musicStartMs: true,
+  musicClipMs: true,
   resharedFromId: true,
   resharedFrom: {
     select: {
@@ -203,7 +206,7 @@ const storySelect = {
   _count: { select: { views: true } },
 } satisfies Prisma.StorySelect;
 
-type StoryRow = Prisma.StoryGetPayload<{ select: typeof storySelect }>;
+export type StoryRow = Prisma.StoryGetPayload<{ select: typeof storySelect }>;
 
 function toCard(
   row: NonNullable<StoryRow["resharedFrom"]>,
@@ -221,7 +224,7 @@ function toCard(
   };
 }
 
-function toItem(
+export function toItem(
   row: StoryRow,
   options: {
     mine: boolean;
@@ -251,6 +254,7 @@ function toItem(
             artworkUrl: row.musicArtworkUrl ?? "",
             previewUrl: row.musicPreviewUrl,
             startMs: row.musicStartMs,
+            clipMs: row.musicClipMs,
           }
         : null,
     allowReplies: row.allowReplies,
@@ -397,11 +401,16 @@ export async function createStory(
   ]);
   if (input.music && !track)
     throw invalid("That song is not available right now. Pick another one.");
+  const playableMs = Math.min(
+    track?.durationMs ?? musicPreviewMs,
+    musicPreviewMs,
+  );
+  const clipMs = Math.min(
+    input.music?.clipMs ?? defaultMusicClipMs,
+    playableMs,
+  );
   const startMs = input.music
-    ? Math.min(
-        input.music.startMs,
-        Math.max(0, (track?.durationMs ?? 30_000) - 5000),
-      )
+    ? Math.min(input.music.startMs, Math.max(0, playableMs - clipMs))
     : 0;
 
   const story = await db.story.create({
@@ -423,6 +432,7 @@ export async function createStory(
             musicArtworkUrl: track.artworkUrl,
             musicPreviewUrl: track.previewUrl,
             musicStartMs: startMs,
+            musicClipMs: clipMs,
           }
         : {}),
       mentions: { create: mentioned.map((id) => ({ userId: id })) },

@@ -220,7 +220,11 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
             allowReplies,
             allowResharing,
             music: music
-              ? { trackId: music.track.id, startMs: music.startMs }
+              ? {
+                  trackId: music.track.id,
+                  startMs: music.startMs,
+                  clipMs: music.clipMs,
+                }
               : undefined,
           });
       if (!result.ok) {

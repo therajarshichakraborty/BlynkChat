@@ -86,7 +86,7 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
   const story = stories[index];
   const paused = holding || typing || sheetOpen || confirmDelete || hidden;
   const duration = story
-    ? storyDurationMs(story.music !== null, story.body)
+    ? storyDurationMs(story.music?.clipMs ?? null, story.body)
     : 5000;
 
   const close = useCallback(() => {
@@ -261,7 +261,18 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
       aria-modal="true"
       aria-label={`${data.author.name}'s story`}
     >
-      <audio ref={audioRef} preload="auto" loop />
+      <audio
+        ref={audioRef}
+        preload="auto"
+        loop
+        onTimeUpdate={(event) => {
+          const music = story?.music;
+          if (!music) return;
+          const audio = event.currentTarget;
+          if (audio.currentTime * 1000 >= music.startMs + music.clipMs)
+            audio.currentTime = music.startMs / 1000;
+        }}
+      />
       <div
         aria-hidden="true"
         className={cn(

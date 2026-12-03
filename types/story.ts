@@ -29,6 +29,14 @@ export type MusicTrack = {
   durationMs: number;
 };
 
+export const musicPreviewMs = 30_000;
+
+export const musicClipMinMs = 5000;
+
+export const musicClipPresets = [20_000, musicPreviewMs] as const;
+
+export const defaultMusicClipMs = 20_000;
+
 export type StoryMusic = {
   trackId: string;
   title: string;
@@ -36,6 +44,7 @@ export type StoryMusic = {
   artworkUrl: string;
   previewUrl: string;
   startMs: number;
+  clipMs: number;
 };
 
 export type StoryMention = {
@@ -70,6 +79,12 @@ export type StoryItem = {
   seen: boolean;
   liked: boolean;
   stats: { views: number; likes: number } | null;
+};
+
+export type ArchivedStory = StoryItem & {
+  active: boolean;
+  stats: { views: number; likes: number };
+  replies: number;
 };
 
 export type AuthorStories = {

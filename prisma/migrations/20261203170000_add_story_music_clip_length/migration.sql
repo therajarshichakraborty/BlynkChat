@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "story" ADD COLUMN     "musicClipMs" INTEGER NOT NULL DEFAULT 15000;

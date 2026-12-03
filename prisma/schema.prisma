@@ -549,6 +549,7 @@ model Story {
   musicArtworkUrl String?
   musicPreviewUrl String?
   musicStartMs    Int            @default(0)
+  musicClipMs     Int            @default(15000)
   expiresAt       DateTime
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt

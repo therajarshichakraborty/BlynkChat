@@ -19,9 +19,20 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Skeleton, stagger } from "@/components/ui/skeleton";
 import { searchMusic } from "@/lib/actions/stories";
 import { cn } from "@/lib/utils/cn";
-import type { MusicTrack } from "@/types/story";
+import {
+  defaultMusicClipMs,
+  musicClipMinMs,
+  musicClipPresets,
+  musicPreviewMs,
+  type MusicTrack,
+} from "@/types/story";
 
-export type PickedMusic = { track: MusicTrack; startMs: number };
+export type PickedMusic = {
+  track: MusicTrack;
+  startMs: number;
+  clipMs: number;
+  custom: boolean;
+};
 
 type MusicPickerProps = {
   artists: string[];
@@ -31,7 +42,26 @@ type MusicPickerProps = {
 };
 
 const featured = "For you";
-const clipMs = 15_000;
+
+function playableMs(track: MusicTrack) {
+  return Math.min(track.durationMs, musicPreviewMs);
+}
+
+function latestStart(track: MusicTrack, clipMs: number) {
+  return Math.max(0, playableMs(track) - clipMs);
+}
+
+function clipLabel(clipMs: number) {
+  return `${clipMs / 1000}s`;
+}
+
+function presetsFor(track: MusicTrack) {
+  return musicClipPresets.filter((preset) => preset <= playableMs(track));
+}
+
+function rangeFill(value: number, min: number, max: number) {
+  return max > min ? `${((value - min) / (max - min)) * 100}%` : "100%";
+}
 
 function clock(ms: number) {
   const seconds = Math.floor(ms / 1000);
@@ -106,7 +136,16 @@ export function MusicPicker({
   }
 
   function choose(track: MusicTrack) {
-    const next = { track, startMs: 0 };
+    const preferred = picked?.clipMs ?? defaultMusicClipMs;
+    const clipMs = Math.min(preferred, playableMs(track));
+    const next = {
+      track,
+      startMs: 0,
+      clipMs,
+      custom:
+        (picked?.custom ?? false) ||
+        !presetsFor(track).some((preset) => preset === clipMs),
+    };
     setPicked(next);
     play(track, 0);
   }
@@ -123,9 +162,36 @@ export function MusicPicker({
     load("", next);
   }
 
-  const maxStart = picked
-    ? Math.max(0, Math.min(picked.track.durationMs, 30_000) - clipMs)
-    : 0;
+  function pickPreset(clipMs: number) {
+    if (!picked) return;
+    const startMs = Math.min(picked.startMs, latestStart(picked.track, clipMs));
+    setPicked({ ...picked, clipMs, startMs, custom: false });
+    play(picked.track, startMs);
+  }
+
+  function pickCustom() {
+    if (!picked) return;
+    setPicked({ ...picked, custom: true });
+  }
+
+  function moveCustomStart(startMs: number) {
+    if (!picked) return;
+    const endMs = Math.max(
+      picked.startMs + picked.clipMs,
+      startMs + musicClipMinMs,
+    );
+    setPicked({ ...picked, startMs, clipMs: endMs - startMs });
+  }
+
+  function moveCustomEnd(endMs: number) {
+    if (!picked) return;
+    setPicked({ ...picked, clipMs: endMs - picked.startMs });
+  }
+
+  const presets = picked ? presetsFor(picked.track) : [];
+  const playable = picked ? playableMs(picked.track) : 0;
+
+  const maxStart = picked ? latestStart(picked.track, picked.clipMs) : 0;
 
   return (
     <div
@@ -134,7 +200,19 @@ export function MusicPicker({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <audio ref={audioRef} preload="none" onEnded={() => setPlayingId(null)} />
+      <audio
+        ref={audioRef}
+        preload="none"
+        onEnded={() => setPlayingId(null)}
+        onTimeUpdate={(event) => {
+          if (!picked || playingId !== picked.track.id) return;
+          const audio = event.currentTarget;
+          if (audio.currentTime * 1000 >= picked.startMs + picked.clipMs) {
+            audio.pause();
+            setPlayingId(null);
+          }
+        }}
+      />
       <section
         aria-labelledby="music-picker-title"
         className="flex h-[82%] w-full animate-sheet flex-col overflow-hidden rounded-t-[26px] bg-card text-fg shadow-lg md:h-[min(80dvh,720px)] md:max-w-md md:rounded-[26px]"
@@ -286,10 +364,95 @@ export function MusicPicker({
                 <span className="text-muted"> · {picked.track.artist}</span>
               </span>
               <span className="text-xs text-muted tabular-nums">
-                {clock(picked.startMs)}–{clock(picked.startMs + clipMs)}
+                {clock(picked.startMs)}–{clock(picked.startMs + picked.clipMs)}
               </span>
             </div>
-            {maxStart > 0 ? (
+            <div className="flex flex-col gap-1.5">
+              <span
+                id="music-clip-length"
+                className="text-xs font-medium text-muted"
+              >
+                How long it plays
+              </span>
+              <div
+                role="group"
+                aria-labelledby="music-clip-length"
+                className="flex flex-wrap gap-1.5"
+              >
+                {presets.map((preset) => (
+                  <ChipButton
+                    key={preset}
+                    active={!picked.custom && picked.clipMs === preset}
+                    onClick={() => pickPreset(preset)}
+                  >
+                    {clipLabel(preset)}
+                  </ChipButton>
+                ))}
+                <ChipButton active={picked.custom} onClick={pickCustom}>
+                  Custom
+                </ChipButton>
+              </div>
+            </div>
+            {picked.custom ? (
+              <div className="flex flex-col gap-2.5">
+                <label className="flex flex-col gap-1.5">
+                  <span className="flex justify-between text-xs font-medium text-muted">
+                    <span>Starts at</span>
+                    <span className="tabular-nums">
+                      {clock(picked.startMs)}
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={playable - musicClipMinMs}
+                    step={500}
+                    value={picked.startMs}
+                    onChange={(event) =>
+                      moveCustomStart(Number(event.target.value))
+                    }
+                    onPointerUp={() => play(picked.track, picked.startMs)}
+                    onKeyUp={() => play(picked.track, picked.startMs)}
+                    className="range w-full"
+                    style={{
+                      ["--range-fill" as string]: rangeFill(
+                        picked.startMs,
+                        0,
+                        playable - musicClipMinMs,
+                      ),
+                    }}
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="flex justify-between text-xs font-medium text-muted">
+                    <span>Ends at</span>
+                    <span className="tabular-nums">
+                      {clock(picked.startMs + picked.clipMs)}
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={picked.startMs + musicClipMinMs}
+                    max={playable}
+                    step={500}
+                    value={picked.startMs + picked.clipMs}
+                    onChange={(event) =>
+                      moveCustomEnd(Number(event.target.value))
+                    }
+                    onPointerUp={() => play(picked.track, picked.startMs)}
+                    onKeyUp={() => play(picked.track, picked.startMs)}
+                    className="range w-full"
+                    style={{
+                      ["--range-fill" as string]: rangeFill(
+                        picked.startMs + picked.clipMs,
+                        picked.startMs + musicClipMinMs,
+                        playable,
+                      ),
+                    }}
+                  />
+                </label>
+              </div>
+            ) : maxStart > 0 ? (
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-muted">
                   Choose the part that plays
@@ -310,7 +473,11 @@ export function MusicPicker({
                   onKeyUp={() => play(picked.track, picked.startMs)}
                   className="range w-full"
                   style={{
-                    ["--range-fill" as string]: `${(picked.startMs / maxStart) * 100}%`,
+                    ["--range-fill" as string]: rangeFill(
+                      picked.startMs,
+                      0,
+                      maxStart,
+                    ),
                   }}
                 />
               </label>

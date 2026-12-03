@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { storyAligns, storyFonts, storyGradients } from "@/types/story";
+import {
+  musicClipMinMs,
+  musicPreviewMs,
+  storyAligns,
+  storyFonts,
+  storyGradients,
+} from "@/types/story";
 import { idSchema } from "./common";
 import { messageBodyLimit } from "./messages";
 
@@ -21,6 +27,11 @@ export const createStorySchema = z.object({
     .object({
       trackId: z.string().regex(/^\d{1,20}$/, "Pick a song from the list."),
       startMs: z.number().int().min(0).max(25_000),
+      clipMs: z
+        .number()
+        .int()
+        .min(musicClipMinMs, "The song needs to play for at least 5 seconds.")
+        .max(musicPreviewMs, "Songs can play for up to 30 seconds."),
     })
     .optional(),
 });

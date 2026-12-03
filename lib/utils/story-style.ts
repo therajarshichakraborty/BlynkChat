@@ -68,7 +68,7 @@ export function storyTextSize(text: string, compact = false) {
 
 export const mentionSplitter = /(@[a-z0-9_]{3,20})/gi;
 
-export function storyDurationMs(hasMusic: boolean, text: string) {
-  if (hasMusic) return 15_000;
+export function storyDurationMs(musicClipMs: number | null, text: string) {
+  if (musicClipMs !== null) return musicClipMs;
   return Math.min(12_000, 5000 + Math.floor(text.length / 40) * 1000);
 }
