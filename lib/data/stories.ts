@@ -1,6 +1,6 @@
 import "server-only";
 import { ServiceError } from "@/lib/server/errors";
-import { curatedArtists } from "@/lib/server/services/music";
+import { curatedCollections } from "@/lib/server/services/music";
 import {
   getReshareSource,
   listAuthorStories,
@@ -46,5 +46,5 @@ export async function findReshareSource(
 }
 
 export function getMusicArtists(): string[] {
-  return curatedArtists.map((artist) => artist.name);
+  return curatedCollections.map((collection) => collection.name);
 }

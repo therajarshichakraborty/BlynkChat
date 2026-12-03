@@ -3,8 +3,8 @@
 import { after } from "next/server";
 import { runAction } from "@/lib/server/action";
 import {
-  artistTracks,
-  curatedArtists,
+  collectionTracks,
+  curatedCollections,
   searchTracks,
 } from "@/lib/server/services/music";
 import { notifyNewMessage } from "@/lib/server/services/push";
@@ -117,12 +117,12 @@ export async function findMentionCandidates(input: { query: string }) {
 
 export async function searchMusic(input: { query: string; artist?: string }) {
   return runAction(musicSearchSchema, input, (_userId, data) =>
-    data.artist ? artistTracks(data.artist) : searchTracks(data.query),
+    data.artist ? collectionTracks(data.artist) : searchTracks(data.query),
   );
 }
 
 export async function loadMusicArtists() {
   return runAction(z.object({}), {}, async () =>
-    curatedArtists.map((artist) => artist.name),
+    curatedCollections.map((collection) => collection.name),
   );
 }

@@ -3,48 +3,144 @@ import { z } from "zod";
 import type { MusicTrack } from "@/types/story";
 import { unavailable } from "../errors";
 
-type CuratedArtist = {
-  name: string;
+type SearchQuery = {
   term: string;
-  matches: RegExp;
+  attribute?: "artistTerm";
 };
 
-export const curatedArtists: CuratedArtist[] = [
-  { name: "Chandrabindoo", term: "Chandrabindoo", matches: /chandrabindo/i },
-  { name: "Fossils", term: "Fossils", matches: /fossils/i },
-  { name: "Cactus", term: "Cactus", matches: /^cactus$/i },
-  {
-    name: "Mohiner Ghoraguli",
-    term: "Mohiner Ghoraguli",
-    matches: /mohiner ghoraguli/i,
-  },
-  { name: "Lakkhichhara", term: "Lakkhichhara", matches: /lakkhichhara/i },
-  { name: "Anjan Dutt", term: "Anjan Dutt", matches: /anjan dutt/i },
-  { name: "Kabir Suman", term: "Kabir Suman", matches: /kabir suman/i },
-  { name: "Nachiketa", term: "Nachiketa", matches: /nachiketa/i },
-  { name: "Anupam Roy", term: "Anupam Roy", matches: /anupam roy/i },
-  { name: "Rupam Islam", term: "Rupam Islam", matches: /rupam islam/i },
-  { name: "Shilajit", term: "Shilajit", matches: /^(shilajit|silajit)/i },
-  { name: "Somlata", term: "Somlata", matches: /somlata/i },
-  { name: "Pota", term: "Pota", matches: /^pota$/i },
-  { name: "Lopamudra", term: "Lopamudra Mitra", matches: /lopamudra/i },
-  {
-    name: "Anindya Chatterjee",
-    term: "Anindya Chatterjee",
-    matches: /anindya chatterjee/i,
-  },
-  { name: "Rupankar", term: "Rupankar", matches: /rupankar/i },
+type MusicCollection = {
+  name: string;
+  queries: SearchQuery[];
+  keep: (track: ItunesTrack) => boolean;
+};
+
+function byArtist(
+  name: string,
+  term: string,
+  matches: RegExp,
+): MusicCollection {
+  return {
+    name,
+    queries: [{ term, attribute: "artistTerm" }],
+    keep: (track) => matches.test(track.artistName),
+  };
+}
+
+const nonBangla = /bollywood|malayalam|tamil|telugu|kannada|punjabi/i;
+
+const rayFilms = [
+  "Satyajit Ray",
+  "Sonar Kella",
+  "Charulata",
+  "Hirak Rajar Deshe",
+  "Goopy Gyne Bagha Byne",
+  "Joy Baba Felunath",
+  "Aranyer Din Ratri",
 ];
 
-const featuredArtists = [
+export const curatedCollections: MusicCollection[] = [
+  {
+    name: "Satyajit Ray",
+    queries: rayFilms.map((term, index) =>
+      index === 0 ? { term, attribute: "artistTerm" } : { term },
+    ),
+    keep: (track) => /satyajit ray/i.test(track.artistName),
+  },
+  {
+    name: "Pather Panchali",
+    queries: [
+      { term: "Pather Panchali" },
+      { term: "Apu Trilogy Ravi Shankar" },
+    ],
+    keep: (track) =>
+      /pather panchali|apur sansar|aparajito|apu/i.test(
+        `${track.trackName} ${track.collectionName ?? ""}`,
+      ) && /ravi shankar|anoushka shankar|satyajit ray/i.test(track.artistName),
+  },
+  {
+    name: "Ray film songs",
+    queries: [
+      { term: "Goopy Gyne Bagha Byne" },
+      { term: "Hirak Rajar Deshe" },
+      { term: "Goopy Bagha Phire Elo" },
+    ],
+    keep: (track) =>
+      /goopy|hirak rajar/i.test(track.collectionName ?? "") &&
+      !/satyajit ray/i.test(track.artistName),
+  },
+  {
+    name: "Piku",
+    queries: [{ term: "Piku" }, { term: "Piku Theme" }],
+    keep: (track) =>
+      /^piku/i.test(track.collectionName ?? "") ||
+      /piku theme/i.test(track.trackName),
+  },
+  {
+    name: "Golden era",
+    queries: [
+      { term: "Sandhya Mukherjee", attribute: "artistTerm" },
+      { term: "Shyamal Mitra", attribute: "artistTerm" },
+      { term: "Manna Dey", attribute: "artistTerm" },
+      { term: "Kishore Kumar Bengali" },
+      { term: "Manabendra Mukherjee", attribute: "artistTerm" },
+    ],
+    keep: (track) =>
+      /sandhya mukherjee|shyamal mitra|manna dey|kishore kumar|manabendra/i.test(
+        track.artistName,
+      ) && !nonBangla.test(track.primaryGenreName ?? ""),
+  },
+  {
+    name: "Rabindrasangeet",
+    queries: [
+      { term: "Debabrata Biswas", attribute: "artistTerm" },
+      { term: "Rabindra Sangeet" },
+      { term: "Suchitra Mitra", attribute: "artistTerm" },
+    ],
+    keep: (track) =>
+      !nonBangla.test(track.primaryGenreName ?? "") &&
+      track.trackName.toLowerCase() !== "rabindra sangeet",
+  },
+  byArtist("Chandrabindoo", "Chandrabindoo", /chandrabindo/i),
+  byArtist("Fossils", "Fossils", /fossils/i),
+  byArtist("Cactus", "Cactus", /^cactus$/i),
+  byArtist("Mohiner Ghoraguli", "Mohiner Ghoraguli", /mohiner ghoraguli/i),
+  byArtist("Lakkhichhara", "Lakkhichhara", /lakkhichhara/i),
+  byArtist("Prithibi", "Prithibi", /^prithibi$/i),
+  byArtist("Anjan Dutt", "Anjan Dutt", /anjan dutt/i),
+  byArtist("Kabir Suman", "Kabir Suman", /kabir suman/i),
+  byArtist("Nachiketa", "Nachiketa", /nachiketa/i),
+  byArtist("Anupam Roy", "Anupam Roy", /anupam roy/i),
+  byArtist("Rupam Islam", "Rupam Islam", /rupam islam/i),
+  byArtist("Hemanta Mukherjee", "Hemanta Mukherjee", /hemanta mukherjee/i),
+  byArtist("Arnob", "Arnob", /^arnob/i),
+  byArtist("Shilajit", "Shilajit", /^(shilajit|silajit)/i),
+  byArtist("Somlata", "Somlata", /somlata/i),
+  byArtist("Iman Chakraborty", "Iman Chakraborty", /iman chakraborty/i),
+  byArtist("Lagnajita", "Lagnajita Chakraborty", /lagnajita/i),
+  byArtist("Pota", "Pota", /^pota$/i),
+  byArtist("Lopamudra", "Lopamudra Mitra", /lopamudra/i),
+  byArtist("Anindya Chatterjee", "Anindya Chatterjee", /anindya chatterjee/i),
+  byArtist("Rupankar", "Rupankar", /rupankar/i),
+];
+
+const featuredCollections = [
   "Chandrabindoo",
+  "Satyajit Ray",
   "Fossils",
+  "Piku",
   "Cactus",
   "Mohiner Ghoraguli",
+  "Pather Panchali",
+  "Golden era",
   "Lakkhichhara",
+  "Rabindrasangeet",
   "Anjan Dutt",
+  "Ray film songs",
   "Anupam Roy",
+  "Hemanta Mukherjee",
   "Nachiketa",
+  "Arnob",
+  "Prithibi",
 ];
 
 const itunesSchema = z.object({
@@ -54,6 +150,8 @@ const itunesSchema = z.object({
       trackId: z.number(),
       trackName: z.string(),
       artistName: z.string(),
+      collectionName: z.string().optional(),
+      primaryGenreName: z.string().optional(),
       artworkUrl100: z.string().optional(),
       previewUrl: z.string().optional(),
       trackTimeMillis: z.number().optional(),
@@ -67,7 +165,7 @@ const musicUnavailable =
   "Music is not reachable right now. Try again in a moment.";
 const cacheTtlMs = 6 * 60 * 60 * 1000;
 const globalForMusic = globalThis as typeof globalThis & {
-  relayMusicCache?: Map<string, { expiresAt: number; tracks: MusicTrack[] }>;
+  relayMusicCache?: Map<string, { expiresAt: number; tracks: ItunesTrack[] }>;
 };
 const cache = globalForMusic.relayMusicCache ?? new Map();
 globalForMusic.relayMusicCache = cache;
@@ -87,7 +185,7 @@ function toTrack(item: ItunesTrack): MusicTrack | null {
   };
 }
 
-async function fetchTracks(params: Record<string, string>) {
+function searchUrl(params: Record<string, string>) {
   const url = new URL("https://itunes.apple.com/search");
   for (const [key, value] of Object.entries({
     media: "music",
@@ -96,10 +194,10 @@ async function fetchTracks(params: Record<string, string>) {
     ...params,
   }))
     url.searchParams.set(key, value);
-  return request(url);
+  return url;
 }
 
-async function request(url: URL): Promise<MusicTrack[]> {
+async function request(url: URL): Promise<ItunesTrack[]> {
   const key = url.toString();
   const cached = cache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.tracks;
@@ -111,11 +209,17 @@ async function request(url: URL): Promise<MusicTrack[]> {
     await response.json().catch(() => null),
   );
   if (!parsed.success) throw unavailable(musicUnavailable);
-  const tracks = parsed.data.results
+  cache.set(key, {
+    expiresAt: Date.now() + cacheTtlMs,
+    tracks: parsed.data.results,
+  });
+  return parsed.data.results;
+}
+
+function playable(items: ItunesTrack[]) {
+  return items
     .map(toTrack)
     .filter((track): track is MusicTrack => track !== null);
-  cache.set(key, { expiresAt: Date.now() + cacheTtlMs, tracks });
-  return tracks;
 }
 
 function unique(tracks: MusicTrack[]) {
@@ -129,16 +233,22 @@ function unique(tracks: MusicTrack[]) {
   });
 }
 
-export async function artistTracks(name: string, limit = 25) {
-  const artist = curatedArtists.find((item) => item.name === name);
-  if (!artist) return [];
-  const tracks = await fetchTracks({
-    term: artist.term,
-    attribute: "artistTerm",
-    limit: "50",
-  });
+export async function collectionTracks(name: string, limit = 40) {
+  const collection = curatedCollections.find((item) => item.name === name);
+  if (!collection) return [];
+  const results = await Promise.all(
+    collection.queries.map((query) =>
+      request(
+        searchUrl({
+          term: query.term,
+          limit: "50",
+          ...(query.attribute ? { attribute: query.attribute } : {}),
+        }),
+      ).catch((): ItunesTrack[] => []),
+    ),
+  );
   return unique(
-    tracks.filter((track) => artist.matches.test(track.artist)),
+    interleave(results.map((items) => playable(items.filter(collection.keep)))),
   ).slice(0, limit);
 }
 
@@ -155,17 +265,17 @@ function interleave(lists: MusicTrack[][]) {
 
 export async function featuredTracks() {
   const lists = await Promise.all(
-    featuredArtists.map((name) =>
-      artistTracks(name, 5).catch((): MusicTrack[] => []),
+    featuredCollections.map((name) =>
+      collectionTracks(name, 5).catch((): MusicTrack[] => []),
     ),
   );
-  return unique(interleave(lists)).slice(0, 40);
+  return unique(interleave(lists)).slice(0, 70);
 }
 
 export async function searchTracks(query: string) {
   const term = query.trim();
   if (!term) return featuredTracks();
-  return unique(await fetchTracks({ term, limit: "30" }));
+  return unique(playable(await request(searchUrl({ term, limit: "40" }))));
 }
 
 export async function lookupTrack(trackId: string) {
@@ -173,6 +283,6 @@ export async function lookupTrack(trackId: string) {
   url.searchParams.set("id", trackId);
   url.searchParams.set("country", "IN");
   url.searchParams.set("entity", "song");
-  const tracks = await request(url);
+  const tracks = playable(await request(url));
   return tracks.find((track) => track.id === trackId) ?? null;
 }

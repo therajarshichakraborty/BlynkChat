@@ -30,7 +30,7 @@ type MusicPickerProps = {
   onClose: () => void;
 };
 
-const featured = "Bangla picks";
+const featured = "For you";
 const clipMs = 15_000;
 
 function clock(ms: number) {
@@ -148,7 +148,7 @@ export function MusicPicker({
               Add music
             </h2>
             <p className="truncate text-xs text-muted">
-              Bangla bands first. 30 second previews from Apple Music.
+              Bangla bands, Ray, Piku and the golden era.
             </p>
           </div>
           <button
