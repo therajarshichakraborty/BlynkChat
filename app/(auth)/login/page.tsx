@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard } from "@/components/auth/auth-card";
 import { LoginForm } from "@/components/auth/login-form";
+import { redirectIfSignedIn } from "@/lib/server/session";
 import { safeRedirect } from "@/lib/utils/safe-redirect";
 
 export const metadata: Metadata = {
@@ -16,6 +17,8 @@ type LoginPageProps = {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { reset, next } = await searchParams;
+  const redirectTo = safeRedirect(next);
+  await redirectIfSignedIn(redirectTo);
 
   return (
     <AuthCard
@@ -43,7 +46,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           Your password was updated. Log in with your new password.
         </p>
       ) : null}
-      <LoginForm redirectTo={safeRedirect(next)} />
+      <LoginForm redirectTo={redirectTo} />
     </AuthCard>
   );
 }
