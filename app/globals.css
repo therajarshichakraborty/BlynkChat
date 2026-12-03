@@ -955,21 +955,8 @@
   }
 }
 
-.pipe-flow {
-  animation: pipe-flow 1.4s linear infinite;
-}
-
 .story-demo-progress {
-  animation: story-demo 5s linear infinite;
-}
-
-@keyframes pipe-flow {
-  from {
-    translate: -100% 0;
-  }
-  to {
-    translate: 200% 0;
-  }
+  animation: story-demo 6s linear forwards;
 }
 
 @keyframes story-demo {
@@ -978,6 +965,33 @@
   }
   to {
     width: 100%;
+  }
+}
+
+@media (hover: hover) {
+  [data-spotlight] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  [data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgb(217 130 43 / 0.1),
+      transparent 60%
+    );
+    transition: opacity 400ms ease;
+  }
+
+  [data-spotlight]:hover::after {
+    opacity: 1;
   }
 }
 
@@ -1000,5 +1014,9 @@
 
   .story-progress {
     animation-duration: var(--story-duration, 5s) !important;
+  }
+
+  .story-demo-progress {
+    animation-duration: 6s !important;
   }
 }

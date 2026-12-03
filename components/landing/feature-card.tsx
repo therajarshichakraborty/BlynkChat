@@ -22,6 +22,7 @@ export function FeatureCard({
     <article
       id={id}
       aria-labelledby={`${id}-title`}
+      data-spotlight=""
       className={cn(
         "group/card reveal relative flex scroll-mt-24 flex-col gap-6 overflow-hidden rounded-xl border border-line bg-card p-6 shadow-xs transition-[translate,box-shadow,border-color] duration-500 ease-smooth before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-linear-to-r before:from-transparent before:via-fg/25 before:to-transparent before:opacity-0 before:transition-opacity before:duration-500 hover:-translate-y-1 hover:border-line-strong hover:shadow-md hover:before:opacity-100 md:p-7",
         className,

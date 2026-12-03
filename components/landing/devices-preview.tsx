@@ -46,12 +46,12 @@ export function DevicesPreview() {
   return (
     <div aria-hidden="true" className="relative flex flex-col gap-5">
       <span className="absolute inset-x-8 top-0 bottom-10 -z-0 rounded-full bg-[radial-gradient(ellipse_at_center,var(--accent-soft),transparent_70%)]" />
-      <div className="relative flex items-end justify-center gap-4 pt-4 sm:gap-6">
+      <div className="relative flex items-end justify-center gap-3 pt-4 sm:gap-6">
         <span className="pointer-events-none absolute inset-x-[12%] top-[46%] h-px bg-[repeating-linear-gradient(90deg,var(--muted)_0_5px,transparent_5px_11px)]">
           <span className="sync-pulse absolute -top-[3px] size-[7px] rounded-full bg-accent-solid shadow-[0_0_0_4px_var(--accent-soft)]" />
         </span>
         <span className="flex flex-col items-center">
-          <Screen className="h-28 w-44 rounded-t-lg sm:h-32 sm:w-52">
+          <Screen className="h-24 w-36 rounded-t-lg sm:h-32 sm:w-52">
             <span className="flex h-full">
               <span className="flex w-1/3 flex-col gap-1.5 border-r border-line bg-surface p-1.5">
                 {[0, 1, 2].map((row) => (
@@ -69,12 +69,12 @@ export function DevicesPreview() {
               </span>
             </span>
           </Screen>
-          <span className="h-2 w-52 rounded-b-xl bg-linear-to-b from-line-strong to-line sm:w-60" />
+          <span className="h-2 w-42 rounded-b-xl bg-linear-to-b from-line-strong to-line sm:w-60" />
         </span>
-        <Screen className="h-28 w-20 rounded-xl sm:h-32 sm:w-24">
+        <Screen className="h-24 w-17 rounded-xl sm:h-32 sm:w-24">
           <MiniThread />
         </Screen>
-        <Screen className="h-22 w-11 rounded-[10px] sm:h-26 sm:w-13">
+        <Screen className="h-19 w-10 rounded-[10px] sm:h-26 sm:w-13">
           <MiniThread compact />
         </Screen>
       </div>
