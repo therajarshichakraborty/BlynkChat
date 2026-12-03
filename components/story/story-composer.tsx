@@ -44,7 +44,7 @@ import {
 } from "@/types/story";
 import { MusicPicker, type PickedMusic } from "./music-picker";
 import { MusicSticker } from "./music-sticker";
-import { ResharedCard } from "./story-canvas";
+import { ResharedCard, StorySurface } from "./story-canvas";
 
 type StoryComposerProps = {
   me: SenderView;
@@ -73,8 +73,10 @@ function ToolButton({
       title={label}
       aria-pressed={active}
       className={cn(
-        "inline-grid size-11 place-items-center rounded-full text-white backdrop-blur-md transition-[background-color,scale] duration-200 ease-spring active:scale-90",
-        active ? "bg-white text-[#0a0a0b]" : "bg-black/25 hover:bg-black/40",
+        "inline-grid size-11 place-items-center rounded-full backdrop-blur-md transition-[background-color,color,scale] duration-200 ease-spring active:scale-90",
+        active
+          ? "bg-(--story-solid) text-(--story-on-solid)"
+          : "bg-(--story-chip) text-(--story-ink) hover:bg-(--story-chip-hover)",
       )}
     >
       {children}
@@ -99,13 +101,15 @@ function TogglePill({
       onClick={onToggle}
       className={cn(
         "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium backdrop-blur-md transition-colors",
-        on ? "bg-white/90 text-[#0a0a0b]" : "bg-black/30 text-white/80",
+        on
+          ? "bg-(--story-solid) text-(--story-on-solid)"
+          : "bg-(--story-chip) text-(--story-ink-soft)",
       )}
     >
       <span
         className={cn(
           "size-1.5 rounded-full",
-          on ? "bg-[#22a559]" : "bg-white/50",
+          on ? "bg-[#22c55e]" : "bg-current opacity-50",
         )}
       />
       {label} {on ? "on" : "off"}
@@ -118,7 +122,7 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
   const { show } = useToast();
   const [body, setBody] = useState("");
   const [gradient, setGradient] = useState<StoryGradient>(
-    reshare?.gradient ?? "sunset",
+    reshare?.gradient ?? "paper",
   );
   const [font, setFont] = useState<StoryFont>("clean");
   const [align, setAlign] = useState<StoryAlign>("center");
@@ -230,7 +234,7 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-[#050506]"
+      className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center overflow-hidden bg-[#0b0b0d]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="story-composer-title"
@@ -239,16 +243,16 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
         {reshare ? "Add to your story" : "Create a story"}
       </h1>
       <div
+        aria-hidden="true"
         className={cn(
-          "relative isolate flex h-full w-full flex-col overflow-hidden transition-[background] duration-500 md:h-[min(92dvh,880px)] md:w-auto md:max-w-full md:aspect-[9/16] md:rounded-[28px]",
+          "pointer-events-none absolute inset-0 hidden scale-125 opacity-45 blur-[90px] transition-[background] duration-700 md:block",
           gradientClasses[gradient],
         )}
+      />
+      <StorySurface
+        gradient={gradient}
+        className="relative flex h-full w-full flex-col text-(--story-ink) md:h-[min(92dvh,900px)] md:w-auto md:max-w-[calc(100vw-4rem)] md:aspect-[9/16] md:rounded-[28px] md:shadow-[0_40px_120px_-30px_rgba(0,0,0,0.85)] md:ring-1 md:ring-white/10"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_20%_10%,rgba(255,255,255,0.28),transparent_60%),radial-gradient(ellipse_70%_50%_at_90%_100%,rgba(0,0,0,0.28),transparent_60%)]"
-        />
-
         <header className="flex items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]">
           <ToolButton label="Discard" onClick={close}>
             <XIcon size={20} />
@@ -314,7 +318,7 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
               }
             }}
             className={cn(
-              "w-full resize-none border-0 bg-transparent leading-[1.15] text-white caret-white outline-none [field-sizing:content] [text-shadow:0_1px_12px_rgba(0,0,0,0.18)] placeholder:text-white/60",
+              "w-full resize-none border-0 bg-transparent leading-[1.18] text-(--story-ink) caret-(--story-ink) outline-none [field-sizing:content] [text-shadow:var(--story-shadow)] placeholder:text-(--story-ink-soft)",
               fontClasses[reshare ? "clean" : font],
               storyTextSize(body || "Type something…", Boolean(reshare)),
               align === "center" || reshare ? "text-center" : "text-left",
@@ -337,14 +341,14 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
         </div>
 
         {mentionQuery !== null && candidates.length > 0 ? (
-          <ul className="mx-3 mb-2 flex animate-rise gap-2 overflow-x-auto rounded-2xl bg-black/35 p-2 backdrop-blur-md [scrollbar-width:none]">
+          <ul className="mx-3 mb-2 flex animate-rise gap-2 overflow-x-auto rounded-2xl bg-(--story-chip) p-2 backdrop-blur-md [scrollbar-width:none]">
             {candidates.map((person) => (
               <li key={person.id}>
                 <button
                   type="button"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => insertMention(person)}
-                  className="flex items-center gap-2 rounded-xl bg-white/90 py-1.5 pr-3 pl-1.5 text-left text-[#0a0a0b] transition-colors hover:bg-white"
+                  className="flex items-center gap-2 rounded-xl bg-white/95 py-1.5 pr-3 pl-1.5 text-left text-[#0a0a0b] shadow-sm ring-1 ring-black/5 transition-colors hover:bg-white"
                 >
                   <Avatar
                     initials={person.initials}
@@ -366,13 +370,13 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
           </ul>
         ) : null}
 
-        <footer className="flex flex-col gap-3 bg-linear-to-t from-black/45 to-transparent px-3 pt-6 pb-[max(14px,env(safe-area-inset-bottom))]">
+        <footer className="flex flex-col gap-3 bg-linear-to-t from-(--story-bottom) to-transparent px-3 pt-6 pb-[max(14px,env(safe-area-inset-bottom))]">
           {reshare ? null : (
             <>
               <div
                 role="radiogroup"
                 aria-label="Background"
-                className="flex justify-center gap-2.5"
+                className="-mx-3 flex justify-center-safe gap-2.5 overflow-x-auto px-4 py-1.5 [scrollbar-width:none]"
               >
                 {storyGradients.map((option) => (
                   <button
@@ -384,11 +388,13 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
                     title={gradientLabels[option]}
                     onClick={() => setGradient(option)}
                     className={cn(
-                      "size-7 rounded-full ring-2 ring-offset-0 transition-[scale,box-shadow] duration-200 ease-spring",
+                      "size-7 shrink-0 rounded-full shadow-sm ring-2 transition-[scale,box-shadow] duration-200 ease-spring",
                       gradientClasses[option],
+                      option === "paper" &&
+                        "outline outline-1 -outline-offset-1 outline-black/10",
                       gradient === option
-                        ? "scale-115 ring-white"
-                        : "ring-white/40 hover:scale-105",
+                        ? "scale-115 ring-(--story-ink)"
+                        : "ring-(--story-line) hover:scale-105",
                     )}
                   />
                 ))}
@@ -408,7 +414,7 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
             </>
           )}
           <div className="flex items-center gap-3">
-            <span className="flex min-w-0 items-center gap-2 text-white">
+            <span className="flex min-w-0 items-center gap-2">
               <Avatar
                 initials={me.initials}
                 tone={me.tone}
@@ -417,14 +423,14 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
               />
               <span className="truncate text-sm font-medium">Your story</span>
             </span>
-            <span className="ml-auto text-xs text-white/70 tabular-nums">
+            <span className="ml-auto text-xs text-(--story-ink-soft) tabular-nums">
               {body.length}/{limit}
             </span>
             <button
               type="button"
               onClick={post}
               disabled={!canPost || posting}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-base font-semibold text-[#0a0a0b] shadow-lg transition-[opacity,scale] duration-200 ease-spring active:scale-95 disabled:opacity-50"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-(--story-solid) px-5 text-base font-semibold text-(--story-on-solid) shadow-lg transition-[opacity,scale] duration-200 ease-spring active:scale-95 disabled:opacity-40"
             >
               {posting ? "Sharing…" : "Share"}
             </button>
@@ -439,7 +445,7 @@ export function StoryComposer({ me, artists, reshare }: StoryComposerProps) {
             onClose={() => setPickingMusic(false)}
           />
         ) : null}
-      </div>
+      </StorySurface>
     </div>
   );
 }

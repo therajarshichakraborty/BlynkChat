@@ -490,6 +490,54 @@
     animation: skeleton-rise 380ms var(--ease-smooth) both;
     animation-delay: calc(var(--stagger, 0) * 35ms);
   }
+
+  .story-ink-light {
+    --story-ink: #ffffff;
+    --story-ink-soft: rgb(255 255 255 / 0.78);
+    --story-chip: rgb(0 0 0 / 0.22);
+    --story-chip-hover: rgb(0 0 0 / 0.36);
+    --story-mark: rgb(255 255 255 / 0.24);
+    --story-line: rgb(255 255 255 / 0.45);
+    --story-track: rgb(255 255 255 / 0.34);
+    --story-solid: #ffffff;
+    --story-on-solid: #0a0a0b;
+    --story-top: rgb(0 0 0 / 0.38);
+    --story-bottom: rgb(0 0 0 / 0.46);
+    --story-shadow: 0 1px 14px rgb(0 0 0 / 0.2);
+  }
+
+  .story-ink-dark {
+    --story-ink: #17171c;
+    --story-ink-soft: rgb(23 23 28 / 0.58);
+    --story-chip: rgb(23 23 28 / 0.06);
+    --story-chip-hover: rgb(23 23 28 / 0.12);
+    --story-mark: rgb(23 23 28 / 0.08);
+    --story-line: rgb(23 23 28 / 0.16);
+    --story-track: rgb(23 23 28 / 0.12);
+    --story-solid: #17171c;
+    --story-on-solid: #ffffff;
+    --story-top: rgb(251 250 246 / 0.9);
+    --story-bottom: rgb(251 250 246 / 0.92);
+    --story-shadow: none;
+  }
+
+  .story-glow {
+    background-image:
+      radial-gradient(
+        ellipse 80% 60% at 18% 8%,
+        rgb(255 255 255 / 0.3),
+        transparent 62%
+      ),
+      radial-gradient(
+        ellipse 70% 50% at 92% 100%,
+        rgb(0 0 0 / 0.3),
+        transparent 62%
+      );
+  }
+
+  .story-progress {
+    animation: story-progress var(--story-duration, 5s) linear forwards;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -507,5 +555,9 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .story-progress {
+    animation-duration: var(--story-duration, 5s) !important;
   }
 }

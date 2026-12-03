@@ -30,7 +30,7 @@ export function StoryText({
   return (
     <p
       className={cn(
-        "w-full leading-[1.15] break-words whitespace-pre-wrap text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.18)]",
+        "w-full leading-[1.18] text-balance break-words whitespace-pre-wrap text-(--story-ink) [text-shadow:var(--story-shadow)]",
         fontClasses[font],
         storyTextSize(text, compact),
         align === "center" ? "text-center" : "text-left",
@@ -44,7 +44,7 @@ export function StoryText({
         return mention ? (
           <span
             key={index}
-            className="rounded-md bg-white/22 px-1 [box-decoration-break:clone] backdrop-blur-sm"
+            className="rounded-md bg-(--story-mark) px-1 [box-decoration-break:clone]"
           >
             {part}
           </span>

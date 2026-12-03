@@ -20,7 +20,7 @@ export function MusicSticker({
   return (
     <div
       className={cn(
-        "flex max-w-full items-center gap-2.5 rounded-2xl bg-white/92 py-1.5 pr-3.5 pl-1.5 text-[#0a0a0b] shadow-lg backdrop-blur-md",
+        "flex max-w-[86%] items-center gap-2.5 rounded-2xl bg-white/95 py-1.5 pr-3.5 pl-1.5 text-[#0a0a0b] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] ring-1 ring-black/5 backdrop-blur-md",
         className,
       )}
     >

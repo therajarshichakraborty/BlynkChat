@@ -11,6 +11,8 @@ import {
   useTransition,
   type FormEvent,
 } from "react";
+import { ChevronLeftIcon } from "@/components/icons/chevron-left-icon";
+import { ChevronRightIcon } from "@/components/icons/chevron-right-icon";
 import { EyeIcon } from "@/components/icons/eye-icon";
 import { HeartIcon } from "@/components/icons/heart-icon";
 import { RepeatIcon } from "@/components/icons/repeat-icon";
@@ -31,7 +33,11 @@ import {
 } from "@/lib/actions/stories";
 import { useRealtime } from "@/lib/realtime-client";
 import { cn } from "@/lib/utils/cn";
-import { storyDurationMs } from "@/lib/utils/story-style";
+import {
+  gradientClasses,
+  inkClass,
+  storyDurationMs,
+} from "@/lib/utils/story-style";
 import { shortAgo } from "@/lib/utils/time";
 import type { AuthorStories, StoryItem } from "@/types/story";
 import { StoryCanvas } from "./story-canvas";
@@ -245,15 +251,41 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
     });
   }
 
+  const hasPrevious = index > 0;
+  const hasNext = index < stories.length - 1 || nextAuthorId !== null;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-[#050506]"
+      className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center overflow-hidden bg-[#0b0b0d]"
       role="dialog"
       aria-modal="true"
       aria-label={`${data.author.name}'s story`}
     >
       <audio ref={audioRef} preload="auto" loop />
-      <div className="relative h-full w-full overflow-hidden md:h-[min(92dvh,880px)] md:w-auto md:max-w-full md:aspect-[9/16] md:rounded-[28px] md:shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 hidden scale-125 opacity-45 blur-[90px] transition-[background] duration-700 md:block",
+          gradientClasses[story.gradient],
+        )}
+      />
+
+      <button
+        type="button"
+        onClick={previous}
+        disabled={!hasPrevious}
+        aria-label="Previous story"
+        className="relative z-30 mr-5 hidden size-11 shrink-0 place-items-center rounded-full bg-white/12 text-white backdrop-blur-md transition-[background-color,opacity,scale] duration-200 ease-spring hover:bg-white/22 active:scale-90 disabled:pointer-events-none disabled:opacity-0 md:grid"
+      >
+        <ChevronLeftIcon size={22} />
+      </button>
+
+      <div
+        className={cn(
+          "relative h-full w-full overflow-hidden md:h-[min(92dvh,900px)] md:w-auto md:max-w-[calc(100vw-10rem)] md:aspect-[9/16] md:rounded-[28px] md:shadow-[0_40px_120px_-30px_rgba(0,0,0,0.85)] md:ring-1 md:ring-white/10",
+          inkClass(story.gradient),
+        )}
+      >
         <StoryCanvas
           key={story.id}
           body={story.body}
@@ -265,11 +297,11 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
           reshared={story.reshared}
           resharedUnavailable={story.resharedUnavailable}
           playing={Boolean(story.music) && !paused && !audioBlocked && !muted}
-          className="absolute inset-0 animate-fade-in pt-20 pb-28"
+          className="absolute inset-0 animate-fade-in pt-24 pb-32"
         />
 
         <div
-          className="absolute inset-0 z-10 select-none"
+          className="absolute inset-0 z-10 touch-manipulation select-none"
           onPointerDown={() => {
             pressedAt.current = Date.now();
             setHolding(true);
@@ -283,23 +315,29 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
           }}
           onPointerLeave={() => setHolding(false)}
           onPointerCancel={() => setHolding(false)}
+          onContextMenu={(event) => event.preventDefault()}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-linear-to-b from-black/45 to-transparent px-3 pt-[max(12px,env(safe-area-inset-top))] pb-8">
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-0 z-20 bg-linear-to-b from-(--story-top) to-transparent px-3 pt-[max(12px,env(safe-area-inset-top))] pb-10 text-(--story-ink) transition-opacity duration-300",
+            holding && "opacity-0",
+          )}
+        >
           <div className="flex gap-1" aria-hidden="true">
             {stories.map((item, position) => (
               <span
                 key={item.id}
-                className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30"
+                className="h-[2.5px] flex-1 overflow-hidden rounded-full bg-(--story-track)"
               >
                 {position < index ? (
-                  <span className="block h-full w-full bg-white" />
+                  <span className="block h-full w-full rounded-full bg-(--story-ink)" />
                 ) : position === index ? (
                   <span
                     key={`${item.id}:${restart}`}
-                    className="block h-full w-full origin-left bg-white"
+                    className="story-progress block h-full w-full origin-left rounded-full bg-(--story-ink)"
                     style={{
-                      animation: `story-progress ${duration}ms linear forwards`,
+                      ["--story-duration" as string]: `${duration}ms`,
                       animationPlayState: paused ? "paused" : "running",
                     }}
                     onAnimationEnd={next}
@@ -308,29 +346,23 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
               </span>
             ))}
           </div>
-          <div className="pointer-events-auto mt-3 flex items-center gap-2.5 text-white">
-            <Link
-              href={`/stories/${data.author.id}` as Route}
-              className="rounded-full"
-              aria-label={data.author.name}
-            >
-              <Avatar
-                initials={data.author.initials}
-                tone={data.author.tone}
-                image={data.author.image}
-                size="md"
-              />
-            </Link>
+          <div className="pointer-events-auto mt-3 flex items-center gap-2.5">
+            <Avatar
+              initials={data.author.initials}
+              tone={data.author.tone}
+              image={data.author.image}
+              size="md"
+              className="block leading-none"
+            />
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="truncate text-base font-semibold">
                 {data.mine ? "Your story" : data.author.name}
               </span>
-              <span className="truncate text-xs text-white/75">
+              <span className="truncate text-xs text-(--story-ink-soft)">
                 {shortAgo(story.createdAt)}
                 {story.reshared
                   ? ` · shared from @${story.reshared.author.username}`
                   : ""}
-                {paused && holding ? " · paused" : ""}
               </span>
             </span>
             <span className="ml-auto flex items-center gap-1">
@@ -345,8 +377,8 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
                     muted || audioBlocked ? "Unmute music" : "Mute music"
                   }
                   className={cn(
-                    "inline-grid size-10 place-items-center rounded-full transition-colors hover:bg-white/15",
-                    audioBlocked && "animate-pulse bg-white/15",
+                    "inline-grid size-10 place-items-center rounded-full transition-colors hover:bg-(--story-chip)",
+                    audioBlocked && "animate-pulse bg-(--story-chip)",
                   )}
                 >
                   {muted || audioBlocked ? (
@@ -360,7 +392,7 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
                 type="button"
                 onClick={close}
                 aria-label="Close story"
-                className="inline-grid size-10 place-items-center rounded-full transition-colors hover:bg-white/15"
+                className="inline-grid size-10 place-items-center rounded-full transition-colors hover:bg-(--story-chip)"
               >
                 <XIcon size={22} />
               </button>
@@ -368,13 +400,18 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
           </div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/55 to-transparent px-3 pt-10 pb-[max(14px,env(safe-area-inset-bottom))]">
+        <div
+          className={cn(
+            "absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-(--story-bottom) to-transparent px-3 pt-12 pb-[max(14px,env(safe-area-inset-bottom))] text-(--story-ink) transition-opacity duration-300",
+            holding && !typing && "opacity-0",
+          )}
+        >
           {data.mine ? (
-            <div className="flex items-center gap-2 text-white">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSheetOpen(true)}
-                className="flex h-11 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-medium backdrop-blur-md transition-colors hover:bg-white/25"
+                className="flex h-11 items-center gap-2 rounded-full bg-(--story-chip) px-4 text-sm font-medium backdrop-blur-md transition-colors hover:bg-(--story-chip-hover)"
               >
                 <EyeIcon size={17} />
                 {story.stats?.views ?? 0} views
@@ -386,13 +423,13 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
                 type="button"
                 onClick={() => setConfirmDelete(true)}
                 aria-label="Delete story"
-                className="ml-auto inline-grid size-11 place-items-center rounded-full bg-white/15 backdrop-blur-md transition-colors hover:bg-white/25"
+                className="ml-auto inline-grid size-11 place-items-center rounded-full bg-(--story-chip) backdrop-blur-md transition-colors hover:bg-(--story-chip-hover)"
               >
                 <TrashIcon size={18} />
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {story.allowReplies ? (
                 <form onSubmit={sendReply} className="flex min-w-0 flex-1">
                   <label htmlFor="story-reply" className="sr-only">
@@ -407,21 +444,22 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
                     maxLength={4000}
                     placeholder={`Reply to ${data.author.name.split(" ")[0]}…`}
                     autoComplete="off"
-                    className="h-11 min-w-0 flex-1 rounded-full border border-white/40 bg-black/20 px-4 text-base text-white placeholder:text-white/70 backdrop-blur-md outline-none focus:border-white"
+                    enterKeyHint="send"
+                    className="h-11 min-w-0 flex-1 rounded-full border border-(--story-line) bg-(--story-chip) px-4 text-base text-(--story-ink) backdrop-blur-md outline-none placeholder:text-(--story-ink-soft) focus:border-(--story-ink)"
                   />
                   {reply.trim() ? (
                     <button
                       type="submit"
                       disabled={sending}
                       aria-label="Send reply"
-                      className="ml-2 inline-grid size-11 shrink-0 animate-pop place-items-center rounded-full bg-white text-[#0a0a0b] disabled:opacity-60"
+                      className="ml-2 inline-grid size-11 shrink-0 animate-pop place-items-center rounded-full bg-(--story-solid) text-(--story-on-solid) disabled:opacity-60"
                     >
                       <SendIcon size={18} />
                     </button>
                   ) : null}
                 </form>
               ) : (
-                <p className="flex-1 text-sm text-white/75">
+                <p className="flex-1 px-1 text-sm text-(--story-ink-soft)">
                   Replies are turned off.
                 </p>
               )}
@@ -430,7 +468,7 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
                 onClick={toggleLike}
                 aria-pressed={story.liked}
                 aria-label={story.liked ? "Unlike story" : "Like story"}
-                className="inline-grid size-11 shrink-0 place-items-center rounded-full text-white transition-transform duration-200 ease-spring active:scale-90"
+                className="inline-grid size-11 shrink-0 place-items-center rounded-full transition-transform duration-200 ease-spring active:scale-90"
               >
                 <HeartIcon
                   size={26}
@@ -445,7 +483,7 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
                   href={`/stories/new?reshare=${story.id}` as Route}
                   aria-label="Add to your story"
                   title="Add to your story"
-                  className="inline-grid size-11 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/15"
+                  className="inline-grid size-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-(--story-chip)"
                 >
                   <RepeatIcon size={22} />
                 </Link>
@@ -463,6 +501,16 @@ export function StoryViewer({ data, nextAuthorId }: StoryViewerProps) {
           />
         ) : null}
       </div>
+
+      <button
+        type="button"
+        onClick={next}
+        disabled={!hasNext}
+        aria-label="Next story"
+        className="relative z-30 ml-5 hidden size-11 shrink-0 place-items-center rounded-full bg-white/12 text-white backdrop-blur-md transition-[background-color,opacity,scale] duration-200 ease-spring hover:bg-white/22 active:scale-90 disabled:pointer-events-none disabled:opacity-0 md:grid"
+      >
+        <ChevronRightIcon size={22} />
+      </button>
 
       {confirmDelete ? (
         <Dialog

@@ -450,6 +450,7 @@ enum StoryKind {
 }
 
 enum StoryGradient {
+  PAPER
   SUNSET
   OCEAN
   AURORA

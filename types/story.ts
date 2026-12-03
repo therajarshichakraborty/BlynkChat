@@ -1,6 +1,7 @@
 import type { SenderView } from "./message";
 
 export const storyGradients = [
+  "paper",
   "sunset",
   "ocean",
   "aurora",
