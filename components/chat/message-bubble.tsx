@@ -6,6 +6,7 @@ import { clockLabel } from "@/lib/utils/time";
 import type { DeliveryStatus } from "@/types/message";
 import { MessageMeta } from "./message-meta";
 import { ReplyQuote } from "./reply-quote";
+import { StoryReplyCard } from "./story-reply-card";
 import type { ThreadMessage } from "./thread-state";
 
 type MessageBubbleProps = {
@@ -73,6 +74,9 @@ export function MessageBubble({
           <span className="text-sm font-semibold text-accent-text">
             {firstName(author.name)}
           </span>
+        ) : null}
+        {message.story && !message.deleted ? (
+          <StoryReplyCard story={message.story} outgoing={outgoing} />
         ) : null}
         {message.replyTo && !message.deleted ? (
           <ReplyQuote
