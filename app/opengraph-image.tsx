@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { logoColours, logoGlyph } from "@/components/ui/logo-glyph";
 import { siteName } from "@/lib/site";
 
 export const alt = `${siteName} · Conversations at the speed of thought`;
@@ -27,20 +28,14 @@ export default function OpenGraphImage() {
             width: 64,
             height: 64,
             borderRadius: 16,
-            background: "#111113",
+            background: logoColours.tile,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}
         >
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M4.5 11.5c0-4.14 3.36-7 7.5-7s7.5 2.86 7.5 7-3.36 7-7.5 7c-1.03 0-2-.17-2.88-.5L5 19.5l1.15-3.45A6.6 6.6 0 0 1 4.5 11.5Z"
-              stroke="#ffffff"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <circle cx="12" cy="11.5" r="2.1" fill="#ffffff" />
+            {logoGlyph(logoColours.mark)}
           </svg>
         </div>
         <div style={{ fontSize: 40, fontWeight: 600 }}>{siteName}</div>

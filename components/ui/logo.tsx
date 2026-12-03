@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { siteName } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
+import { logoColours, logoGlyph } from "./logo-glyph";
 
 type LogoMarkProps = {
   size?: "sm" | "md";
@@ -13,19 +14,13 @@ export function LogoMark({ size = "md", className }: LogoMarkProps) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-grid shrink-0 place-items-center bg-inverse text-on-inverse shadow-sm inset-shadow-[0_1px_0_rgba(255,255,255,0.14)] transition-transform duration-300 ease-spring group-hover/logo:-rotate-6",
+        "relative inline-grid shrink-0 place-items-center bg-[#a8322d] shadow-sm inset-shadow-[0_1px_0_rgba(255,255,255,0.18)] transition-transform duration-300 ease-spring group-hover/logo:-rotate-6",
         size === "md" ? "size-10 rounded-[12px]" : "size-8 rounded-[10px]",
         className,
       )}
     >
       <svg width={pixels} height={pixels} viewBox="0 0 24 24" fill="none">
-        <path
-          d="M4.5 11.5c0-4.14 3.36-7 7.5-7s7.5 2.86 7.5 7-3.36 7-7.5 7c-1.03 0-2-.17-2.88-.5L5 19.5l1.15-3.45A6.6 6.6 0 0 1 4.5 11.5Z"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-        <circle cx="12" cy="11.5" r="2.1" className="fill-current" />
+        {logoGlyph(logoColours.mark)}
       </svg>
     </span>
   );
