@@ -81,12 +81,18 @@ export async function getMessageView(
 }
 
 export async function assertCanPost(userId: string, conversationId: string) {
-  const member = await requireMembership(userId, conversationId);
-  if (member.conversation.type === "DIRECT") {
-    const peer = await db.conversationMember.findFirst({
-      where: { conversationId, userId: { not: userId } },
+  const [member, peer] = await Promise.all([
+    requireMembership(userId, conversationId),
+    db.conversationMember.findFirst({
+      where: {
+        conversationId,
+        userId: { not: userId },
+        conversation: { type: "DIRECT" },
+      },
       select: { userId: true },
-    });
+    }),
+  ]);
+  if (member.conversation.type === "DIRECT") {
     if (peer && (await blockStatus(userId, peer.userId)) !== "none") {
       throw forbidden("You cannot message this person.");
     }
@@ -98,26 +104,30 @@ export async function sendMessage(
   userId: string,
   input: SendMessageInput,
 ): Promise<MessageResult> {
-  const member = await assertCanPost(userId, input.conversationId);
-  const recipients = await activeMemberIds(input.conversationId);
-
-  const existing = await db.message.findUnique({
-    where: {
-      senderId_clientId: { senderId: userId, clientId: input.clientId },
-    },
-    include: messageInclude,
-  });
+  const [member, recipients, existing, reply] = await Promise.all([
+    assertCanPost(userId, input.conversationId),
+    activeMemberIds(input.conversationId),
+    db.message.findUnique({
+      where: {
+        senderId_clientId: { senderId: userId, clientId: input.clientId },
+      },
+      include: messageInclude,
+    }),
+    input.replyToId
+      ? db.message.findUnique({
+          where: { id: input.replyToId },
+          select: { conversationId: true },
+        })
+      : null,
+  ]);
   if (existing) return { message: toMessageView(existing, userId), recipients };
   assertWithinLimit("send", userId);
 
-  if (input.replyToId) {
-    const reply = await db.message.findUnique({
-      where: { id: input.replyToId },
-      select: { conversationId: true },
-    });
-    if (!reply || reply.conversationId !== input.conversationId)
-      throw invalid("You can only reply to messages in this chat.");
-  }
+  if (
+    input.replyToId &&
+    (!reply || reply.conversationId !== input.conversationId)
+  )
+    throw invalid("You can only reply to messages in this chat.");
 
   if (!input.body.trim()) throw invalid("Write a message first.");
 

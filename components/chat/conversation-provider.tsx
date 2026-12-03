@@ -5,6 +5,8 @@ import {
   startTransition,
   use,
   useCallback,
+  useEffect,
+  useEffectEvent,
   useOptimistic,
   useReducer,
   useRef,
@@ -34,6 +36,7 @@ import {
 } from "@/lib/utils/typing";
 import type { ConversationView, PresenceView } from "@/types/conversation";
 import type { MessagePage, MessageView, SenderView } from "@/types/message";
+import { rememberThread, restoreThread } from "./thread-cache";
 import {
   threadReducer,
   type ThreadAction,
@@ -69,10 +72,12 @@ const ConversationContext = createContext<ConversationContextValue | null>(
   null,
 );
 
+const freshForMs = 3000;
+
 type ConversationProviderProps = {
   conversation: ConversationView;
   me: SenderView;
-  initialPage: MessagePage;
+  initialPage: MessagePage & { loadedAt: number };
   children: ReactNode;
 };
 
@@ -101,11 +106,9 @@ export function ConversationProvider({
   children,
 }: ConversationProviderProps) {
   const { show } = useToast();
-  const [state, dispatch] = useReducer(threadReducer, {
-    messages: initialPage.messages,
-    nextCursor: initialPage.nextCursor,
-    receipts: conversation.receipts,
-  });
+  const [state, dispatch] = useReducer(threadReducer, null, () =>
+    restoreThread(conversation.id, initialPage, conversation.receipts),
+  );
   const [messages, addOptimistic] = useOptimistic(
     state.messages,
     (list: ThreadMessage[], draft: ThreadMessage) => [
@@ -169,6 +172,18 @@ export function ConversationProvider({
         startTransition(() => dispatch({ type: "latest", page: result.data }));
     });
   }
+
+  useEffect(() => {
+    rememberThread(conversation.id, state);
+  }, [conversation.id, state]);
+
+  const syncIfStale = useEffectEvent(() => {
+    if (Date.now() - initialPage.loadedAt > freshForMs) refreshLatest();
+  });
+
+  useEffect(() => {
+    syncIfStale();
+  }, []);
 
   useRealtime((event) => {
     if (event.type === "resync") {

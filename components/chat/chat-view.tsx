@@ -7,9 +7,9 @@ import {
   SidePanelToggle,
 } from "@/components/shell/side-panel";
 import {
+  findConversationInfo,
+  findMessagePage,
   getConversation,
-  getConversationInfo,
-  getMessagePage,
 } from "@/lib/data/chats";
 import { getProfile } from "@/lib/data/users";
 import { ChatHeader } from "./chat-header";
@@ -23,15 +23,15 @@ type ChatViewProps = {
 };
 
 export async function ChatView({ userId, conversationId }: ChatViewProps) {
-  const conversation = await getConversation(userId, conversationId);
-  if (!conversation) notFound();
-
-  const group = conversation.kind === "group";
-  const [page, details, me] = await Promise.all([
-    getMessagePage(userId, conversationId),
-    getConversationInfo(userId, conversationId),
+  const [conversation, page, details, me] = await Promise.all([
+    getConversation(userId, conversationId),
+    findMessagePage(userId, conversationId),
+    findConversationInfo(userId, conversationId),
     getProfile(userId),
   ]);
+  if (!conversation || !page || !details) notFound();
+
+  const group = conversation.kind === "group";
   const panelLabel =
     conversation.kind === "direct" ? "contact info" : "group info";
 

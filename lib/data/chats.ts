@@ -9,11 +9,11 @@ import {
 } from "@/lib/server/services/conversations";
 import { listMessages } from "@/lib/server/services/messages";
 import type {
-  ChatFilter,
   ChatSummary,
   ConversationDetails,
   ConversationView,
 } from "@/types/conversation";
+import type { PersonView } from "@/types/conversation";
 import type { MessagePage } from "@/types/message";
 
 async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
@@ -26,12 +26,21 @@ async function orNull<T>(load: () => Promise<T>): Promise<T | null> {
   }
 }
 
-export function getChatList(
+export type ChatListSnapshot = {
+  chats: ChatSummary[];
+  unread: number;
+  people: PersonView[];
+  loadedAt: number;
+};
+
+export async function getChatListSnapshot(
   userId: string,
-  filter: ChatFilter,
-  query: string,
-): Promise<ChatSummary[]> {
-  return listConversations(userId, { filter, query });
+): Promise<ChatListSnapshot> {
+  const [chats, unread] = await Promise.all([
+    listConversations(userId, { filter: "all", query: "" }),
+    totalUnread(userId),
+  ]);
+  return { chats, unread, people: [], loadedAt: Date.now() };
 }
 
 export function getUnreadTotal(userId: string): Promise<number> {
@@ -43,17 +52,19 @@ export const getConversation = cache(
     orNull(() => getConversationView(userId, conversationId)),
 );
 
-export function getMessagePage(
+export function findMessagePage(
   userId: string,
   conversationId: string,
-  cursor?: string,
-): Promise<MessagePage> {
-  return listMessages(userId, conversationId, cursor);
+): Promise<(MessagePage & { loadedAt: number }) | null> {
+  return orNull(async () => ({
+    ...(await listMessages(userId, conversationId)),
+    loadedAt: Date.now(),
+  }));
 }
 
-export function getConversationInfo(
+export function findConversationInfo(
   userId: string,
   conversationId: string,
-): Promise<ConversationDetails> {
-  return getConversationDetails(userId, conversationId);
+): Promise<ConversationDetails | null> {
+  return orNull(() => getConversationDetails(userId, conversationId));
 }

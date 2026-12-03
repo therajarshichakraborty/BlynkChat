@@ -1,10 +1,10 @@
 "use client";
 
-import type { Route } from "next";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useSearchParams } from "next/navigation";
 import {
   startTransition,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useTransition,
@@ -15,7 +15,7 @@ import { loadChatList } from "@/lib/actions/chats";
 import { useTypingMap } from "@/lib/hooks/use-typing-map";
 import { knownPresence, useRealtime } from "@/lib/realtime-client";
 import { typingLabel } from "@/lib/utils/typing";
-import { chatListQuery } from "@/lib/utils/chat-filters";
+import { chatListQuery, parseChatFilter } from "@/lib/utils/chat-filters";
 import { cn } from "@/lib/utils/cn";
 import { applyIncomingMessage } from "@/lib/utils/live-chat-list";
 import type { ChatFilter, ChatSummary, PersonView } from "@/types/conversation";
@@ -24,56 +24,101 @@ import { ChatListHeader } from "./chat-list-header";
 import { ChatListItem } from "./chat-list-item";
 import { ChatSearch } from "./chat-search";
 import { PeopleResults } from "./people-results";
+import { useUnreadTotal } from "@/components/shell/unread-provider";
+
+type ChatListData = {
+  chats: ChatSummary[];
+  unread: number;
+  people: PersonView[];
+};
 
 type ChatListProps = {
-  chats: ChatSummary[];
-  people: PersonView[];
-  filter: ChatFilter;
-  query: string;
-  unreadCount: number;
-  activeId: string | null;
+  initial: ChatListData & { loadedAt: number };
   meId: string;
 };
+
+type Loaded = ChatListData & { key: string };
 
 const refreshEvents = new Set([
   "message.created",
   "message.deleted",
   "member.changed",
   "conversation.updated",
+  "resync",
 ]);
 
-export function ChatList({
-  chats: initialChats,
-  people,
-  filter,
-  query: initialQuery,
-  unreadCount: initialUnread,
-  activeId,
-  meId,
-}: ChatListProps) {
-  const router = useRouter();
+const defaultKey = listKey("all", "");
+const staleAfterMs = 5000;
+
+function listKey(filter: ChatFilter, query: string) {
+  return `${filter}:${query.trim()}`;
+}
+
+export function ChatList({ initial, meId }: ChatListProps) {
   const pathname = usePathname();
-  const [query, setQuery] = useState(initialQuery);
+  const searchParams = useSearchParams();
+  const params = useParams<{ id?: string }>();
+  const activeId = typeof params.id === "string" ? params.id : null;
+  const filter = parseChatFilter(searchParams.get("filter"));
+  const query = (searchParams.get("q") ?? "").trim();
+  const key = listKey(filter, query);
+
+  const [draft, setDraft] = useState(query);
   const [searching, startSearch] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
   const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [source, setSource] = useState(initialChats);
-  const [live, setLive] = useState({
-    chats: initialChats,
-    unread: initialUnread,
-  });
-  if (source !== initialChats) {
-    setSource(initialChats);
-    setLive({ chats: initialChats, unread: initialUnread });
+  const requested = useRef(0);
+
+  const [source, setSource] = useState(initial);
+  const [loaded, setLoaded] = useState<Loaded>({ ...initial, key: defaultKey });
+  if (source !== initial) {
+    setSource(initial);
+    if (key === defaultKey) setLoaded({ ...initial, key: defaultKey });
   }
-  const { chats: listed, unread: unreadCount } = live;
+
   const typing = useTypingMap();
   const [, setPresenceVersion] = useState(0);
-  const chats = listed.map((chat) => {
-    const live = chat.peerId ? knownPresence(chat.peerId) : undefined;
-    return live ? { ...chat, online: live.online } : chat;
-  });
+  const current = loaded.key === key;
+  const chats = loaded.chats
+    .map((chat) => {
+      const live = chat.peerId ? knownPresence(chat.peerId) : undefined;
+      const read = chat.id === activeId;
+      if (!live && !read) return chat;
+      return {
+        ...chat,
+        online: live ? live.online : chat.online,
+        unread: read ? 0 : chat.unread,
+      };
+    })
+    .filter(
+      (chat) => filter !== "unread" || chat.unread > 0 || chat.id === activeId,
+    );
+  const unreadTotal = useUnreadTotal();
+  const people = loaded.people;
+
+  function reload(nextFilter: ChatFilter, nextQuery: string) {
+    const ticket = ++requested.current;
+    const nextKey = listKey(nextFilter, nextQuery);
+    startSearch(async () => {
+      const result = await loadChatList({
+        filter: nextFilter,
+        query: nextQuery,
+      });
+      if (ticket !== requested.current || !result.ok) return;
+      startTransition(() => setLoaded({ ...result.data, key: nextKey }));
+    });
+  }
+
+  const reloadCurrent = useEffectEvent(() => reload(filter, query));
+  const freshness = useEffectEvent(() => Date.now() - initial.loadedAt);
+
+  useEffect(() => {
+    if (loaded.key !== key) reloadCurrent();
+  }, [key, loaded.key]);
+
+  useEffect(() => {
+    if (freshness() > staleAfterMs) reloadCurrent();
+  }, []);
 
   useEffect(
     () => () => {
@@ -97,14 +142,14 @@ export function ChatList({
     }
     if (event.type === "message.created" && event.data.message) {
       const incoming = event.data.message;
-      setLive((current) => {
+      setLoaded((state) => {
         const next = applyIncomingMessage(
-          current.chats,
+          state.chats,
           incoming,
           meId,
           activeId,
         );
-        return next ? { ...current, chats: next } : current;
+        return next ? { ...state, chats: next } : state;
       });
     }
     const relevant =
@@ -114,60 +159,51 @@ export function ChatList({
         chats.some((chat) => chat.id === event.data.conversationId));
     if (!relevant) return;
     clearTimeout(refreshTimer.current);
-    refreshTimer.current = setTimeout(() => {
-      startTransition(async () => {
-        const result = await loadChatList({ filter, query: initialQuery });
-        if (result.ok) {
-          startTransition(() => setLive(result.data));
-        }
-      });
-    }, 250);
+    refreshTimer.current = setTimeout(() => reload(filter, query), 250);
   });
 
-  const search = chatListQuery(filter, initialQuery);
+  function navigate(nextFilter: ChatFilter, nextQuery: string) {
+    const url = `${pathname}${chatListQuery(nextFilter, nextQuery)}`;
+    window.history.replaceState(window.history.state, "", url);
+  }
 
   function handleQuery(value: string) {
-    setQuery(value);
+    setDraft(value);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      startSearch(() => {
-        router.replace(`${pathname}${chatListQuery(filter, value)}` as Route, {
-          scroll: false,
-        });
-      });
-    }, 250);
+    timer.current = setTimeout(() => navigate(filter, value), 200);
   }
+
+  const search = chatListQuery(filter, query);
+  const empty = current && chats.length === 0 && people.length === 0;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-col gap-3 px-4 pt-4 pb-3 md:pt-5">
         <ChatListHeader
           filter={filter}
-          pathname={pathname}
-          query={initialQuery}
+          onFilter={(next) => navigate(next, query)}
         />
-        <ChatSearch value={query} onChange={handleQuery} />
+        <ChatSearch value={draft} onChange={handleQuery} />
         <ChatFilters
-          pathname={pathname}
           active={filter}
-          query={initialQuery}
-          unreadCount={unreadCount}
+          unreadCount={unreadTotal}
+          onSelect={(next) => navigate(next, query)}
         />
       </div>
       <div
         className={cn(
           "min-h-0 flex-1 overflow-y-auto px-2 pb-4 transition-opacity duration-150",
-          searching && "opacity-60",
+          (searching || !current) && "opacity-60",
         )}
-        aria-busy={searching}
+        aria-busy={searching || !current}
       >
-        {chats.length === 0 && people.length === 0 ? (
+        {empty ? (
           <EmptyState
             icon={<SearchIcon size={22} />}
-            title={initialQuery ? "No chats found" : "No chats yet"}
+            title={query ? "No chats found" : "No chats yet"}
             description={
-              initialQuery
-                ? `Nothing matches “${initialQuery}”.`
+              query
+                ? `Nothing matches “${query}”.`
                 : filter === "all"
                   ? "Search for a name or username to start a chat."
                   : "No chats in this view yet."
@@ -178,7 +214,7 @@ export function ChatList({
         {chats.length > 0 ? (
           <section aria-labelledby="chats-heading">
             <h2 id="chats-heading" className="sr-only">
-              {initialQuery ? `${chats.length} results` : "Chats"}
+              {query ? `${chats.length} results` : "Chats"}
             </h2>
             <ul className="flex flex-col gap-0.5">
               {chats.map((chat) => (
@@ -198,7 +234,9 @@ export function ChatList({
             </ul>
           </section>
         ) : null}
-        {people.length > 0 ? <PeopleResults people={people} /> : null}
+        {current && people.length > 0 ? (
+          <PeopleResults people={people} />
+        ) : null}
       </div>
     </div>
   );

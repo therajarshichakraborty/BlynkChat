@@ -1,20 +1,17 @@
-import type { Route } from "next";
-import { ChipLink } from "@/components/ui/chip-link";
-import { chatFilters, chatListQuery } from "@/lib/utils/chat-filters";
+import { ChipButton } from "@/components/ui/chip-button";
+import { chatFilters } from "@/lib/utils/chat-filters";
 import type { ChatFilter } from "@/types/conversation";
 
 type ChatFiltersProps = {
-  pathname: string;
   active: ChatFilter;
-  query: string;
   unreadCount: number;
+  onSelect: (filter: ChatFilter) => void;
 };
 
 export function ChatFilters({
-  pathname,
   active,
-  query,
   unreadCount,
+  onSelect,
 }: ChatFiltersProps) {
   return (
     <nav
@@ -24,13 +21,13 @@ export function ChatFilters({
       <ul className="flex gap-2">
         {chatFilters.map((filter) => (
           <li key={filter.value}>
-            <ChipLink
-              href={`${pathname}${chatListQuery(filter.value, query)}` as Route}
+            <ChipButton
               active={filter.value === active}
               count={filter.value === "unread" ? unreadCount : undefined}
+              onClick={() => onSelect(filter.value)}
             >
               {filter.label}
-            </ChipLink>
+            </ChipButton>
           </li>
         ))}
       </ul>

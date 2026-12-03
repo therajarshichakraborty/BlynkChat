@@ -6,7 +6,7 @@ import {
   listConversations,
   totalUnread,
 } from "@/lib/server/services/conversations";
-import { listAccounts } from "@/lib/server/services/users";
+import { listAccounts, searchPeople } from "@/lib/server/services/users";
 import { z } from "zod";
 import { idSchema } from "@/lib/validation/common";
 import { chatListSchema } from "@/lib/validation/chats";
@@ -17,11 +17,17 @@ export async function loadChatList(input: {
   query: string;
 }) {
   return runAction(chatListSchema, input, async (userId, data) => {
-    const [chats, unread] = await Promise.all([
+    const [chats, unread, people] = await Promise.all([
       listConversations(userId, { filter: data.filter, query: data.query }),
       totalUnread(userId),
+      searchPeople(userId, data.query),
     ]);
-    return { chats, unread };
+    const chattedWith = new Set(chats.map((chat) => chat.peerId));
+    return {
+      chats,
+      unread,
+      people: people.filter((person) => !chattedWith.has(person.id)),
+    };
   });
 }
 

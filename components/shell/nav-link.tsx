@@ -38,6 +38,7 @@ export function NavLink({
     return (
       <Link
         href={href}
+        prefetch
         aria-current={active ? "page" : undefined}
         className={cn(
           "relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-2xs font-medium transition-colors duration-200",
@@ -65,6 +66,7 @@ export function NavLink({
   return (
     <Link
       href={href}
+      prefetch
       aria-label={label}
       title={label}
       aria-current={active ? "page" : undefined}

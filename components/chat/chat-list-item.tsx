@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useTimeZone } from "@/components/shell/time-zone";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -24,12 +25,17 @@ export function ChatListItem({
   typingLabel,
 }: ChatListItemProps) {
   const timeZone = useTimeZone();
+  const [warm, setWarm] = useState(false);
   const unread = chat.unread > 0;
 
   return (
     <li>
       <Link
         href={withSearch(chat.href, search)}
+        prefetch={warm ? true : null}
+        onPointerEnter={() => setWarm(true)}
+        onTouchStart={() => setWarm(true)}
+        onFocus={() => setWarm(true)}
         aria-current={active ? "page" : undefined}
         className={cn(
           "group/chat flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-[background-color,border-color,box-shadow] duration-200 ease-smooth active:bg-raised",

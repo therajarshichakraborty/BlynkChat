@@ -246,34 +246,37 @@ export async function getConversationView(
   userId: string,
   conversationId: string,
 ): Promise<ConversationView> {
-  const membership = await requireMembership(userId, conversationId);
-  const conversation = await db.conversation.findUniqueOrThrow({
-    where: { id: conversationId },
-    include: {
-      _count: { select: { members: { where: { leftAt: null } } } },
-      members: {
-        where: { leftAt: null },
-        select: {
-          userId: true,
-          lastReadAt: true,
-          lastDeliveredAt: true,
-          user: {
-            select: {
-              ...personDetailSelect,
-              lastSeenAt: true,
-              settings: {
-                select: { readReceipts: true, lastSeenVisibility: true },
+  const [membership, conversation, me] = await Promise.all([
+    requireMembership(userId, conversationId),
+    db.conversation.findUnique({
+      where: { id: conversationId },
+      include: {
+        _count: { select: { members: { where: { leftAt: null } } } },
+        members: {
+          where: { leftAt: null },
+          select: {
+            userId: true,
+            lastReadAt: true,
+            lastDeliveredAt: true,
+            user: {
+              select: {
+                ...personDetailSelect,
+                lastSeenAt: true,
+                settings: {
+                  select: { readReceipts: true, lastSeenVisibility: true },
+                },
               },
             },
           },
         },
       },
-    },
-  });
-  const me = await db.userSettings.findUnique({
-    where: { userId },
-    select: { readReceipts: true },
-  });
+    }),
+    db.userSettings.findUnique({
+      where: { userId },
+      select: { readReceipts: true },
+    }),
+  ]);
+  if (!conversation) throw notFound("This conversation does not exist.");
   const kind = toKind(conversation.type);
   const others = conversation.members.filter(
     (member) => member.userId !== userId,
@@ -375,21 +378,23 @@ export async function getConversationDetails(
   userId: string,
   conversationId: string,
 ): Promise<ConversationDetails> {
-  const membership = await requireMembership(userId, conversationId);
-  const members = await db.conversationMember.findMany({
-    where: { conversationId, leftAt: null },
-    orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
-    take: 200,
-    select: {
-      role: true,
-      user: {
-        select: {
-          ...personDetailSelect,
-          settings: { select: { lastSeenVisibility: true } },
+  const [membership, members] = await Promise.all([
+    requireMembership(userId, conversationId),
+    db.conversationMember.findMany({
+      where: { conversationId, leftAt: null },
+      orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
+      take: 200,
+      select: {
+        role: true,
+        user: {
+          select: {
+            ...personDetailSelect,
+            settings: { select: { lastSeenVisibility: true } },
+          },
         },
       },
-    },
-  });
+    }),
+  ]);
 
   let commonGroups: ConversationDetails["commonGroups"] = [];
   const peer =
